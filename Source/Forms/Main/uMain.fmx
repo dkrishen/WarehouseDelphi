@@ -8,5 +8,27 @@ object fMain: TfMain
   FormFactor.Width = 320
   FormFactor.Height = 480
   FormFactor.Devices = [Desktop]
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
   DesignerMasterStyle = 0
+  object lContent: TLayout
+    Align = Client
+    Size.Width = 640.00000000000000000
+    Size.Height = 439.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+  end
+  object pNavigation: TPanel
+    Align = Top
+    Size.Width = 640.00000000000000000
+    Size.Height = 41.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    object bBack: TButton
+      Position.X = 96.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 1
+      Text = 'Back'
+      OnClick = bBackClick
+    end
 end

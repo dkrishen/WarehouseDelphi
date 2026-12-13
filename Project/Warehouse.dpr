@@ -3,7 +3,9 @@ program Warehouse;
 uses
   System.StartUpCopy,
   FMX.Forms,
-  uMain in '..\Source\Forms\Main\uMain.pas' {fMain};
+  uMain in '..\Source\Forms\Main\uMain.pas' {fMain},
+  uNavigation in '..\Source\Core\uNavigation.pas',
+  uBaseFrame in '..\Source\Frames\Base\uBaseFrame.pas' {BaseFrame: TFrame},
 
 {$R *.res}
 
