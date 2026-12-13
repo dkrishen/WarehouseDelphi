@@ -7,7 +7,8 @@ uses
   uNavigation in '..\Source\Core\uNavigation.pas',
   uBaseFrame in '..\Source\Frames\Base\uBaseFrame.pas' {BaseFrame: TFrame},
   uGoods in '..\Source\Frames\Goods\uGoods.pas' {fGoods: TFrame},
-  uWarehouses in '..\Source\Frames\Warehouses\uWarehouses.pas' {fWarehouses: TFrame};
+  uWarehouses in '..\Source\Frames\Warehouses\uWarehouses.pas' {fWarehouses: TFrame},
+  uGoodsModel in '..\Source\Core\Models\uGoodsModel.pas';
 
 {$R *.res}
 

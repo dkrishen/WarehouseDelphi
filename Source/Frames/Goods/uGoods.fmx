@@ -1,8 +1,36 @@
 inherited fGoods: TfGoods
-  object lGoods: TLabel
-    Position.X = 120.00000000000000000
-    Position.Y = 104.00000000000000000
-    Text = 'Goods Frame'
+  object Panel1: TPanel
+    Align = Right
+    Position.X = 160.00000000000000000
+    Size.Width = 160.00000000000000000
+    Size.Height = 240.00000000000000000
+    Size.PlatformDefault = False
     TabOrder = 0
+  end
+  object gGoods: TGrid
+    Align = Client
+    CanFocus = True
+    ClipChildren = True
+    Size.Width = 160.00000000000000000
+    Size.Height = 240.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    OnGetValue = gGoodsGetValue
+    Viewport.Width = 140.00000000000000000
+    Viewport.Height = 199.00000000000000000
+    object colGoodId: TIntegerColumn
+      Header = 'Id'
+      HeaderSettings.TextSettings.WordWrap = False
+      Size.Width = 50.00000000000000000
+    end
+    object colGoodName: TStringColumn
+      Header = 'Name'
+      HeaderSettings.TextSettings.WordWrap = False
+      Size.Width = 250.00000000000000000
+    end
+    object colGoodCost: TCurrencyColumn
+      Header = 'Cost'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
   end
 end

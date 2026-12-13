@@ -14,6 +14,7 @@ type
     bGoods: TButton;
     bBack: TButton;
     bWarehouses: TButton;
+    lCurrentFrame: TLabel;
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure bGoodsClick(Sender: TObject);
@@ -41,21 +42,25 @@ begin
     end;
 
   Nav.SetRoot(TfGoods);
+  lCurrentFrame.Text := Nav.CurrentFrame.Name;
 end;
 
 procedure TfMain.bGoodsClick(Sender: TObject);
 begin
   Nav.SetRoot(TfGoods);
+  lCurrentFrame.Text := Nav.CurrentFrame.Name;
 end;
 
 procedure TfMain.bWarehousesClick(Sender: TObject);
 begin
   Nav.Push(TfWarehouses);
+  lCurrentFrame.Text := Nav.CurrentFrame.Name;
 end;
 
 procedure TfMain.bBackClick(Sender: TObject);
 begin
   Nav.Pop;
+  lCurrentFrame.Text := Nav.CurrentFrame.Name;
 end;
 
 procedure TfMain.FormDestroy(Sender: TObject);

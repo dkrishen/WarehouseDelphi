@@ -45,5 +45,13 @@ object fMain: TfMain
       Text = 'Warehouses'
       OnClick = bWarehousesClick
     end
+    object lCurrentFrame: TLabel
+      Position.X = 272.00000000000000000
+      Position.Y = 8.00000000000000000
+      Size.Width = 120.00000000000000000
+      Size.Height = 25.00000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 3
+    end
   end
 end
