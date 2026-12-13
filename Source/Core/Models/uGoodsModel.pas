@@ -3,7 +3,7 @@ unit uGoodsModel;
 interface
 
 uses
-  System.SysUtils;
+  System.SysUtils, System.Generics.Collections;
 
 type
   TGoodItem = record
@@ -15,27 +15,82 @@ type
   TGoodsArray = TArray<TGoodItem>;
 
   TGoodsRepository = class
+  private
+    class var FItems: TList<TGoodItem>;
+    class var FNextId: Integer;
+    class constructor Create;
+    class destructor Destroy;
   public
-    class function GetTestGoods: TGoodsArray;
+    class function GetAll: TGoodsArray;
+    class procedure Add(const AName: string; ACost: Currency);
+    class procedure Update(AId: Integer; const AName: string; ACost: Currency);
+    class procedure Delete(AId: Integer);
   end;
 
 implementation
 
-class function TGoodsRepository.GetTestGoods: TGoodsArray;
+class constructor TGoodsRepository.Create;
 begin
-  SetLength(Result, 3);
+  FItems := TList<TGoodItem>.Create;
+  FNextId := 1;
 
-  Result[0].Id := 1;
-  Result[0].Name := 'laptop';
-  Result[0].Cost := 2450.00;
+  Add('laptop', 2450.00);
+  Add('mouse', 85.50);
+  Add('monitor', 920.00);
+end;
 
-  Result[1].Id := 2;
-  Result[1].Name := 'mouse';
-  Result[1].Cost := 85.50;
+class destructor TGoodsRepository.Destroy;
+begin
+  FItems.Free;
+  inherited;
+end;
 
-  Result[2].Id := 3;
-  Result[2].Name := 'monitor';
-  Result[2].Cost := 920.00;
+class function TGoodsRepository.GetAll: TGoodsArray;
+begin
+  Result := FItems.ToArray;
+end;
+
+class procedure TGoodsRepository.Add(const AName: string; ACost: Currency);
+var
+  Item: TGoodItem;
+begin
+  Item.Id := FNextId;
+  Inc(FNextId);
+  Item.Name := AName;
+  Item.Cost := ACost;
+  FItems.Add(Item);
+end;
+
+class procedure TGoodsRepository.Update(AId: Integer; const AName: string; ACost: Currency);
+var
+  I: Integer;
+  Item: TGoodItem;
+begin
+  for I := 0 to FItems.Count - 1 do
+  begin
+    if FItems[I].Id = AId then
+    begin
+      Item := FItems[I];
+      Item.Name := AName;
+      Item.Cost := ACost;
+      FItems[I] := Item;
+      Exit;
+    end;
+  end;
+end;
+
+class procedure TGoodsRepository.Delete(AId: Integer);
+var
+  I: Integer;
+begin
+  for I := 0 to FItems.Count - 1 do
+  begin
+    if FItems[I].Id = AId then
+    begin
+      FItems.Delete(I);
+      Exit;
+    end;
+  end;
 end;
 
 end.

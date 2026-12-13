@@ -1,11 +1,56 @@
 inherited fGoods: TfGoods
-  object Panel1: TPanel
+  object pGoods: TPanel
     Align = Right
     Position.X = 160.00000000000000000
     Size.Width = 160.00000000000000000
     Size.Height = 240.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 0
+    object eName: TEdit
+      Touch.InteractiveGestures = [LongTap, DoubleTap]
+      TabOrder = 0
+      Position.X = 8.00000000000000000
+      Position.Y = 26.00000000000000000
+    end
+    object eCost: TEdit
+      Touch.InteractiveGestures = [LongTap, DoubleTap]
+      TabOrder = 1
+      Position.X = 8.00000000000000000
+      Position.Y = 72.00000000000000000
+    end
+    object bSave: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 150.00000000000000000
+      TabOrder = 2
+      Text = 'Save'
+      OnClick = bSaveClick
+    end
+    object bCancel: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 180.00000000000000000
+      TabOrder = 3
+      Text = 'Cancel'
+      OnClick = bCancelClick
+    end
+    object bDelete: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 210.00000000000000000
+      TabOrder = 4
+      Text = 'Delete'
+      OnClick = bDeleteClick
+    end
+    object lGoodName: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      Text = 'Name'
+      TabOrder = 5
+    end
+    object lGoodCost: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 55.00000000000000000
+      Text = 'Cost'
+      TabOrder = 6
+    end
   end
   object gGoods: TGrid
     Align = Client
@@ -17,6 +62,7 @@ inherited fGoods: TfGoods
     TabOrder = 1
     OnGetValue = gGoodsGetValue
     OnResize = gGoodsResize
+    OnCellClick = gGoodsCellClick
     Viewport.Width = 140.00000000000000000
     Viewport.Height = 199.00000000000000000
     object colGoodId: TIntegerColumn
