@@ -1,0 +1,8 @@
+inherited fGoods: TfGoods
+  object lGoods: TLabel
+    Position.X = 120.00000000000000000
+    Position.Y = 104.00000000000000000
+    Text = 'Goods Frame'
+    TabOrder = 0
+  end
+end

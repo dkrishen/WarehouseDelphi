@@ -24,6 +24,13 @@ object fMain: TfMain
     Size.Height = 41.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 1
+    object bGoods: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 0
+      Text = 'Goods'
+      OnClick = bGoodsClick
+    end
     object bBack: TButton
       Position.X = 96.00000000000000000
       Position.Y = 8.00000000000000000
@@ -31,4 +38,12 @@ object fMain: TfMain
       Text = 'Back'
       OnClick = bBackClick
     end
+    object bWarehouses: TButton
+      Position.X = 184.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 2
+      Text = 'Warehouses'
+      OnClick = bWarehousesClick
+    end
+  end
 end

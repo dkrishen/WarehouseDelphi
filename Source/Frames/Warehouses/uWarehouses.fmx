@@ -1,0 +1,8 @@
+inherited fWarehouses: TfWarehouses
+  object Te: TLabel
+    Position.X = 104.00000000000000000
+    Position.Y = 104.00000000000000000
+    Text = 'Warehouses'
+    TabOrder = 0
+  end
+end
