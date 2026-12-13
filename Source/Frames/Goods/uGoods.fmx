@@ -16,6 +16,7 @@ inherited fGoods: TfGoods
     Size.PlatformDefault = False
     TabOrder = 1
     OnGetValue = gGoodsGetValue
+    OnResize = gGoodsResize
     Viewport.Width = 140.00000000000000000
     Viewport.Height = 199.00000000000000000
     object colGoodId: TIntegerColumn

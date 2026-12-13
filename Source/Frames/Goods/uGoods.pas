@@ -15,6 +15,7 @@ type
     colGoodCost: TCurrencyColumn;
     procedure gGoodsGetValue(Sender: TObject; const ACol, ARow: Integer;
       var Value: TValue);
+    procedure gGoodsResize(Sender: TObject);
   private
   FGoods: TGoodsArray;
   public
@@ -37,6 +38,26 @@ begin
     1: Value := FGoods[ARow].Name;
     2: Value := FGoods[ARow].Cost;
   end;
+end;
+
+procedure TfGoods.gGoodsResize(Sender: TObject);
+const
+  BorderReserve = 4;
+var
+  ScrollWidth: Single;
+  AvailableWidth: Single;
+begin
+  if Assigned(gGoods.VScrollBar) and gGoods.VScrollBar.Visible then
+    ScrollWidth := gGoods.VScrollBar.Width
+  else
+    ScrollWidth := 0;
+
+  AvailableWidth := gGoods.Width - colGoodId.Width - colGoodCost.Width - ScrollWidth - BorderReserve;
+
+  if AvailableWidth > 100 then
+    colGoodName.Width := AvailableWidth
+  else
+    colGoodName.Width := 100;
 end;
 
 procedure TfGoods.OnEnter(const AParams: TValue);

@@ -136,7 +136,7 @@
             <Form>fMain</Form>
             <FormType>fmx</FormType>
         </DCCReference>
-        <DCCReference Include="..\Source\Core\uNavigation.pas"/>
+        <DCCReference Include="..\Source\Core\Services\uNavigation.pas"/>
         <DCCReference Include="..\Source\Frames\Base\uBaseFrame.pas">
             <Form>BaseFrame</Form>
             <FormType>fmx</FormType>
