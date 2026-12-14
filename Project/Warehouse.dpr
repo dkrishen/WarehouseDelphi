@@ -22,7 +22,13 @@ uses
   uBaseEntity in '..\Source\Data\Entities\uBaseEntity.pas',
   uBaseRepository in '..\Source\Data\Repositories\uBaseRepository.pas',
   uBaseValidator in '..\Source\Core\Validators\uBaseValidator.pas',
-  uGoodValidator in '..\Source\Core\Validators\uGoodValidator.pas';
+  uGoodValidator in '..\Source\Core\Validators\uGoodValidator.pas',
+  uWarehouseEntity in '..\Source\Data\Entities\uWarehouseEntity.pas',
+  uWarehousesRepository in '..\Source\Data\Repositories\uWarehousesRepository.pas',
+  uWarehouseItem in '..\Source\Core\Models\uWarehouseItem.pas',
+  uWarehouseMapper in '..\Source\Core\Mappers\uWarehouseMapper.pas',
+  uWarehouseValidator in '..\Source\Core\Validators\uWarehouseValidator.pas',
+  uWarehousesService in '..\Source\Core\Services\uWarehousesService.pas';
 
 {$R *.res}
 

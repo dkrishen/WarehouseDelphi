@@ -1,22 +1,103 @@
 inherited fWarehouses: TfWarehouses
-  object Te: TLabel
-    Position.X = 104.00000000000000000
-    Position.Y = 104.00000000000000000
-    Text = 'Warehouses'
-    TabOrder = 0
-  end
-  object Panel1: TPanel
+  object pHeader: TPanel
     Align = Top
     Size.Width = 320.00000000000000000
     Size.Height = 41.00000000000000000
     Size.PlatformDefault = False
-    TabOrder = 1
+    TabOrder = 0
     object bBack: TButton
       Position.X = 8.00000000000000000
       Position.Y = 8.00000000000000000
       TabOrder = 0
       Text = 'Back'
       OnClick = bBackClick
+    end
+    object bAdd: TButton
+      Position.X = 96.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 1
+      Text = 'Add'
+      OnClick = bAddClick
+    end
+  end
+  object pWarehouses: TPanel
+    Align = Right
+    Position.X = 200.00000000000000000
+    Position.Y = 41.00000000000000000
+    Size.Width = 120.00000000000000000
+    Size.Height = 199.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    object eName: TEdit
+      Touch.InteractiveGestures = [LongTap, DoubleTap]
+      TabOrder = 0
+      Position.X = 4.00000000000000000
+      Position.Y = 25.00000000000000000
+    end
+    object eCapacity: TEdit
+      Touch.InteractiveGestures = [LongTap, DoubleTap]
+      TabOrder = 1
+      Position.X = 4.00000000000000000
+      Position.Y = 72.00000000000000000
+    end
+    object bSave: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 102.00000000000000000
+      TabOrder = 2
+      Text = 'Save'
+      OnClick = bSaveClick
+    end
+    object bCancel: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 132.00000000000000000
+      TabOrder = 3
+      Text = 'Cancel'
+      OnClick = bCancelClick
+    end
+    object bDelete: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 162.00000000000000000
+      TabOrder = 4
+      Text = 'Delete'
+      OnClick = bDeleteClick
+    end
+    object lName: TLabel
+      Position.X = 4.00000000000000000
+      Position.Y = 8.00000000000000000
+      Text = 'Name'
+      TabOrder = 5
+    end
+    object lCapacity: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 55.00000000000000000
+      Text = 'Capacity'
+      TabOrder = 6
+    end
+  end
+  object gWarehouses: TGrid
+    Align = Client
+    CanFocus = True
+    ClipChildren = True
+    Size.Width = 200.00000000000000000
+    Size.Height = 199.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    OnGetValue = gWarehousesGetValue
+    OnResize = gWarehousesResize
+    OnCellClick = gWarehousesCellClick
+    Viewport.Width = 200.00000000000000000
+    Viewport.Height = 199.00000000000000000
+    object colWarehouseId: TIntegerColumn
+      Header = 'Id'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colWarehouseName: TStringColumn
+      Header = 'Warehouse Name'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colWarehouseCapacity: TIntegerColumn
+      Header = 'Capacity'
+      HeaderSettings.TextSettings.WordWrap = False
     end
   end
 end

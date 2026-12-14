@@ -3,43 +3,204 @@ unit uWarehouses;
 interface
 
 uses
-  System.SysUtils, System.Rtti, System.Types, System.UITypes, System.Classes, System.Variants,
-  FMX.Types, FMX.Graphics, FMX.Controls, FMX.Forms, FMX.Dialogs, FMX.StdCtrls,
-  uBaseFrame, FMX.Controls.Presentation;
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
+  System.Rtti, FMX.Types, FMX.Controls, FMX.Controls.Presentation, FMX.StdCtrls,
+  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs,
+  uBaseFrame, uWarehouseItem, uMessages;
 
 type
   TfWarehouses = class(TBaseFrame)
-    Te: TLabel;
-    Panel1: TPanel;
+    pWarehouses: TPanel;
+    gWarehouses: TGrid;
+    colWarehouseId: TIntegerColumn;
+    colWarehouseName: TStringColumn;
+    colWarehouseCapacity: TIntegerColumn;
+    eName: TEdit;
+    eCapacity: TEdit;
+    bSave: TButton;
+    bCancel: TButton;
+    bDelete: TButton;
+    pHeader: TPanel;
     bBack: TButton;
+    bAdd: TButton;
+    lName: TLabel;
+    lCapacity: TLabel;
+    procedure gWarehousesGetValue(Sender: TObject; const ACol, ARow: Integer;
+      var Value: TValue);
+    procedure gWarehousesResize(Sender: TObject);
+    procedure gWarehousesCellClick(const Column: TColumn; const Row: Integer);
+    procedure bSaveClick(Sender: TObject);
+    procedure bCancelClick(Sender: TObject);
+    procedure bDeleteClick(Sender: TObject);
     procedure bBackClick(Sender: TObject);
+    procedure bAddClick(Sender: TObject);
+  private
+    FWarehouses: TWarehouseItemArray;
+    FEditingId: Integer;
+    procedure RefreshGrid;
+    procedure ResetForm;
   public
     procedure OnEnter(const AParams: TValue); override;
     procedure OnResume; override;
   end;
 
-var
-  fWarehouses: TfWarehouses;
-
 implementation
 
 {$R *.fmx}
 
-uses uNavigation;
+uses
+  uNavigation, uWarehousesService;
 
-procedure TfWarehouses.bBackClick(Sender: TObject);
+procedure TfWarehouses.RefreshGrid;
 begin
-  Nav.Pop();
+  FWarehouses := TWarehousesService.GetAllWarehouses;
+  gWarehouses.BeginUpdate;
+  try
+    gWarehouses.RowCount := 0;
+    gWarehouses.RowCount := Length(FWarehouses);
+  finally
+    gWarehouses.EndUpdate;
+  end;
+  gWarehousesResize(nil);
+end;
+
+procedure TfWarehouses.ResetForm;
+begin
+  FEditingId := 0;
+  eName.Text := '';
+  eCapacity.Text := '';
+  bSave.Text := 'Add';
+  pWarehouses.Visible := False;
+  gWarehousesResize(nil);
+  bDelete.Enabled := False;
+  gWarehouses.Selected := -1;
 end;
 
 procedure TfWarehouses.OnEnter(const AParams: TValue);
 begin
-  // load data
+  RefreshGrid;
+  ResetForm;
 end;
 
 procedure TfWarehouses.OnResume;
 begin
+  RefreshGrid;
+end;
 
+procedure TfWarehouses.gWarehousesCellClick(const Column: TColumn; const Row: Integer);
+begin
+  if (Row < 0) or (Row >= Length(FWarehouses)) then
+    Exit;
+
+  FEditingId := FWarehouses[Row].Id;
+  eName.Text := FWarehouses[Row].Name;
+  eCapacity.Text := IntToStr(FWarehouses[Row].Capacity);
+
+  bSave.Text := 'Save';
+  bDelete.Enabled := True;
+  pWarehouses.Visible := True;
+  gWarehousesResize(nil);
+end;
+
+procedure TfWarehouses.bSaveClick(Sender: TObject);
+var
+  WarehouseName: string;
+  WarehouseCapacity: Integer;
+begin
+  WarehouseName := Trim(eName.Text);
+  if WarehouseName = '' then
+  begin
+    ShowMessage(MSG_UI_ENTER_VALID_NAME);
+    eName.SetFocus;
+    Exit;
+  end;
+
+  if not TryStrToInt(Trim(eCapacity.Text), WarehouseCapacity) or (WarehouseCapacity <= 0) then
+  begin
+    ShowMessage(MSG_UI_ENTER_VALID_CAPACITY);
+    eCapacity.SetFocus;
+    Exit;
+  end;
+
+  try
+    if FEditingId = 0 then
+      TWarehousesService.CreateWarehouse(WarehouseName, eCapacity.Text)
+    else
+      TWarehousesService.UpdateWarehouse(FEditingId, WarehouseName, eCapacity.Text);
+
+    RefreshGrid;
+    ResetForm;
+  except
+    on E: Exception do
+      ShowMessage(E.Message);
+  end;
+end;
+
+procedure TfWarehouses.bAddClick(Sender: TObject);
+begin
+  ResetForm;
+  pWarehouses.Visible := True;
+  gWarehousesResize(nil);
+  eName.SetFocus;
+end;
+
+procedure TfWarehouses.bBackClick(Sender: TObject);
+begin
+  Nav.Pop;
+end;
+
+procedure TfWarehouses.bCancelClick(Sender: TObject);
+begin
+  ResetForm;
+end;
+
+procedure TfWarehouses.bDeleteClick(Sender: TObject);
+begin
+  if FEditingId = 0 then
+    Exit;
+
+  try
+    TWarehousesService.DeleteWarehouse(FEditingId);
+    RefreshGrid;
+    ResetForm;
+  except
+    on E: Exception do
+      ShowMessage(E.Message);
+  end;
+end;
+
+procedure TfWarehouses.gWarehousesGetValue(Sender: TObject; const ACol, ARow: Integer;
+  var Value: TValue);
+begin
+  if (ARow < 0) or (ARow >= Length(FWarehouses)) then
+    Exit;
+
+  case ACol of
+    0: Value := FWarehouses[ARow].Id;
+    1: Value := FWarehouses[ARow].Name;
+    2: Value := FWarehouses[ARow].Capacity;
+  end;
+end;
+
+procedure TfWarehouses.gWarehousesResize(Sender: TObject);
+const
+  BorderReserve = 4;
+var
+  ScrollWidth: Single;
+  AvailableWidth: Single;
+begin
+  if Assigned(gWarehouses.VScrollBar) and gWarehouses.VScrollBar.Visible then
+    ScrollWidth := gWarehouses.VScrollBar.Width
+  else
+    ScrollWidth := 0;
+
+  AvailableWidth := gWarehouses.Width - colWarehouseId.Width - colWarehouseCapacity.Width - ScrollWidth - BorderReserve;
+
+  if AvailableWidth > 100 then
+    colWarehouseName.Width := AvailableWidth
+  else
+    colWarehouseName.Width := 100;
 end;
 
 end.
+

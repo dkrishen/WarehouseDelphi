@@ -40,6 +40,14 @@ begin
       '  Cost REAL NOT NULL DEFAULT 0' +
       ');'
     );
+
+    Conn.ExecSQL(
+      'CREATE TABLE IF NOT EXISTS Warehouses (' +
+      '  Id INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      '  Name TEXT NOT NULL, ' +
+      '  Capacity INTEGER NOT NULL DEFAULT 0' +
+      ');'
+    );
   finally
     Conn.Free;
   end;

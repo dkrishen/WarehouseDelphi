@@ -1,0 +1,88 @@
+unit uWarehousesService;
+
+interface
+
+uses
+  System.SysUtils, uWarehouseItem, uWarehouseEntity, uWarehouseMapper,
+  uWarehousesRepository, uWarehouseValidator, uMessages;
+
+type
+  TWarehousesService = class
+  public
+    class function GetAllWarehouses: TWarehouseItemArray;
+    class function GetWarehouseById(AId: Integer; out AItem: TWarehouseItem): Boolean;
+    class function CreateWarehouse(const AName, ACapacityText: string): Integer;
+    class procedure UpdateWarehouse(AId: Integer; const AName, ACapacityText: string);
+    class procedure DeleteWarehouse(AId: Integer);
+  end;
+
+implementation
+
+function ParseCapacity(const ACapacityText: string): Integer;
+begin
+  if not TryStrToInt(ACapacityText.Trim, Result) then
+    raise Exception.Create(MSG_WAREHOUSE_CAPACITY_FORMAT);
+end;
+
+class function TWarehousesService.GetAllWarehouses: TWarehouseItemArray;
+var
+  Entities: TWarehouseEntityArray;
+begin
+  Entities := TWarehousesRepository.GetAll;
+  Result := TWarehouseMapper.ToItemArray(Entities, True);
+end;
+
+class function TWarehousesService.GetWarehouseById(AId: Integer; out AItem: TWarehouseItem): Boolean;
+var
+  Entity: TWarehouseEntity;
+begin
+  AItem := Default(TWarehouseItem);
+  Result := TWarehousesRepository.GetById(AId, Entity);
+  if Result then
+  begin
+    try
+      AItem := TWarehouseMapper.ToItem(Entity);
+    finally
+      Entity.Free;
+    end;
+  end;
+end;
+
+class function TWarehousesService.CreateWarehouse(const AName, ACapacityText: string): Integer;
+var
+  Item: TWarehouseItem;
+  Entity: TWarehouseEntity;
+begin
+  Item := TWarehouseItem.Create(AName, ParseCapacity(ACapacityText));
+  Entity := TWarehouseMapper.ToEntity(Item);
+  try
+    TWarehouseValidator.Validate(Entity);
+    Result := TWarehousesRepository.Add(Entity);
+  finally
+    Entity.Free;
+  end;
+end;
+
+class procedure TWarehousesService.UpdateWarehouse(AId: Integer; const AName, ACapacityText: string);
+var
+  Item: TWarehouseItem;
+  Entity: TWarehouseEntity;
+begin
+  Item := TWarehouseItem.Create(AName, ParseCapacity(ACapacityText), AId);
+  Entity := TWarehouseMapper.ToEntity(Item);
+  try
+    TWarehouseValidator.ValidateForUpdate(Entity);
+    TWarehousesRepository.Update(Entity);
+  finally
+    Entity.Free;
+  end;
+end;
+
+class procedure TWarehousesService.DeleteWarehouse(AId: Integer);
+begin
+  TWarehouseValidator.ValidateId(AId);
+  TWarehousesRepository.Delete(AId);
+end;
+
+end.
+

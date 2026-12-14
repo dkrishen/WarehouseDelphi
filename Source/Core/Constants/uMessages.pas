@@ -14,6 +14,12 @@ resourcestring
   MSG_UI_ENTER_VALID_NAME = 'Enter a valid Name';
   MSG_UI_ENTER_VALID_COST = 'Enter a valid Cost';
 
+  MSG_WAREHOUSE_EMPTY_NAME        = 'Warehouse name cannot be empty.';
+  MSG_WAREHOUSE_INVALID_CAPACITY  = 'Warehouse capacity must be greater than zero.';
+  MSG_WAREHOUSE_CAPACITY_FORMAT   = 'Incorrect capacity format. Please enter an integer.';
+
+  MSG_UI_ENTER_VALID_CAPACITY     = 'Enter a valid Capacity';
+
 implementation
 
 end.

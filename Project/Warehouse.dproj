@@ -164,6 +164,12 @@
         <DCCReference Include="..\Source\Data\Repositories\uBaseRepository.pas"/>
         <DCCReference Include="..\Source\Core\Validators\uBaseValidator.pas"/>
         <DCCReference Include="..\Source\Core\Validators\uGoodValidator.pas"/>
+        <DCCReference Include="..\Source\Data\Entities\uWarehouseEntity.pas"/>
+        <DCCReference Include="..\Source\Data\Repositories\uWarehousesRepository.pas"/>
+        <DCCReference Include="..\Source\Core\Models\uWarehouseItem.pas"/>
+        <DCCReference Include="..\Source\Core\Mappers\uWarehouseMapper.pas"/>
+        <DCCReference Include="..\Source\Core\Validators\uWarehouseValidator.pas"/>
+        <DCCReference Include="..\Source\Core\Services\uWarehousesService.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>
