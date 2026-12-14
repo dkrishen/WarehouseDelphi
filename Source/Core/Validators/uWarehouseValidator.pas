@@ -10,6 +10,7 @@ type
   public
     class procedure Validate(const AEntity: TWarehouseEntity); override;
     class procedure ValidateCapacityNotLessThanPlaces(AWarehouseCapacity, AUsedPlacesCapacity: Integer);
+    class procedure ValidateCanDelete(AStoredGoodsAmount: Integer);
   end;
 
 implementation
@@ -31,6 +32,13 @@ begin
     raise Exception.CreateFmt(MSG_WAREHOUSE_CAPACITY_LESS_THAN_PLACES,
       [AWarehouseCapacity, AUsedPlacesCapacity]);
 end;
+
+class procedure TWarehouseValidator.ValidateCanDelete(AStoredGoodsAmount: Integer);
+begin
+  if AStoredGoodsAmount > 0 then
+    raise Exception.CreateFmt(MSG_WAREHOUSE_HAS_GOODS, [AStoredGoodsAmount]);
+end;
+
 
 end.
 

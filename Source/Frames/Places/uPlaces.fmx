@@ -1,7 +1,6 @@
 object fPlaces: TfPlaces
   Left = 0
   Top = 0
-  DesignerMasterStyle = 0
   object pHeader: TPanel
     Align = Top
     Size.Width = 640.00000000000000000

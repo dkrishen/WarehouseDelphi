@@ -11,23 +11,29 @@ resourcestring
   MSG_GOOD_INVALID_COST   = 'Incorrect cost format. Please enter a valid number.';
   MSG_GOOD_INVALID_ID     = 'Invalid good identifier.';
 
+  MSG_UI_ENTER_VALID_CAPACITY     = 'Enter a valid Capacity';
   MSG_UI_ENTER_VALID_NAME = 'Enter a valid Name';
   MSG_UI_ENTER_VALID_COST = 'Enter a valid Cost';
 
   MSG_WAREHOUSE_EMPTY_NAME        = 'Warehouse name cannot be empty.';
   MSG_WAREHOUSE_INVALID_CAPACITY  = 'Warehouse capacity must be greater than zero.';
   MSG_WAREHOUSE_CAPACITY_FORMAT   = 'Incorrect capacity format. Please enter an integer.';
+  MSG_WAREHOUSE_HAS_GOODS =
+    'Cannot delete warehouse because it contains %d item(s). Please move or remove all goods first.';
+  MSG_WAREHOUSE_CAPACITY_LESS_THAN_PLACES =
+    'Warehouse capacity (%d) cannot be less than total capacity of its places (%d). Please reduce or delete excess places first.';
 
-  MSG_UI_ENTER_VALID_CAPACITY     = 'Enter a valid Capacity';
+  MSG_UI_SELECT_WAREHOUSE_FIRST   = 'Please select a warehouse first.';
 
   MSG_PLACE_EMPTY_NAME            = 'Place name cannot be empty.';
   MSG_PLACE_INVALID_CAPACITY      = 'Place capacity must be greater than zero.';
   MSG_PLACE_CAPACITY_FORMAT       = 'Incorrect capacity format. Please enter an integer.';
   MSG_PLACE_INVALID_WAREHOUSE_ID  = 'Invalid warehouse identifier.';
   MSG_PLACE_CAPACITY_EXCEEDED     = 'Total places capacity (%d) cannot exceed warehouse capacity (%d).';
-  MSG_WAREHOUSE_CAPACITY_LESS_THAN_PLACES =
-    'Warehouse capacity (%d) cannot be less than total capacity of its places (%d). Please reduce or delete excess places first.';
-  MSG_UI_SELECT_WAREHOUSE_FIRST   = 'Please select a warehouse first.';
+  MSG_PLACE_HAS_GOODS =
+    'Cannot delete place because it contains %d item(s). Please move or remove all goods first.';
+  MSG_PLACE_CAPACITY_LESS_THAN_STORED =
+    'Place capacity (%d) cannot be less than currently stored goods amount (%d). Please move or remove excess goods first.';
 
   MSG_DELIVERY_INVALID_GOOD       = 'Please select a valid good.';
   MSG_DELIVERY_INVALID_AMOUNT     = 'Delivery amount must be greater than zero.';

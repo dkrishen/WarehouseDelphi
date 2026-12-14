@@ -16,6 +16,7 @@ type
     class function GetByWarehouseId(AWarehouseId: Integer): TPlaceEntityArray;
     class function GetTotalCapacityByWarehouse(AWarehouseId: Integer; AExcludePlaceId: Integer = 0): Integer;
     class function Add(const AEntity: TPlaceEntity): Integer;
+    class function GetStoredGoodsAmount(APlaceId: Integer): Integer;
     class procedure Update(const AEntity: TPlaceEntity);
   end;
 
@@ -107,6 +108,30 @@ begin
     end
   );
 end;
+
+class function TPlacesRepository.GetStoredGoodsAmount(APlaceId: Integer): Integer;
+var
+  Conn: TFDConnection;
+  Query: TFDQuery;
+begin
+  Conn := TDbManager.CreateConnection;
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := Conn;
+    Query.SQL.Text :=
+      'SELECT COALESCE(SUM(Amount), 0) AS StoredAmount ' +
+      'FROM BatchAllocations ' +
+      'WHERE PlaceId = :PlaceId AND Amount > 0';
+    Query.ParamByName('PlaceId').AsInteger := APlaceId;
+    Query.Open;
+
+    Result := Query.FieldByName('StoredAmount').AsInteger;
+  finally
+    Query.Free;
+    Conn.Free;
+  end;
+end;
+
 
 end.
 

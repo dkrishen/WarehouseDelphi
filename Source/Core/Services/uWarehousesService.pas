@@ -84,8 +84,14 @@ begin
 end;
 
 class procedure TWarehousesService.DeleteWarehouse(AId: Integer);
+var
+  StoredAmount: Integer;
 begin
   TWarehouseValidator.ValidateId(AId);
+
+  StoredAmount := TWarehousesRepository.GetStoredGoodsAmount(AId);
+  TWarehouseValidator.ValidateCanDelete(StoredAmount);
+
   TWarehousesRepository.Delete(AId);
 end;
 

@@ -10,6 +10,9 @@ type
   public
     class procedure Validate(const AEntity: TPlaceEntity); override;
     class procedure ValidateCapacityLimit(ANewTotalCapacity, AWarehouseCapacity: Integer);
+    class procedure ValidateCanDelete(AStoredGoodsAmount: Integer);
+    class procedure ValidateCapacityNotLessThanStored(APlaceCapacity, AStoredAmount: Integer);
+
   end;
 
 implementation
@@ -30,6 +33,18 @@ class procedure TPlaceValidator.ValidateCapacityLimit(ANewTotalCapacity, AWareho
 begin
   if ANewTotalCapacity > AWarehouseCapacity then
     raise Exception.CreateFmt(MSG_PLACE_CAPACITY_EXCEEDED, [ANewTotalCapacity, AWarehouseCapacity]);
+end;
+
+class procedure TPlaceValidator.ValidateCanDelete(AStoredGoodsAmount: Integer);
+begin
+  if AStoredGoodsAmount > 0 then
+    raise Exception.CreateFmt(MSG_PLACE_HAS_GOODS, [AStoredGoodsAmount]);
+end;
+
+class procedure TPlaceValidator.ValidateCapacityNotLessThanStored(APlaceCapacity, AStoredAmount: Integer);
+begin
+  if APlaceCapacity < AStoredAmount then
+    raise Exception.CreateFmt(MSG_PLACE_CAPACITY_LESS_THAN_STORED, [APlaceCapacity, AStoredAmount]);
 end;
 
 end.

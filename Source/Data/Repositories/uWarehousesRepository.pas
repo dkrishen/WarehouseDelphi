@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, FireDAC.Comp.Client, FireDAC.Stan.Param, Data.DB,
-  uBaseRepository, uWarehouseEntity, uMessages;
+  uBaseRepository, uWarehouseEntity, uMessages, uDbConnection ;
 
 type
   TWarehousesRepository = class(TBaseRepository<TWarehouseEntity>)
@@ -15,6 +15,7 @@ type
   public
     class function Add(const AEntity: TWarehouseEntity): Integer;
     class procedure Update(const AEntity: TWarehouseEntity);
+    class function GetStoredGoodsAmount(AWarehouseId: Integer): Integer;
   end;
 
 implementation
@@ -64,6 +65,31 @@ begin
     end
   );
 end;
+
+class function TWarehousesRepository.GetStoredGoodsAmount(AWarehouseId: Integer): Integer;
+var
+  Conn: TFDConnection;
+  Query: TFDQuery;
+begin
+  Conn := TDbManager.CreateConnection;
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := Conn;
+    Query.SQL.Text :=
+      'SELECT COALESCE(SUM(ba.Amount), 0) AS StoredAmount ' +
+      'FROM BatchAllocations ba ' +
+      'JOIN Places p ON p.Id = ba.PlaceId ' +
+      'WHERE p.WarehouseId = :WarehouseId AND ba.Amount > 0';
+    Query.ParamByName('WarehouseId').AsInteger := AWarehouseId;
+    Query.Open;
+
+    Result := Query.FieldByName('StoredAmount').AsInteger;
+  finally
+    Query.Free;
+    Conn.Free;
+  end;
+end;
+
 
 end.
 

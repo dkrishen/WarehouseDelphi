@@ -77,12 +77,18 @@ class procedure TPlacesService.UpdatePlace(AId, AWarehouseId: Integer; const ANa
 var
   Item: TPlaceItem;
   Entity: TPlaceEntity;
+  StoredAmount: Integer;
 begin
   Item := TPlaceItem.Create(AWarehouseId, AName, ParseCapacity(ACapacityText), AId);
   Entity := TPlaceMapper.ToEntity(Item);
   try
     TPlaceValidator.ValidateForUpdate(Entity);
+
+    StoredAmount := TPlacesRepository.GetStoredGoodsAmount(AId);
+    TPlaceValidator.ValidateCapacityNotLessThanStored(Entity.Capacity, StoredAmount);
+
     CheckWarehouseCapacityLimit(AWarehouseId, Entity.Capacity, AId);
+
     TPlacesRepository.Update(Entity);
   finally
     Entity.Free;
@@ -90,8 +96,14 @@ begin
 end;
 
 class procedure TPlacesService.DeletePlace(AId: Integer);
+var
+  StoredAmount: Integer;
 begin
   TPlaceValidator.ValidateId(AId);
+
+  StoredAmount := TPlacesRepository.GetStoredGoodsAmount(AId);
+  TPlaceValidator.ValidateCanDelete(StoredAmount);
+
   TPlacesRepository.Delete(AId);
 end;
 
