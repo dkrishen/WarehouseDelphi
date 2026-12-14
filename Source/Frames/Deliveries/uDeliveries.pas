@@ -22,13 +22,13 @@ type
     lWarehouse: TLabel;
     cbWarehouses: TComboBox;
     cbAutoAllocate: TCheckBox;
-    pFooter: TPanel;
     lSummary: TLabel;
     gAllocations: TGrid;
     colWarehouse: TStringColumn;
     colPlace: TStringColumn;
     colFreeSpace: TIntegerColumn;
     colAllocateAmount: TIntegerColumn;
+    cbHideFull: TCheckBox;
     procedure bBackClick(Sender: TObject);
     procedure bSaveDeliveryClick(Sender: TObject);
     procedure cbWarehousesChange(Sender: TObject);
@@ -39,6 +39,7 @@ type
     procedure gAllocationsSetValue(Sender: TObject; const ACol, ARow: Integer;
       const Value: TValue);
     procedure gAllocationsResize(Sender: TObject);
+    procedure cbHideFullChange(Sender: TObject);
   private
     FGoods: TGoodItemArray;
     FWarehouses: TWarehouseItemArray;
@@ -58,7 +59,7 @@ implementation
 {$R *.fmx}
 
 uses
-  uNavigation, uGoodsService, uWarehousesService, uDeliveryService, uDeliveryRepository;
+  uNavigation, uGoodsService, uWarehousesService, uDeliveryService, uDeliveryRepository, System.Generics.Collections;
 
 procedure TfDeliveries.OnEnter(const AParams: TValue);
 begin
@@ -67,6 +68,7 @@ begin
     FPreselectedGoodId := AParams.AsInteger;
 
   eAmount.Text := '';
+  cbHideFull.IsChecked := True;
   cbAutoAllocate.IsChecked := True;
 
   LoadLookups;
@@ -130,18 +132,29 @@ end;
 procedure TfDeliveries.LoadPlacesGrid;
 var
   AvailPlaces: TPlaceAvailabilityArray;
-  I: Integer;
+  P: TPlaceAvailability;
+  List: TList<TManualAllocationItem>;
+  Item: TManualAllocationItem;
 begin
   AvailPlaces := TDeliveryService.GetAvailablePlaces(GetSelectedWarehouseId);
-  SetLength(FAllocations, Length(AvailPlaces));
+  List := TList<TManualAllocationItem>.Create;
+  try
+    for P in AvailPlaces do
+    begin
+      if cbHideFull.IsChecked and (P.FreeCapacity <= 0) then
+        Continue;
 
-  for I := 0 to High(AvailPlaces) do
-  begin
-    FAllocations[I].PlaceId := AvailPlaces[I].PlaceId;
-    FAllocations[I].WarehouseName := AvailPlaces[I].WarehouseName;
-    FAllocations[I].PlaceName := AvailPlaces[I].PlaceName;
-    FAllocations[I].FreeCapacity := AvailPlaces[I].FreeCapacity;
-    FAllocations[I].Amount := 0;
+      Item.PlaceId := P.PlaceId;
+      Item.WarehouseName := P.WarehouseName;
+      Item.PlaceName := P.PlaceName;
+      Item.FreeCapacity := P.FreeCapacity;
+      Item.Amount := 0;
+      List.Add(Item);
+    end;
+
+    FAllocations := List.ToArray;
+  finally
+    List.Free;
   end;
 
   gAllocations.BeginUpdate;
@@ -172,10 +185,10 @@ begin
     TargetAmount := 0;
 
   if cbAutoAllocate.IsChecked then
-    lSummary.Text := Format('Mode: Auto-allocate | Total free capacity: %d | Required: %d',
+    lSummary.Text := Format('Total free capacity: %d | Required: %d',
       [TotalFree, TargetAmount])
   else
-    lSummary.Text := Format('Mode: Manual | Allocated: %d / %d (Free capacity: %d)',
+    lSummary.Text := Format('Allocated: %d / %d (Free capacity: %d)',
       [ManualSum, TargetAmount, TotalFree]);
 end;
 
@@ -196,6 +209,11 @@ begin
     gAllocations.Repaint;
   end;
   UpdateSummary;
+end;
+
+procedure TfDeliveries.cbHideFullChange(Sender: TObject);
+begin
+  LoadPlacesGrid;
 end;
 
 procedure TfDeliveries.eAmountChangeTracking(Sender: TObject);
@@ -236,7 +254,7 @@ end;
 
 procedure TfDeliveries.gAllocationsResize(Sender: TObject);
 const
-  BorderReserve = 4;
+  BorderReserve = 8;
 var
   ScrollWidth, AvailableWidth: Single;
 begin
@@ -248,8 +266,8 @@ begin
   AvailableWidth := gAllocations.Width - colFreeSpace.Width - colAllocateAmount.Width - ScrollWidth - BorderReserve;
   if AvailableWidth > 200 then
   begin
-    colWarehouse.Width := AvailableWidth * 0.45;
-    colPlace.Width := AvailableWidth * 0.55;
+    colWarehouse.Width := AvailableWidth * 0.6;
+    colPlace.Width := AvailableWidth * 0.4;
   end
   else
   begin

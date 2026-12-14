@@ -201,7 +201,7 @@ end;
 
 procedure TfPlaces.gPlacesResize(Sender: TObject);
 const
-  BorderReserve = 4;
+  BorderReserve = 6;
 var
   ScrollWidth: Single;
   AvailableWidth: Single;
