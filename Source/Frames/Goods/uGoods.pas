@@ -6,7 +6,7 @@ uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Controls.Presentation, FMX.StdCtrls,
   FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs,
-  uBaseFrame, uGoodItem;
+  uBaseFrame, uGoodItem, uMessages;
 
 type
   TfGoods = class(TBaseFrame)
@@ -77,7 +77,6 @@ end;
 
 procedure TfGoods.OnEnter(const AParams: TValue);
 begin
-  Name := 'Goods';
   RefreshGrid;
   ResetForm;
 end;
@@ -110,14 +109,14 @@ begin
   GoodName := Trim(eName.Text);
   if GoodName = '' then
   begin
-    ShowMessage('Enter a valid Name');
+    ShowMessage(MSG_UI_ENTER_VALID_NAME);
     eName.SetFocus;
     Exit;
   end;
 
   if not TryStrToCurr(StringReplace(Trim(eCost.Text), '.', FormatSettings.DecimalSeparator, [rfReplaceAll]), GoodCost) or (GoodCost < 0) then
   begin
-    ShowMessage('Enter a valid Cost');
+    ShowMessage(MSG_UI_ENTER_VALID_COST);
     eCost.SetFocus;
     Exit;
   end;

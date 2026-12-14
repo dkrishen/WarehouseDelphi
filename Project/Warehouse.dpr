@@ -11,19 +11,27 @@ uses
   uBaseFrame in '..\Source\Frames\Base\uBaseFrame.pas' {BaseFrame: TFrame},
   uGoods in '..\Source\Frames\Goods\uGoods.pas' {fGoods: TFrame},
   uWarehouses in '..\Source\Frames\Warehouses\uWarehouses.pas' {fWarehouses: TFrame},
-  uGoodEntity in '..\Source\Core\Models\uGoodEntity.pas',
   uDbConnection in '..\Source\Data\uDbConnection.pas',
   uDbInitializer in '..\Source\Data\uDbInitializer.pas',
   uGoodsRepository in '..\Source\Data\Repositories\uGoodsRepository.pas',
   uGoodItem in '..\Source\Core\Models\uGoodItem.pas',
   uGoodMapper in '..\Source\Core\Mappers\uGoodMapper.pas',
-  uGoodsService in '..\Source\Core\Services\uGoodsService.pas';
+  uGoodsService in '..\Source\Core\Services\uGoodsService.pas',
+  uMessages in '..\Source\Core\Constants\uMessages.pas',
+  uGoodEntity in '..\Source\Data\Entities\uGoodEntity.pas',
+  uBaseEntity in '..\Source\Data\Entities\uBaseEntity.pas',
+  uBaseRepository in '..\Source\Data\Repositories\uBaseRepository.pas',
+  uBaseValidator in '..\Source\Core\Validators\uBaseValidator.pas',
+  uGoodValidator in '..\Source\Core\Validators\uGoodValidator.pas';
 
 {$R *.res}
 
 var
   DbPath: string;
 begin
+  {$IFDEF DEBUG}
+  ReportMemoryLeaksOnShutdown := True;
+  {$ENDIF}
   Application.Initialize;
 
   try
@@ -38,7 +46,7 @@ begin
   except
     on E: Exception do
     begin
-      ShowMessage('Database initialization error: ' + E.Message);
+      ShowMessage(Format(MSG_DB_INIT_ERROR, [E.Message]));
       Halt(1);
     end;
   end;

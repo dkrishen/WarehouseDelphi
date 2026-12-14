@@ -3,7 +3,7 @@ unit uGoodsService;
 interface
 
 uses
-  System.SysUtils, uGoodItem, uGoodEntity, uGoodMapper, uGoodsRepository;
+  System.SysUtils, uGoodItem, uGoodEntity, uGoodMapper, uGoodsRepository, uMessages, uGoodValidator;
 
 type
   TGoodsService = class
@@ -24,7 +24,7 @@ begin
   Normalized := ACostText.Trim.Replace('.', FormatSettings.DecimalSeparator)
                               .Replace(',', FormatSettings.DecimalSeparator);
   if not TryStrToCurr(Normalized, Result) then
-    raise Exception.Create('Incorrect cost format.');
+    raise Exception.Create(MSG_GOOD_INVALID_COST);
 end;
 
 class function TGoodsService.GetAllGoods: TGoodItemArray;
@@ -32,16 +32,23 @@ var
   Entities: TGoodEntityArray;
 begin
   Entities := TGoodsRepository.GetAll;
-  Result := TGoodMapper.ToItemArray(Entities);
+  Result := TGoodMapper.ToItemArray(Entities, True);
 end;
 
 class function TGoodsService.GetGoodById(AId: Integer; out AItem: TGoodItem): Boolean;
 var
   Entity: TGoodEntity;
 begin
+  AItem := Default(TGoodItem);
   Result := TGoodsRepository.GetById(AId, Entity);
   if Result then
-    AItem := TGoodMapper.ToItem(Entity);
+  begin
+    try
+      AItem := TGoodMapper.ToItem(Entity);
+    finally
+      Entity.Free;
+    end;
+  end;
 end;
 
 class function TGoodsService.CreateGood(const AName, ACostText: string): Integer;
@@ -51,7 +58,12 @@ var
 begin
   Item := TGoodItem.Create(AName, ParseCost(ACostText));
   Entity := TGoodMapper.ToEntity(Item);
-  Result := TGoodsRepository.Add(Entity);
+  try
+    TGoodValidator.Validate(Entity);
+    Result := TGoodsRepository.Add(Entity);
+  finally
+    Entity.Free;
+  end;
 end;
 
 class procedure TGoodsService.UpdateGood(AId: Integer; const AName, ACostText: string);
@@ -61,11 +73,17 @@ var
 begin
   Item := TGoodItem.Create(AName, ParseCost(ACostText), AId);
   Entity := TGoodMapper.ToEntity(Item);
-  TGoodsRepository.Update(Entity);
+  try
+    TGoodValidator.ValidateForUpdate(Entity);
+    TGoodsRepository.Update(Entity);
+  finally
+    Entity.Free;
+  end;
 end;
 
 class procedure TGoodsService.DeleteGood(AId: Integer);
 begin
+  TGoodValidator.ValidateId(AId);
   TGoodsRepository.Delete(AId);
 end;
 
