@@ -1,0 +1,115 @@
+object fPlaces: TfPlaces
+  Size.Width = 320.00000000000000000
+  Size.Height = 240.00000000000000000
+  Size.PlatformDefault = False
+  object pHeader: TPanel
+    Align = Top
+    Size.Width = 320.00000000000000000
+    Size.Height = 41.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object bAdd: TButton
+      Position.X = 96.00000000000000000
+      Position.Y = 11.00000000000000000
+      TabOrder = 1
+      Text = 'Add'
+      OnClick = bAddClick
+    end
+    object bBack: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 11.00000000000000000
+      TabOrder = 0
+      Text = 'Back'
+      OnClick = bBackClick
+    end
+    object lWarehouseInfo: TLabel
+      Position.X = 184.00000000000000000
+      Position.Y = 16.00000000000000000
+      Size.Width = 193.00000000000000000
+      Size.Height = 17.00000000000000000
+      Size.PlatformDefault = False
+      Text = 'lWarehouseInfo'
+      TabOrder = 2
+    end
+  end
+  object pPlaces: TPanel
+    Align = Right
+    Position.X = 200.00000000000000000
+    Position.Y = 41.00000000000000000
+    Size.Width = 120.00000000000000000
+    Size.Height = 199.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    object eName: TEdit
+      Touch.InteractiveGestures = [LongTap, DoubleTap]
+      TabOrder = 0
+      Position.X = 12.00000000000000000
+      Position.Y = 25.00000000000000000
+    end
+    object eCapacity: TEdit
+      Touch.InteractiveGestures = [LongTap, DoubleTap]
+      TabOrder = 1
+      Position.X = 12.00000000000000000
+      Position.Y = 72.00000000000000000
+    end
+    object bSave: TButton
+      Position.X = 16.00000000000000000
+      Position.Y = 102.00000000000000000
+      TabOrder = 2
+      Text = 'Save'
+      OnClick = bSaveClick
+    end
+    object bCancel: TButton
+      Position.X = 16.00000000000000000
+      Position.Y = 132.00000000000000000
+      TabOrder = 3
+      Text = 'Cancel'
+      OnClick = bCancelClick
+    end
+    object bDelete: TButton
+      Position.X = 16.00000000000000000
+      Position.Y = 162.00000000000000000
+      TabOrder = 4
+      Text = 'Delete'
+      OnClick = bDeleteClick
+    end
+    object lName: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      Text = 'Name'
+      TabOrder = 5
+    end
+    object lCapacity: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 55.00000000000000000
+      Text = 'Capacity'
+      TabOrder = 6
+    end
+  end
+  object gPlaces: TGrid
+    Align = Client
+    CanFocus = True
+    ClipChildren = True
+    Size.Width = 200.00000000000000000
+    Size.Height = 199.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    OnGetValue = gPlacesGetValue
+    OnResize = gPlacesResize
+    OnCellClick = gPlacesCellClick
+    Viewport.Width = 180.00000000000000000
+    Viewport.Height = 158.00000000000000000
+    object colPlaceId: TIntegerColumn
+      Header = 'Id'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colPlaceName: TStringColumn
+      Header = 'Place name'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colPlaceCapacity: TIntegerColumn
+      Header = 'Capacity'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+  end
+end

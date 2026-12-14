@@ -48,6 +48,16 @@ begin
       '  Capacity INTEGER NOT NULL DEFAULT 0' +
       ');'
     );
+
+    Conn.ExecSQL(
+      'CREATE TABLE IF NOT EXISTS Places (' +
+      '  Id INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      '  WarehouseId INTEGER NOT NULL, ' +
+      '  Name TEXT NOT NULL, ' +
+      '  Capacity INTEGER NOT NULL DEFAULT 0, ' +
+      '  FOREIGN KEY (WarehouseId) REFERENCES Warehouses(Id) ON DELETE CASCADE' +
+      ');'
+    );
   finally
     Conn.Free;
   end;

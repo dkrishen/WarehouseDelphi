@@ -25,6 +25,7 @@ type
     bAdd: TButton;
     lName: TLabel;
     lCapacity: TLabel;
+    bPlaces: TButton;
     procedure gWarehousesGetValue(Sender: TObject; const ACol, ARow: Integer;
       var Value: TValue);
     procedure gWarehousesResize(Sender: TObject);
@@ -34,6 +35,7 @@ type
     procedure bDeleteClick(Sender: TObject);
     procedure bBackClick(Sender: TObject);
     procedure bAddClick(Sender: TObject);
+    procedure bPlacesClick(Sender: TObject);
   private
     FWarehouses: TWarehouseItemArray;
     FEditingId: Integer;
@@ -49,7 +51,7 @@ implementation
 {$R *.fmx}
 
 uses
-  uNavigation, uWarehousesService;
+  uNavigation, uWarehousesService, uPlaces;
 
 procedure TfWarehouses.RefreshGrid;
 begin
@@ -73,6 +75,7 @@ begin
   pWarehouses.Visible := False;
   gWarehousesResize(nil);
   bDelete.Enabled := False;
+  bPlaces.Enabled := False;
   gWarehouses.Selected := -1;
 end;
 
@@ -99,6 +102,7 @@ begin
   bSave.Text := 'Save';
   bDelete.Enabled := True;
   pWarehouses.Visible := True;
+  bPlaces.Enabled := True;
   gWarehousesResize(nil);
 end;
 
@@ -167,6 +171,20 @@ begin
     on E: Exception do
       ShowMessage(E.Message);
   end;
+end;
+
+procedure TfWarehouses.bPlacesClick(Sender: TObject);
+var
+  Row: Integer;
+begin
+  Row := gWarehouses.Row;
+  if (Row < 0) or (Row >= Length(FWarehouses)) then
+  begin
+    ShowMessage(MSG_UI_SELECT_WAREHOUSE_FIRST);
+    Exit;
+  end;
+
+  Nav.Push(TfPlaces, TValue.From<TWarehouseItem>(FWarehouses[Row]));
 end;
 
 procedure TfWarehouses.gWarehousesGetValue(Sender: TObject; const ACol, ARow: Integer;

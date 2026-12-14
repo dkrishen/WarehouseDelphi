@@ -170,6 +170,17 @@
         <DCCReference Include="..\Source\Core\Mappers\uWarehouseMapper.pas"/>
         <DCCReference Include="..\Source\Core\Validators\uWarehouseValidator.pas"/>
         <DCCReference Include="..\Source\Core\Services\uWarehousesService.pas"/>
+        <DCCReference Include="..\Source\Data\Entities\uPlaceEntity.pas"/>
+        <DCCReference Include="..\Source\Data\Repositories\uPlacesRepository.pas"/>
+        <DCCReference Include="..\Source\Core\Models\uPlaceItem.pas"/>
+        <DCCReference Include="..\Source\Core\Mappers\uPlaceMapper.pas"/>
+        <DCCReference Include="..\Source\Core\Validators\uPlaceValidator.pas"/>
+        <DCCReference Include="..\Source\Core\Services\uPlacesService.pas"/>
+        <DCCReference Include="..\Source\Frames\Places\uPlaces.pas">
+            <Form>fPlaces</Form>
+            <FormType>fmx</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

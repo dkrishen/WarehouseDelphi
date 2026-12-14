@@ -28,7 +28,14 @@ uses
   uWarehouseItem in '..\Source\Core\Models\uWarehouseItem.pas',
   uWarehouseMapper in '..\Source\Core\Mappers\uWarehouseMapper.pas',
   uWarehouseValidator in '..\Source\Core\Validators\uWarehouseValidator.pas',
-  uWarehousesService in '..\Source\Core\Services\uWarehousesService.pas';
+  uWarehousesService in '..\Source\Core\Services\uWarehousesService.pas',
+  uPlaceEntity in '..\Source\Data\Entities\uPlaceEntity.pas',
+  uPlacesRepository in '..\Source\Data\Repositories\uPlacesRepository.pas',
+  uPlaceItem in '..\Source\Core\Models\uPlaceItem.pas',
+  uPlaceMapper in '..\Source\Core\Mappers\uPlaceMapper.pas',
+  uPlaceValidator in '..\Source\Core\Validators\uPlaceValidator.pas',
+  uPlacesService in '..\Source\Core\Services\uPlacesService.pas',
+  uPlaces in '..\Source\Frames\Places\uPlaces.pas' {fPlaces: TFrame};
 
 {$R *.res}
 

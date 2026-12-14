@@ -1,7 +1,9 @@
 inherited fWarehouses: TfWarehouses
+  Size.Width = 420.00000000000000000
+  Size.Height = 324.00000000000000000
   object pHeader: TPanel
     Align = Top
-    Size.Width = 320.00000000000000000
+    Size.Width = 420.00000000000000000
     Size.Height = 41.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 0
@@ -22,10 +24,10 @@ inherited fWarehouses: TfWarehouses
   end
   object pWarehouses: TPanel
     Align = Right
-    Position.X = 200.00000000000000000
+    Position.X = 300.00000000000000000
     Position.Y = 41.00000000000000000
     Size.Width = 120.00000000000000000
-    Size.Height = 199.00000000000000000
+    Size.Height = 283.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 1
     object eName: TEdit
@@ -73,20 +75,27 @@ inherited fWarehouses: TfWarehouses
       Text = 'Capacity'
       TabOrder = 6
     end
+    object bPlaces: TButton
+      Position.X = 12.00000000000000000
+      Position.Y = 192.00000000000000000
+      TabOrder = 7
+      Text = 'Places'
+      OnClick = bPlacesClick
+    end
   end
   object gWarehouses: TGrid
     Align = Client
     CanFocus = True
     ClipChildren = True
-    Size.Width = 200.00000000000000000
-    Size.Height = 199.00000000000000000
+    Size.Width = 300.00000000000000000
+    Size.Height = 283.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 2
     OnGetValue = gWarehousesGetValue
     OnResize = gWarehousesResize
     OnCellClick = gWarehousesCellClick
-    Viewport.Width = 200.00000000000000000
-    Viewport.Height = 199.00000000000000000
+    Viewport.Width = 300.00000000000000000
+    Viewport.Height = 283.00000000000000000
     object colWarehouseId: TIntegerColumn
       Header = 'Id'
       HeaderSettings.TextSettings.WordWrap = False

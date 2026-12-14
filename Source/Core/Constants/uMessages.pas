@@ -20,6 +20,14 @@ resourcestring
 
   MSG_UI_ENTER_VALID_CAPACITY     = 'Enter a valid Capacity';
 
+  MSG_PLACE_EMPTY_NAME            = 'Place name cannot be empty.';
+  MSG_PLACE_INVALID_CAPACITY      = 'Place capacity must be greater than zero.';
+  MSG_PLACE_CAPACITY_FORMAT       = 'Incorrect capacity format. Please enter an integer.';
+  MSG_PLACE_INVALID_WAREHOUSE_ID  = 'Invalid warehouse identifier.';
+  MSG_PLACE_CAPACITY_EXCEEDED     = 'Total places capacity (%d) cannot exceed warehouse capacity (%d).';
+
+  MSG_UI_SELECT_WAREHOUSE_FIRST   = 'Please select a warehouse first.';
+
 implementation
 
 end.
