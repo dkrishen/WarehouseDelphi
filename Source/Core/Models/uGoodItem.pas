@@ -10,24 +10,28 @@ type
     Id: Integer;
     Name: string;
     Cost: Currency;
-    class function Create(const AName: string; ACost: Currency; AId: Integer = 0): TGoodItem; static;
-    function FormattedCost: string;
+    Amount: Integer;
+    class function Create(const AName: string; ACost: Currency;
+      AAmount: Integer = 0; AId: Integer = 0): TGoodItem; static;
+    function TotalCost: Currency;
   end;
 
   TGoodItemArray = TArray<TGoodItem>;
 
 implementation
 
-class function TGoodItem.Create(const AName: string; ACost: Currency; AId: Integer): TGoodItem;
+class function TGoodItem.Create(const AName: string; ACost: Currency;
+  AAmount: Integer; AId: Integer): TGoodItem;
 begin
   Result.Id := AId;
   Result.Name := AName.Trim;
   Result.Cost := ACost;
+  Result.Amount := AAmount;
 end;
 
-function TGoodItem.FormattedCost: string;
+function TGoodItem.TotalCost: Currency;
 begin
-  Result := FormatFloat('#,##0.00', Cost);
+  Result := Cost * Amount;
 end;
 
 end.

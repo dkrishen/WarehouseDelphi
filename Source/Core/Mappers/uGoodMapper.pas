@@ -3,7 +3,7 @@ unit uGoodMapper;
 interface
 
 uses
-  uGoodEntity, uGoodItem;
+  uGoodEntity, uGoodItem, uGoodStockDto;
 
 type
   TGoodMapper = class
@@ -44,6 +44,15 @@ end;
 class function TGoodMapper.ToEntity(const AItem: TGoodItem): TGoodEntity;
 begin
   Result := TGoodEntity.Create(AItem.Name, AItem.Cost, AItem.Id);
+end;
+
+class function TGoodMapper.StockRowsToItemArray(const ARows: TGoodStockRowArray): TGoodItemArray;
+var
+  I: Integer;
+begin
+  SetLength(Result, Length(ARows));
+  for I := 0 to High(ARows) do
+    Result[I] := TGoodItem.Create(ARows[I].Name, ARows[I].Cost, ARows[I].TotalAmount, ARows[I].Id);
 end;
 
 end.

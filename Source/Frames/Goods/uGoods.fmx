@@ -64,8 +64,8 @@ inherited fGoods: TfGoods
     OnGetValue = gGoodsGetValue
     OnResize = gGoodsResize
     OnCellClick = gGoodsCellClick
-    Viewport.Width = 160.00000000000000000
-    Viewport.Height = 199.00000000000000000
+    Viewport.Width = 140.00000000000000000
+    Viewport.Height = 158.00000000000000000
     object colGoodId: TIntegerColumn
       Header = 'Id'
       HeaderSettings.TextSettings.WordWrap = False
@@ -78,6 +78,14 @@ inherited fGoods: TfGoods
     end
     object colGoodCost: TCurrencyColumn
       Header = 'Cost'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colGoodAmount: TIntegerColumn
+      Header = 'Amount'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colGoodTotalCost: TCurrencyColumn
+      Header = 'Total cost'
       HeaderSettings.TextSettings.WordWrap = False
     end
   end
@@ -95,7 +103,7 @@ inherited fGoods: TfGoods
       OnClick = bWarehousesClick
       object bAddGood: TButton
         Position.X = 88.00000000000000000
-        TabOrder = 4
+        TabOrder = 5
         Text = 'Add Product'
         OnClick = bAddGoodClick
       end

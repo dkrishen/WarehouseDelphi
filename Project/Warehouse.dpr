@@ -42,7 +42,8 @@ uses
   uDeliveryModels in '..\Source\Core\Models\uDeliveryModels.pas',
   uDeliveryValidator in '..\Source\Core\Validators\uDeliveryValidator.pas',
   uDeliveryService in '..\Source\Core\Services\uDeliveryService.pas',
-  uDeliveries in '..\Source\Frames\Deliveries\uDeliveries.pas' {fDeliveries: TFrame};
+  uDeliveries in '..\Source\Frames\Deliveries\uDeliveries.pas' {fDeliveries: TFrame},
+  uGoodStockDto in '..\Source\Data\DTOs\uGoodStockDto.pas';
 
 {$R *.res}
 

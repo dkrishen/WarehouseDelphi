@@ -24,6 +24,8 @@ type
     bWarehouses: TButton;
     bAddGood: TButton;
     bAddDelivery: TButton;
+    colGoodAmount: TIntegerColumn;
+    colGoodTotalCost: TCurrencyColumn;
     procedure gGoodsGetValue(Sender: TObject; const ACol, ARow: Integer;
       var Value: TValue);
     procedure gGoodsResize(Sender: TObject);
@@ -196,6 +198,8 @@ begin
     0: Value := FGoods[ARow].Id;
     1: Value := FGoods[ARow].Name;
     2: Value := FGoods[ARow].Cost;
+    3: Value := FGoods[ARow].Amount;
+    4: Value := FGoods[ARow].TotalCost;
   end;
 end;
 
@@ -211,7 +215,13 @@ begin
   else
     ScrollWidth := 0;
 
-  AvailableWidth := gGoods.Width - colGoodId.Width - colGoodCost.Width - ScrollWidth - BorderReserve;
+  AvailableWidth := gGoods.Width
+    - colGoodId.Width
+    - colGoodCost.Width
+    - colGoodAmount.Width
+    - colGoodTotalCost.Width
+    - ScrollWidth
+    - BorderReserve;
 
   if AvailableWidth > 100 then
     colGoodName.Width := AvailableWidth

@@ -3,8 +3,8 @@ unit uGoodsRepository;
 interface
 
 uses
-  System.SysUtils, FireDAC.Comp.Client, FireDAC.Stan.Param, Data.DB,
-  uBaseRepository, uGoodEntity, uMessages;
+  System.SysUtils, System.Generics.Collections, FireDAC.Comp.Client,
+  FireDAC.Stan.Param, Data.DB, uDbConnection, uBaseRepository, uGoodEntity, uMessages, uGoodStockDto;
 
 type
   TGoodsRepository = class(TBaseRepository<TGoodEntity>)
@@ -13,6 +13,7 @@ type
     class function GetSelectColumns: string; override;
     class function MapRowToEntity(AQuery: TFDQuery): TGoodEntity; override;
   public
+    class function GetAllWithStock: TGoodStockRowArray;
     class function Add(const AEntity: TGoodEntity): Integer;
     class procedure Update(const AEntity: TGoodEntity);
   end;
@@ -64,6 +65,48 @@ begin
     end
   );
 end;
+
+class function TGoodsRepository.GetAllWithStock: TGoodStockRowArray;
+var
+  Conn: TFDConnection;
+  Query: TFDQuery;
+  List: TList<TGoodStockRow>;
+  Row: TGoodStockRow;
+begin
+  List := TList<TGoodStockRow>.Create;
+  Conn := TDbManager.CreateConnection;
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := Conn;
+    Query.SQL.Text :=
+      'SELECT g.Id, g.Name, g.Cost, ' +
+      '       COALESCE(SUM(ba.Amount), 0) AS TotalAmount ' +
+      'FROM Goods g ' +
+      'LEFT JOIN Batches b ON b.GoodId = g.Id ' +
+      'LEFT JOIN BatchAllocations ba ON ba.BatchId = b.Id ' +
+      'GROUP BY g.Id, g.Name, g.Cost ' +
+      'ORDER BY g.Id';
+    Query.Open;
+
+    while not Query.Eof do
+    begin
+      Row.Id := Query.FieldByName('Id').AsInteger;
+      Row.Name := Query.FieldByName('Name').AsString;
+      Row.Cost := Query.FieldByName('Cost').AsCurrency;
+      Row.TotalAmount := Query.FieldByName('TotalAmount').AsInteger;
+      List.Add(Row);
+      Query.Next;
+    end;
+
+    Result := List.ToArray;
+  finally
+    Query.Free;
+    Conn.Free;
+    List.Free;
+  end;
+end;
+
+end.
 
 end.
 

@@ -3,7 +3,7 @@ unit uGoodsService;
 interface
 
 uses
-  System.SysUtils, uGoodItem, uGoodEntity, uGoodMapper, uGoodsRepository, uMessages, uGoodValidator;
+  System.SysUtils, uGoodItem, uGoodEntity, uGoodMapper, uGoodsRepository, uMessages, uGoodValidator, uGoodStockDto;
 
 type
   TGoodsService = class
@@ -29,10 +29,10 @@ end;
 
 class function TGoodsService.GetAllGoods: TGoodItemArray;
 var
-  Entities: TGoodEntityArray;
+  Rows: TGoodStockRowArray;
 begin
-  Entities := TGoodsRepository.GetAll;
-  Result := TGoodMapper.ToItemArray(Entities, True);
+  Rows := TGoodsRepository.GetAllWithStock;
+  Result := TGoodMapper.StockRowsToItemArray(Rows);
 end;
 
 class function TGoodsService.GetGoodById(AId: Integer; out AItem: TGoodItem): Boolean;
