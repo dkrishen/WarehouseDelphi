@@ -10,7 +10,6 @@ type
   TBaseFrame = class(TFrame)
 
   public
-    Name: string;
     procedure OnEnter(const AParams: TValue); virtual;
     procedure OnResume; virtual;
   end;

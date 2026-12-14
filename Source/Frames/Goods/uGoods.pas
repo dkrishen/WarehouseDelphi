@@ -6,7 +6,7 @@ uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Controls.Presentation, FMX.StdCtrls,
   FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs,
-  uBaseFrame, uGoodsModel;
+  uBaseFrame, uGoodItem;
 
 type
   TfGoods = class(TBaseFrame)
@@ -20,6 +20,9 @@ type
     bSave: TButton;
     bCancel: TButton;
     bDelete: TButton;
+    pHeader: TPanel;
+    bWarehouses: TButton;
+    bAdd: TButton;
     procedure gGoodsGetValue(Sender: TObject; const ACol, ARow: Integer;
       var Value: TValue);
     procedure gGoodsResize(Sender: TObject);
@@ -27,8 +30,11 @@ type
     procedure bSaveClick(Sender: TObject);
     procedure bCancelClick(Sender: TObject);
     procedure bDeleteClick(Sender: TObject);
+    procedure bWarehousesClick(Sender: TObject);
+    procedure bBackClick(Sender: TObject);
+    procedure bAddClick(Sender: TObject);
   private
-    FGoods: TGoodsArray;
+    FGoods: TGoodItemArray;
     FEditingId: Integer;
     procedure RefreshGrid;
     procedure ResetForm;
@@ -41,9 +47,12 @@ implementation
 
 {$R *.fmx}
 
+uses
+  uNavigation, uWarehouses, uGoodsService;
+
 procedure TfGoods.RefreshGrid;
 begin
-  FGoods := TGoodsRepository.GetAll;
+  FGoods := TGoodsService.GetAllGoods;
   gGoods.BeginUpdate;
   try
     gGoods.RowCount := 0;
@@ -60,7 +69,8 @@ begin
   eName.Text := '';
   eCost.Text := '';
   bSave.Text := 'Add';
-  bCancel.Visible := False;
+  pGoods.Visible := False;
+  gGoodsResize(nil);
   bDelete.Enabled := False;
   gGoods.Selected := -1;
 end;
@@ -87,8 +97,9 @@ begin
   eCost.Text := CurrToStr(FGoods[Row].Cost);
 
   bSave.Text := 'Save';
-  bCancel.Visible := True;
   bDelete.Enabled := True;
+  pGoods.Visible := True;
+  gGoodsResize(nil);
 end;
 
 procedure TfGoods.bSaveClick(Sender: TObject);
@@ -111,13 +122,36 @@ begin
     Exit;
   end;
 
-  if FEditingId = 0 then
-    TGoodsRepository.Add(GoodName, GoodCost)
-  else
-    TGoodsRepository.Update(FEditingId, GoodName, GoodCost);
+  try
+    if FEditingId = 0 then
+      TGoodsService.CreateGood(GoodName, eCost.Text)
+    else
+      TGoodsService.UpdateGood(FEditingId, GoodName, eCost.Text);
 
-  RefreshGrid;
+    RefreshGrid;
+    ResetForm;
+  except
+    on E: Exception do
+      ShowMessage(E.Message);
+  end;
+end;
+
+procedure TfGoods.bAddClick(Sender: TObject);
+begin
   ResetForm;
+  pGoods.Visible := True;
+  gGoodsResize(nil);
+  eName.SetFocus;
+end;
+
+procedure TfGoods.bWarehousesClick(Sender: TObject);
+begin
+  Nav.Push(TfWarehouses);
+end;
+
+procedure TfGoods.bBackClick(Sender: TObject);
+begin
+  Nav.Pop;
 end;
 
 procedure TfGoods.bCancelClick(Sender: TObject);
@@ -130,9 +164,14 @@ begin
   if FEditingId = 0 then
     Exit;
 
-  TGoodsRepository.Delete(FEditingId);
-  RefreshGrid;
-  ResetForm;
+  try
+    TGoodsService.DeleteGood(FEditingId);
+    RefreshGrid;
+    ResetForm;
+  except
+    on E: Exception do
+      ShowMessage(E.Message);
+  end;
 end;
 
 procedure TfGoods.gGoodsGetValue(Sender: TObject; const ACol, ARow: Integer;

@@ -152,7 +152,13 @@
             <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
-        <DCCReference Include="..\Source\Core\Models\uGoodsModel.pas"/>
+        <DCCReference Include="..\Source\Core\Models\uGoodEntity.pas"/>
+        <DCCReference Include="..\Source\Data\uDbConnection.pas"/>
+        <DCCReference Include="..\Source\Data\uDbInitializer.pas"/>
+        <DCCReference Include="..\Source\Data\Repositories\uGoodsRepository.pas"/>
+        <DCCReference Include="..\Source\Core\Models\uGoodItem.pas"/>
+        <DCCReference Include="..\Source\Core\Mappers\uGoodMapper.pas"/>
+        <DCCReference Include="..\Source\Core\Services\uGoodsService.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

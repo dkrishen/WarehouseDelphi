@@ -2,8 +2,9 @@ inherited fGoods: TfGoods
   object pGoods: TPanel
     Align = Right
     Position.X = 160.00000000000000000
+    Position.Y = 41.00000000000000000
     Size.Width = 160.00000000000000000
-    Size.Height = 240.00000000000000000
+    Size.Height = 199.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 0
     object eName: TEdit
@@ -20,21 +21,21 @@ inherited fGoods: TfGoods
     end
     object bSave: TButton
       Position.X = 8.00000000000000000
-      Position.Y = 150.00000000000000000
+      Position.Y = 110.00000000000000000
       TabOrder = 2
       Text = 'Save'
       OnClick = bSaveClick
     end
     object bCancel: TButton
       Position.X = 8.00000000000000000
-      Position.Y = 180.00000000000000000
+      Position.Y = 140.00000000000000000
       TabOrder = 3
       Text = 'Cancel'
       OnClick = bCancelClick
     end
     object bDelete: TButton
       Position.X = 8.00000000000000000
-      Position.Y = 210.00000000000000000
+      Position.Y = 170.00000000000000000
       TabOrder = 4
       Text = 'Delete'
       OnClick = bDeleteClick
@@ -57,14 +58,14 @@ inherited fGoods: TfGoods
     CanFocus = True
     ClipChildren = True
     Size.Width = 160.00000000000000000
-    Size.Height = 240.00000000000000000
+    Size.Height = 199.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 1
     OnGetValue = gGoodsGetValue
     OnResize = gGoodsResize
     OnCellClick = gGoodsCellClick
     Viewport.Width = 140.00000000000000000
-    Viewport.Height = 199.00000000000000000
+    Viewport.Height = 158.00000000000000000
     object colGoodId: TIntegerColumn
       Header = 'Id'
       HeaderSettings.TextSettings.WordWrap = False
@@ -78,6 +79,26 @@ inherited fGoods: TfGoods
     object colGoodCost: TCurrencyColumn
       Header = 'Cost'
       HeaderSettings.TextSettings.WordWrap = False
+    end
+  end
+  object pHeader: TPanel
+    Align = Top
+    Size.Width = 320.00000000000000000
+    Size.Height = 41.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    object bWarehouses: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 0
+      Text = 'Warehouses'
+      OnClick = bWarehousesClick
+      object bAdd: TButton
+        Position.X = 88.00000000000000000
+        TabOrder = 5
+        Text = 'Add'
+        OnClick = bAddClick
+      end
     end
   end
 end

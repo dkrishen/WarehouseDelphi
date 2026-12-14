@@ -5,4 +5,18 @@ inherited fWarehouses: TfWarehouses
     Text = 'Warehouses'
     TabOrder = 0
   end
+  object Panel1: TPanel
+    Align = Top
+    Size.Width = 320.00000000000000000
+    Size.Height = 41.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    object bBack: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 0
+      Text = 'Back'
+      OnClick = bBackClick
+    end
+  end
 end

@@ -10,6 +10,9 @@ uses
 type
   TfWarehouses = class(TBaseFrame)
     Te: TLabel;
+    Panel1: TPanel;
+    bBack: TButton;
+    procedure bBackClick(Sender: TObject);
   public
     procedure OnEnter(const AParams: TValue); override;
     procedure OnResume; override;
@@ -22,9 +25,15 @@ implementation
 
 {$R *.fmx}
 
+uses uNavigation;
+
+procedure TfWarehouses.bBackClick(Sender: TObject);
+begin
+  Nav.Pop();
+end;
+
 procedure TfWarehouses.OnEnter(const AParams: TValue);
 begin
-  Name := 'Warehouses';
   // load data
 end;
 

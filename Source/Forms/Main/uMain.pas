@@ -10,16 +10,8 @@ uses
 type
   TfMain = class(TForm)
     lContent: TLayout;
-    pNavigation: TPanel;
-    bGoods: TButton;
-    bBack: TButton;
-    bWarehouses: TButton;
-    lCurrentFrame: TLabel;
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
-    procedure bGoodsClick(Sender: TObject);
-    procedure bBackClick(Sender: TObject);
-    procedure bWarehousesClick(Sender: TObject);
   public
   end;
 
@@ -31,36 +23,12 @@ implementation
 {$R *.fmx}
 
 uses
-  uNavigation, uGoods, uWarehouses;
+  uNavigation, uGoods;
 
 procedure TfMain.FormCreate(Sender: TObject);
 begin
   Nav := TNavigationManager.Create(lContent);
-  Nav.OnChange := procedure
-    begin
-      bBack.Visible := Nav.CanGoBack;
-    end;
-
   Nav.SetRoot(TfGoods);
-  lCurrentFrame.Text := Nav.CurrentFrame.Name;
-end;
-
-procedure TfMain.bGoodsClick(Sender: TObject);
-begin
-  Nav.SetRoot(TfGoods);
-  lCurrentFrame.Text := Nav.CurrentFrame.Name;
-end;
-
-procedure TfMain.bWarehousesClick(Sender: TObject);
-begin
-  Nav.Push(TfWarehouses);
-  lCurrentFrame.Text := Nav.CurrentFrame.Name;
-end;
-
-procedure TfMain.bBackClick(Sender: TObject);
-begin
-  Nav.Pop;
-  lCurrentFrame.Text := Nav.CurrentFrame.Name;
 end;
 
 procedure TfMain.FormDestroy(Sender: TObject);
