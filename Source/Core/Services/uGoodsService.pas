@@ -3,7 +3,8 @@ unit uGoodsService;
 interface
 
 uses
-  System.SysUtils, uGoodItem, uGoodEntity, uGoodMapper, uGoodsRepository, uMessages, uGoodValidator, uGoodStockDto;
+  System.SysUtils, uGoodItem, uGoodEntity, uGoodMapper, uGoodsRepository, uMessages,
+  uGoodValidator, uGoodStockDto, uGoodLocationDto, uGoodLocationItem;
 
 type
   TGoodsService = class
@@ -13,6 +14,7 @@ type
     class function CreateGood(const AName, ACostText: string): Integer;
     class procedure UpdateGood(AId: Integer; const AName, ACostText: string);
     class procedure DeleteGood(AId: Integer);
+    class function GetGoodLocations(AGoodId: Integer; AGroupByBatches: Boolean): TGoodLocationItemArray;
   end;
 
 implementation
@@ -87,5 +89,14 @@ begin
   TGoodsRepository.Delete(AId);
 end;
 
+class function TGoodsService.GetGoodLocations(AGoodId: Integer;
+  AGroupByBatches: Boolean): TGoodLocationItemArray;
+var
+  Rows: TGoodLocationRowArray;
+begin
+  TGoodValidator.ValidateId(AGoodId);
+  Rows := TGoodsRepository.GetLocationsByGoodId(AGoodId, AGroupByBatches);
+  Result := TGoodMapper.LocationRowsToItemArray(Rows);
+end;
 end.
 

@@ -43,7 +43,10 @@ uses
   uDeliveryValidator in '..\Source\Core\Validators\uDeliveryValidator.pas',
   uDeliveryService in '..\Source\Core\Services\uDeliveryService.pas',
   uDeliveries in '..\Source\Frames\Deliveries\uDeliveries.pas' {fDeliveries: TFrame},
-  uGoodStockDto in '..\Source\Data\DTOs\uGoodStockDto.pas';
+  uGoodStockDto in '..\Source\Data\DTOs\uGoodStockDto.pas',
+  uGoodLocationDto in '..\Source\Data\DTOs\uGoodLocationDto.pas',
+  uGoodLocationItem in '..\Source\Core\Models\uGoodLocationItem.pas',
+  uGoodLocations in '..\Source\Frames\GoodLocations\uGoodLocations.pas' {fGoodLocations: TFrame};
 
 {$R *.res}
 

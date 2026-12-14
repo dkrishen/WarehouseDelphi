@@ -1,10 +1,10 @@
 object fPlaces: TfPlaces
-  Size.Width = 320.00000000000000000
-  Size.Height = 240.00000000000000000
-  Size.PlatformDefault = False
+  Left = 0
+  Top = 0
+  DesignerMasterStyle = 0
   object pHeader: TPanel
     Align = Top
-    Size.Width = 320.00000000000000000
+    Size.Width = 640.00000000000000000
     Size.Height = 41.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 0
@@ -34,10 +34,10 @@ object fPlaces: TfPlaces
   end
   object pPlaces: TPanel
     Align = Right
-    Position.X = 200.00000000000000000
+    Position.X = 520.00000000000000000
     Position.Y = 41.00000000000000000
     Size.Width = 120.00000000000000000
-    Size.Height = 199.00000000000000000
+    Size.Height = 439.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 1
     object eName: TEdit
@@ -90,15 +90,15 @@ object fPlaces: TfPlaces
     Align = Client
     CanFocus = True
     ClipChildren = True
-    Size.Width = 200.00000000000000000
-    Size.Height = 199.00000000000000000
+    Size.Width = 520.00000000000000000
+    Size.Height = 439.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 2
     OnGetValue = gPlacesGetValue
     OnResize = gPlacesResize
     OnCellClick = gPlacesCellClick
-    Viewport.Width = 200.00000000000000000
-    Viewport.Height = 199.00000000000000000
+    Viewport.Width = 520.00000000000000000
+    Viewport.Height = 439.00000000000000000
     object colPlaceId: TIntegerColumn
       Header = 'Id'
       HeaderSettings.TextSettings.WordWrap = False

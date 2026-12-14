@@ -12,7 +12,6 @@ type
   TfDeliveries = class(TBaseFrame)
     pHeader: TPanel;
     bBack: TButton;
-    lTitle: TLabel;
     bSaveDelivery: TButton;
     pSettings: TPanel;
     lGood: TLabel;

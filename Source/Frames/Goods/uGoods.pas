@@ -6,7 +6,7 @@ uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Controls.Presentation, FMX.StdCtrls,
   FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs, System.Generics.Defaults,
-  uBaseFrame, uGoodItem, uMessages, FMX.ListBox, System.Generics.Collections;
+  uBaseFrame, uGoodItem, uMessages, FMX.ListBox, System.Generics.Collections, uGoodLocations;
 
 type
   TGoodsSortField = (gsfId, gsfName, gsfAmount, gsfTotalCost);
@@ -30,6 +30,7 @@ type
     colGoodTotalCost: TCurrencyColumn;
     cbSort: TComboBox;
     bSortDir: TButton;
+    bPlaces: TButton;
     procedure gGoodsGetValue(Sender: TObject; const ACol, ARow: Integer;
       var Value: TValue);
     procedure gGoodsResize(Sender: TObject);
@@ -43,6 +44,7 @@ type
     procedure bAddDeliveryClick(Sender: TObject);
     procedure cbSortChange(Sender: TObject);
     procedure bSortDirClick(Sender: TObject);
+    procedure bPlacesClick(Sender: TObject);
   private
     FGoods: TGoodItemArray;
     FEditingId: Integer;
@@ -81,6 +83,7 @@ begin
   pGoods.Visible := False;
   gGoodsResize(nil);
   bDelete.Enabled := False;
+  bPlaces.Enabled := False;
   gGoods.Selected := -1;
 end;
 
@@ -108,6 +111,7 @@ begin
   bSave.Text := 'Save';
   bDelete.Enabled := True;
   pGoods.Visible := True;
+  bPlaces.Enabled := True;
   gGoodsResize(nil);
 end;
 
@@ -277,6 +281,17 @@ begin
     on E: Exception do
       ShowMessage(E.Message);
   end;
+end;
+
+procedure TfGoods.bPlacesClick(Sender: TObject);
+var
+  Row: Integer;
+begin
+  Row := gGoods.Row;
+  if (Row < 0) or (Row >= Length(FGoods)) then
+    Exit;
+
+  Nav.Push(TfGoodLocations, TValue.From<TGoodItem>(FGoods[Row]));
 end;
 
 procedure TfGoods.gGoodsGetValue(Sender: TObject; const ACol, ARow: Integer;

@@ -3,7 +3,7 @@ unit uGoodMapper;
 interface
 
 uses
-  uGoodEntity, uGoodItem, uGoodStockDto;
+  uGoodEntity, uGoodItem, uGoodStockDto, uGoodLocationDto, uGoodLocationItem;
 
 type
   TGoodMapper = class
@@ -12,6 +12,7 @@ type
     class function ToItemArray(const AEntities: TGoodEntityArray; AFreeEntities: Boolean = True): TGoodItemArray;
     class function ToEntity(const AItem: TGoodItem): TGoodEntity;
     class function StockRowsToItemArray(const ARows: TGoodStockRowArray): TGoodItemArray;
+    class function LocationRowsToItemArray(const ARows: TGoodLocationRowArray): TGoodLocationItemArray;
   end;
 
 implementation
@@ -54,6 +55,22 @@ begin
   SetLength(Result, Length(ARows));
   for I := 0 to High(ARows) do
     Result[I] := TGoodItem.Create(ARows[I].Name, ARows[I].Cost, ARows[I].TotalAmount, ARows[I].Id);
+end;
+
+class function TGoodMapper.LocationRowsToItemArray(const ARows: TGoodLocationRowArray): TGoodLocationItemArray;
+var
+  I: Integer;
+begin
+  SetLength(Result, Length(ARows));
+  for I := 0 to High(ARows) do
+  begin
+    Result[I].WarehouseId := ARows[I].WarehouseId;
+    Result[I].WarehouseName := ARows[I].WarehouseName;
+    Result[I].PlaceId := ARows[I].PlaceId;
+    Result[I].PlaceName := ARows[I].PlaceName;
+    Result[I].BatchId := ARows[I].BatchId;
+    Result[I].Amount := ARows[I].Amount;
+  end;
 end;
 
 end.

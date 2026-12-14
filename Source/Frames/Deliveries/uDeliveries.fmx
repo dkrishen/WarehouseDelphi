@@ -1,37 +1,41 @@
-object fDeliveries: TfDeliveries
-  Size.Width = 400.00000000000000000
-  Size.Height = 272.00000000000000000
+inherited fDeliveries: TfDeliveries
+  Size.Width = 640.000000000000000000
+  Size.Height = 480.000000000000000000
   Size.PlatformDefault = False
   object pHeader: TPanel
     Align = Top
-    Size.Width = 400.00000000000000000
-    Size.Height = 41.00000000000000000
+    Size.Width = 640.000000000000000000
+    Size.Height = 41.000000000000000000
     Size.PlatformDefault = False
     TabOrder = 0
     object bBack: TButton
-      Position.X = 8.00000000000000000
-      Position.Y = 8.00000000000000000
+      Position.X = 8.000000000000000000
+      Position.Y = 8.000000000000000000
       TabOrder = 0
       Text = 'Back'
       OnClick = bBackClick
     end
-    object lTitle: TLabel
-      Position.X = 184.00000000000000000
-      Position.Y = 16.00000000000000000
-      TabOrder = 1
-    end
     object bSaveDelivery: TButton
-      Position.X = 96.00000000000000000
-      Position.Y = 8.00000000000000000
-      TabOrder = 2
+      Position.X = 96.000000000000000000
+      Position.Y = 8.000000000000000000
+      TabOrder = 1
       Text = 'Save'
       OnClick = bSaveDeliveryClick
     end
+    object lTitle: TLabel
+      Position.X = 184.000000000000000000
+      Position.Y = 4.000000000000000000
+      Size.Width = 440.000000000000000000
+      Size.Height = 16.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'New Delivery'
+      TabOrder = 2
+    end
     object lSummary: TLabel
-      Position.X = 184.00000000000000000
-      Position.Y = 16.00000000000000000
-      Size.Width = 193.00000000000000000
-      Size.Height = 17.00000000000000000
+      Position.X = 184.000000000000000000
+      Position.Y = 21.000000000000000000
+      Size.Width = 440.000000000000000000
+      Size.Height = 16.000000000000000000
       Size.PlatformDefault = False
       Text = 'Summary'
       TabOrder = 3
@@ -39,69 +43,69 @@ object fDeliveries: TfDeliveries
   end
   object pSettings: TPanel
     Align = Right
-    Position.X = 240.00000000000000000
-    Position.Y = 41.00000000000000000
-    Size.Width = 160.00000000000000000
-    Size.Height = 231.00000000000000000
+    Position.X = 480.000000000000000000
+    Position.Y = 41.000000000000000000
+    Size.Width = 160.000000000000000000
+    Size.Height = 439.000000000000000000
     Size.PlatformDefault = False
     TabOrder = 1
     object lGood: TLabel
-      Position.X = 8.00000000000000000
-      Position.Y = 8.00000000000000000
-      Size.Width = 41.00000000000000000
-      Size.Height = 17.00000000000000000
+      Position.X = 8.000000000000000000
+      Position.Y = 8.000000000000000000
+      Size.Width = 41.000000000000000000
+      Size.Height = 17.000000000000000000
       Size.PlatformDefault = False
       Text = 'Good'
       TabOrder = 0
     end
     object lAmount: TLabel
-      Position.X = 8.00000000000000000
-      Position.Y = 55.00000000000000000
-      Size.Width = 49.00000000000000000
-      Size.Height = 17.00000000000000000
+      Position.X = 8.000000000000000000
+      Position.Y = 55.000000000000000000
+      Size.Width = 49.000000000000000000
+      Size.Height = 17.000000000000000000
       Size.PlatformDefault = False
       Text = 'Amount'
       TabOrder = 1
     end
     object lWarehouse: TLabel
-      Position.X = 8.00000000000000000
-      Position.Y = 110.00000000000000000
+      Position.X = 8.000000000000000000
+      Position.Y = 110.000000000000000000
       Text = 'Warehouse'
       TabOrder = 2
     end
     object cbGoods: TComboBox
-      Position.X = 8.00000000000000000
-      Position.Y = 33.00000000000000000
-      Size.Width = 144.00000000000000000
-      Size.Height = 22.00000000000000000
+      Position.X = 8.000000000000000000
+      Position.Y = 33.000000000000000000
+      Size.Width = 144.000000000000000000
+      Size.Height = 22.000000000000000000
       Size.PlatformDefault = False
       TabOrder = 3
     end
     object eAmount: TEdit
       Touch.InteractiveGestures = [LongTap, DoubleTap]
       TabOrder = 4
-      Position.X = 8.00000000000000000
-      Position.Y = 80.00000000000000000
-      Size.Width = 144.00000000000000000
-      Size.Height = 22.00000000000000000
+      Position.X = 8.000000000000000000
+      Position.Y = 80.000000000000000000
+      Size.Width = 144.000000000000000000
+      Size.Height = 22.000000000000000000
       Size.PlatformDefault = False
       OnChangeTracking = eAmountChangeTracking
     end
     object cbWarehouses: TComboBox
-      Position.X = 8.00000000000000000
-      Position.Y = 135.00000000000000000
-      Size.Width = 144.00000000000000000
-      Size.Height = 22.00000000000000000
+      Position.X = 8.000000000000000000
+      Position.Y = 135.000000000000000000
+      Size.Width = 144.000000000000000000
+      Size.Height = 22.000000000000000000
       Size.PlatformDefault = False
       TabOrder = 5
       OnChange = cbWarehousesChange
     end
     object cbAutoAllocate: TCheckBox
       IsChecked = True
-      Position.X = 8.00000000000000000
-      Position.Y = 165.00000000000000000
-      Size.Width = 144.00000000000000000
-      Size.Height = 19.00000000000000000
+      Position.X = 8.000000000000000000
+      Position.Y = 165.000000000000000000
+      Size.Width = 144.000000000000000000
+      Size.Height = 19.000000000000000000
       Size.PlatformDefault = False
       TabOrder = 6
       Text = 'Auto-allocate'
@@ -109,10 +113,10 @@ object fDeliveries: TfDeliveries
     end
     object cbHideFull: TCheckBox
       IsChecked = True
-      Position.X = 8.00000000000000000
-      Position.Y = 192.00000000000000000
-      Size.Width = 144.00000000000000000
-      Size.Height = 19.00000000000000000
+      Position.X = 8.000000000000000000
+      Position.Y = 192.000000000000000000
+      Size.Width = 144.000000000000000000
+      Size.Height = 19.000000000000000000
       Size.PlatformDefault = False
       TabOrder = 7
       Text = 'Hide full places'
@@ -123,15 +127,15 @@ object fDeliveries: TfDeliveries
     Align = Client
     CanFocus = True
     ClipChildren = True
-    Size.Width = 240.00000000000000000
-    Size.Height = 231.00000000000000000
+    Size.Width = 480.000000000000000000
+    Size.Height = 439.000000000000000000
     Size.PlatformDefault = False
     TabOrder = 2
     OnGetValue = gAllocationsGetValue
     OnSetValue = gAllocationsSetValue
     OnResize = gAllocationsResize
-    Viewport.Width = 240.00000000000000000
-    Viewport.Height = 231.00000000000000000
+    Viewport.Width = 480.000000000000000000
+    Viewport.Height = 439.000000000000000000
     object colWarehouse: TStringColumn
       Header = 'Warehouse'
       HeaderSettings.TextSettings.WordWrap = False
