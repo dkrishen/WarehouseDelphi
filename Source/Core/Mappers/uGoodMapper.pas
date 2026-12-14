@@ -11,6 +11,7 @@ type
     class function ToItem(const AEntity: TGoodEntity): TGoodItem;
     class function ToItemArray(const AEntities: TGoodEntityArray; AFreeEntities: Boolean = True): TGoodItemArray;
     class function ToEntity(const AItem: TGoodItem): TGoodEntity;
+    class function StockRowsToItemArray(const ARows: TGoodStockRowArray): TGoodItemArray;
   end;
 
 implementation

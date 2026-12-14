@@ -1,14 +1,16 @@
-unit uGoods;
+﻿unit uGoods;
 
 interface
 
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Controls.Presentation, FMX.StdCtrls,
-  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs,
-  uBaseFrame, uGoodItem, uMessages;
+  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs, System.Generics.Defaults,
+  uBaseFrame, uGoodItem, uMessages, FMX.ListBox, System.Generics.Collections;
 
 type
+  TGoodsSortField = (gsfId, gsfName, gsfAmount, gsfTotalCost);
+
   TfGoods = class(TBaseFrame)
     pGoods: TPanel;
     gGoods: TGrid;
@@ -26,6 +28,8 @@ type
     bAddDelivery: TButton;
     colGoodAmount: TIntegerColumn;
     colGoodTotalCost: TCurrencyColumn;
+    cbSort: TComboBox;
+    bSortDir: TButton;
     procedure gGoodsGetValue(Sender: TObject; const ACol, ARow: Integer;
       var Value: TValue);
     procedure gGoodsResize(Sender: TObject);
@@ -37,11 +41,18 @@ type
     procedure bBackClick(Sender: TObject);
     procedure bAddGoodClick(Sender: TObject);
     procedure bAddDeliveryClick(Sender: TObject);
+    procedure cbSortChange(Sender: TObject);
+    procedure bSortDirClick(Sender: TObject);
   private
     FGoods: TGoodItemArray;
     FEditingId: Integer;
+    FSortField: TGoodsSortField;
+    FSortAscending: Boolean;
     procedure RefreshGrid;
     procedure ResetForm;
+    procedure InitSortControls;
+    procedure ApplySort;
+    procedure RedrawGrid;
   public
     procedure OnEnter(const AParams: TValue); override;
     procedure OnResume; override;
@@ -57,14 +68,8 @@ uses
 procedure TfGoods.RefreshGrid;
 begin
   FGoods := TGoodsService.GetAllGoods;
-  gGoods.BeginUpdate;
-  try
-    gGoods.RowCount := 0;
-    gGoods.RowCount := Length(FGoods);
-  finally
-    gGoods.EndUpdate;
-  end;
-  gGoodsResize(nil);
+  ApplySort;
+  RedrawGrid;
 end;
 
 procedure TfGoods.ResetForm;
@@ -81,6 +86,7 @@ end;
 
 procedure TfGoods.OnEnter(const AParams: TValue);
 begin
+  InitSortControls;
   RefreshGrid;
   ResetForm;
 end;
@@ -139,6 +145,77 @@ begin
   end;
 end;
 
+procedure TfGoods.bSortDirClick(Sender: TObject);
+begin
+  FSortAscending := not FSortAscending;
+  if FSortAscending then
+    bSortDir.Text := '↑'
+  else
+    bSortDir.Text := '↓';
+
+  ApplySort;
+  RedrawGrid;
+end;
+
+procedure TfGoods.InitSortControls;
+begin
+  if cbSort.Count = 0 then
+  begin
+    cbSort.BeginUpdate;
+    try
+      cbSort.Items.Add('Sort: ID');
+      cbSort.Items.Add('Sort: Name');
+      cbSort.Items.Add('Sort: Amount');
+      cbSort.Items.Add('Sort: Total Cost');
+      cbSort.ItemIndex := 0;
+    finally
+      cbSort.EndUpdate;
+    end;
+  end;
+  FSortField := gsfId;
+  FSortAscending := True;
+  bSortDir.Text := '↑';
+end;
+
+procedure TfGoods.ApplySort;
+var
+  Dir: Integer;
+begin
+  if Length(FGoods) <= 1 then
+    Exit;
+
+  if FSortAscending then
+    Dir := 1
+  else
+    Dir := -1;
+
+  TArray.Sort<TGoodItem>(FGoods, TComparer<TGoodItem>.Construct(
+    function(const Left, Right: TGoodItem): Integer
+    begin
+      case FSortField of
+        gsfName:
+          Result := AnsiCompareText(Left.Name, Right.Name);
+        gsfAmount:
+          Result := Left.Amount - Right.Amount;
+        gsfTotalCost:
+          if Left.TotalCost < Right.TotalCost then
+            Result := -1
+          else if Left.TotalCost > Right.TotalCost then
+            Result := 1
+          else
+            Result := 0;
+      else
+        Result := Left.Id - Right.Id;
+      end;
+
+      if Result = 0 then
+        Result := Left.Id - Right.Id
+      else
+        Result := Result * Dir;
+    end
+  ));
+end;
+
 procedure TfGoods.bAddDeliveryClick(Sender: TObject);
 var
   SelectedGoodId: Integer;
@@ -161,6 +238,20 @@ end;
 procedure TfGoods.bWarehousesClick(Sender: TObject);
 begin
   Nav.Push(TfWarehouses);
+end;
+
+procedure TfGoods.cbSortChange(Sender: TObject);
+begin
+  case cbSort.ItemIndex of
+    1: FSortField := gsfName;
+    2: FSortField := gsfAmount;
+    3: FSortField := gsfTotalCost;
+  else
+    FSortField := gsfId;
+  end;
+
+  ApplySort;
+  RedrawGrid;
 end;
 
 procedure TfGoods.bBackClick(Sender: TObject);
@@ -205,7 +296,7 @@ end;
 
 procedure TfGoods.gGoodsResize(Sender: TObject);
 const
-  BorderReserve = 6;
+  BorderReserve = 8;
 var
   ScrollWidth: Single;
   AvailableWidth: Single;
@@ -229,5 +320,16 @@ begin
     colGoodName.Width := 100;
 end;
 
+procedure TfGoods.RedrawGrid;
+begin
+  gGoods.BeginUpdate;
+  try
+    gGoods.RowCount := 0;
+    gGoods.RowCount := Length(FGoods);
+  finally
+    gGoods.EndUpdate;
+  end;
+  gGoodsResize(nil);
+end;
 end.
 

@@ -1,10 +1,12 @@
 inherited fGoods: TfGoods
+  Size.Width = 636.00000000000000000
+  Size.Height = 356.00000000000000000
   object pGoods: TPanel
     Align = Right
-    Position.X = 160.00000000000000000
+    Position.X = 476.00000000000000000
     Position.Y = 41.00000000000000000
     Size.Width = 160.00000000000000000
-    Size.Height = 199.00000000000000000
+    Size.Height = 315.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 0
     object eName: TEdit
@@ -57,15 +59,15 @@ inherited fGoods: TfGoods
     Align = Client
     CanFocus = True
     ClipChildren = True
-    Size.Width = 160.00000000000000000
-    Size.Height = 199.00000000000000000
+    Size.Width = 476.00000000000000000
+    Size.Height = 315.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 1
     OnGetValue = gGoodsGetValue
     OnResize = gGoodsResize
     OnCellClick = gGoodsCellClick
-    Viewport.Width = 140.00000000000000000
-    Viewport.Height = 158.00000000000000000
+    Viewport.Width = 456.00000000000000000
+    Viewport.Height = 274.00000000000000000
     object colGoodId: TIntegerColumn
       Header = 'Id'
       HeaderSettings.TextSettings.WordWrap = False
@@ -91,7 +93,7 @@ inherited fGoods: TfGoods
   end
   object pHeader: TPanel
     Align = Top
-    Size.Width = 320.00000000000000000
+    Size.Width = 636.00000000000000000
     Size.Height = 41.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 2
@@ -114,6 +116,22 @@ inherited fGoods: TfGoods
       TabOrder = 1
       Text = 'Add Delivery'
       OnClick = bAddDeliveryClick
+    end
+    object cbSort: TComboBox
+      Position.X = 272.00000000000000000
+      Position.Y = 11.00000000000000000
+      TabOrder = 2
+      OnChange = cbSortChange
+    end
+    object bSortDir: TButton
+      Position.X = 380.00000000000000000
+      Position.Y = 11.00000000000000000
+      Size.Width = 24.00000000000000000
+      Size.Height = 22.00000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 3
+      Text = #8593
+      OnClick = bSortDirClick
     end
   end
 end
