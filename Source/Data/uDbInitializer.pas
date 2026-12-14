@@ -58,6 +58,28 @@ begin
       '  FOREIGN KEY (WarehouseId) REFERENCES Warehouses(Id) ON DELETE CASCADE' +
       ');'
     );
+
+    Conn.ExecSQL(
+      'CREATE TABLE IF NOT EXISTS Batches (' +
+      '  Id INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      '  BatchNumber TEXT NOT NULL, ' +
+      '  GoodId INTEGER NOT NULL, ' +
+      '  InitialAmount INTEGER NOT NULL, ' +
+      '  CreatedAt TEXT NOT NULL, ' +
+      '  FOREIGN KEY (GoodId) REFERENCES Goods(Id) ON DELETE RESTRICT' +
+      ');'
+    );
+
+    Conn.ExecSQL(
+      'CREATE TABLE IF NOT EXISTS BatchAllocations (' +
+      '  Id INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      '  BatchId INTEGER NOT NULL, ' +
+      '  PlaceId INTEGER NOT NULL, ' +
+      '  Amount INTEGER NOT NULL DEFAULT 0, ' +
+      '  FOREIGN KEY (BatchId) REFERENCES Batches(Id) ON DELETE CASCADE, ' +
+      '  FOREIGN KEY (PlaceId) REFERENCES Places(Id) ON DELETE RESTRICT' +
+      ');'
+    );
   finally
     Conn.Free;
   end;

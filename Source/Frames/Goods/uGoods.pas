@@ -22,7 +22,8 @@ type
     bDelete: TButton;
     pHeader: TPanel;
     bWarehouses: TButton;
-    bAdd: TButton;
+    bAddGood: TButton;
+    bAddDelivery: TButton;
     procedure gGoodsGetValue(Sender: TObject; const ACol, ARow: Integer;
       var Value: TValue);
     procedure gGoodsResize(Sender: TObject);
@@ -32,7 +33,8 @@ type
     procedure bDeleteClick(Sender: TObject);
     procedure bWarehousesClick(Sender: TObject);
     procedure bBackClick(Sender: TObject);
-    procedure bAddClick(Sender: TObject);
+    procedure bAddGoodClick(Sender: TObject);
+    procedure bAddDeliveryClick(Sender: TObject);
   private
     FGoods: TGoodItemArray;
     FEditingId: Integer;
@@ -48,7 +50,7 @@ implementation
 {$R *.fmx}
 
 uses
-  uNavigation, uWarehouses, uGoodsService;
+  uNavigation, uWarehouses, uDeliveries, uGoodsService;
 
 procedure TfGoods.RefreshGrid;
 begin
@@ -135,7 +137,18 @@ begin
   end;
 end;
 
-procedure TfGoods.bAddClick(Sender: TObject);
+procedure TfGoods.bAddDeliveryClick(Sender: TObject);
+var
+  SelectedGoodId: Integer;
+begin
+  SelectedGoodId := 0;
+  if (gGoods.Row >= 0) and (gGoods.Row < Length(FGoods)) then
+    SelectedGoodId := FGoods[gGoods.Row].Id;
+
+  Nav.Push(TfDeliveries, SelectedGoodId);
+end;
+
+procedure TfGoods.bAddGoodClick(Sender: TObject);
 begin
   ResetForm;
   pGoods.Visible := True;

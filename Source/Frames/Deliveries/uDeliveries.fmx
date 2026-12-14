@@ -1,0 +1,140 @@
+object fDeliveries: TfDeliveries
+  Size.Width = 320.00000000000000000
+  Size.Height = 240.00000000000000000
+  Size.PlatformDefault = False
+  object pHeader: TPanel
+    Align = Top
+    Size.Width = 320.00000000000000000
+    Size.Height = 41.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object bBack: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 0
+      Text = 'Back'
+      OnClick = bBackClick
+    end
+    object lTitle: TLabel
+      Position.X = 184.00000000000000000
+      Position.Y = 16.00000000000000000
+      TabOrder = 1
+    end
+    object bSaveDelivery: TButton
+      Position.X = 96.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 2
+      Text = 'Save'
+      OnClick = bSaveDeliveryClick
+    end
+  end
+  object pSettings: TPanel
+    Align = Top
+    Position.Y = 41.00000000000000000
+    Size.Width = 320.00000000000000000
+    Size.Height = 120.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    object lGood: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      Size.Width = 41.00000000000000000
+      Size.Height = 17.00000000000000000
+      Size.PlatformDefault = False
+      Text = 'Good'
+      TabOrder = 0
+    end
+    object lAmount: TLabel
+      Position.X = 88.00000000000000000
+      Position.Y = 8.00000000000000000
+      Size.Width = 49.00000000000000000
+      Size.Height = 17.00000000000000000
+      Size.PlatformDefault = False
+      Text = 'Amount'
+      TabOrder = 1
+    end
+    object lWarehouse: TLabel
+      Position.X = 184.00000000000000000
+      Position.Y = 8.00000000000000000
+      Text = 'Warehouse'
+      TabOrder = 2
+    end
+    object cbGoods: TComboBox
+      Position.X = 8.00000000000000000
+      Position.Y = 50.00000000000000000
+      TabOrder = 3
+    end
+    object eAmount: TEdit
+      Touch.InteractiveGestures = [LongTap, DoubleTap]
+      TabOrder = 4
+      Position.X = 116.00000000000000000
+      Position.Y = 50.00000000000000000
+      OnChangeTracking = eAmountChangeTracking
+    end
+    object cbWarehouses: TComboBox
+      Position.X = 224.00000000000000000
+      Position.Y = 50.00000000000000000
+      TabOrder = 5
+      OnChange = cbWarehousesChange
+    end
+    object cbAutoAllocate: TCheckBox
+      IsChecked = True
+      Position.X = 8.00000000000000000
+      Position.Y = 80.00000000000000000
+      Size.Width = 201.00000000000000000
+      Size.Height = 19.00000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 6
+      Text = 'Auto-allocate across free places'
+      OnChange = cbAutoAllocateChange
+    end
+  end
+  object pFooter: TPanel
+    Align = Bottom
+    Position.Y = 200.00000000000000000
+    Size.Width = 320.00000000000000000
+    Size.Height = 40.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    object lSummary: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      Text = 'Summary'
+      TabOrder = 0
+    end
+  end
+  object gAllocations: TGrid
+    Align = Client
+    CanFocus = True
+    ClipChildren = True
+    Size.Width = 320.00000000000000000
+    Size.Height = 39.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 3
+    OnGetValue = gAllocationsGetValue
+    OnSetValue = gAllocationsSetValue
+    OnResize = gAllocationsResize
+    Viewport.Width = 300.00000000000000000
+    Viewport.Height = 0.00000000000000000
+    object colWarehouse: TStringColumn
+      Header = 'Warehouse'
+      HeaderSettings.TextSettings.WordWrap = False
+      ReadOnly = True
+    end
+    object colPlace: TStringColumn
+      Header = 'Place'
+      HeaderSettings.TextSettings.WordWrap = False
+      ReadOnly = True
+    end
+    object colFreeSpace: TIntegerColumn
+      Header = 'Free Capacity'
+      HeaderSettings.TextSettings.WordWrap = False
+      ReadOnly = True
+    end
+    object colAllocateAmount: TIntegerColumn
+      Header = 'Allocate'
+      HeaderSettings.TextSettings.WordWrap = False
+      ReadOnly = True
+    end
+  end
+end

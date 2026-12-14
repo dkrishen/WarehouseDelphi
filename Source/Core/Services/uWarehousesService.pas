@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, uWarehouseItem, uWarehouseEntity, uWarehouseMapper,
-  uWarehousesRepository, uWarehouseValidator, uMessages;
+  uWarehousesRepository, uPlacesRepository, uWarehouseValidator, uMessages;
 
 type
   TWarehousesService = class
@@ -67,11 +67,16 @@ class procedure TWarehousesService.UpdateWarehouse(AId: Integer; const AName, AC
 var
   Item: TWarehouseItem;
   Entity: TWarehouseEntity;
+  UsedPlacesCapacity: Integer;
 begin
   Item := TWarehouseItem.Create(AName, ParseCapacity(ACapacityText), AId);
   Entity := TWarehouseMapper.ToEntity(Item);
   try
     TWarehouseValidator.ValidateForUpdate(Entity);
+
+    UsedPlacesCapacity := TPlacesRepository.GetTotalCapacityByWarehouse(AId);
+    TWarehouseValidator.ValidateCapacityNotLessThanPlaces(Entity.Capacity, UsedPlacesCapacity);
+
     TWarehousesRepository.Update(Entity);
   finally
     Entity.Free;

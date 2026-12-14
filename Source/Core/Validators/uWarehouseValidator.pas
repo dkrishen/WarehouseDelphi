@@ -9,6 +9,7 @@ type
   TWarehouseValidator = class(TBaseValidator<TWarehouseEntity>)
   public
     class procedure Validate(const AEntity: TWarehouseEntity); override;
+    class procedure ValidateCapacityNotLessThanPlaces(AWarehouseCapacity, AUsedPlacesCapacity: Integer);
   end;
 
 implementation
@@ -21,6 +22,14 @@ begin
     raise Exception.Create(MSG_WAREHOUSE_EMPTY_NAME);
   if AEntity.Capacity <= 0 then
     raise Exception.Create(MSG_WAREHOUSE_INVALID_CAPACITY);
+end;
+
+class procedure TWarehouseValidator.ValidateCapacityNotLessThanPlaces(
+  AWarehouseCapacity, AUsedPlacesCapacity: Integer);
+begin
+  if AWarehouseCapacity < AUsedPlacesCapacity then
+    raise Exception.CreateFmt(MSG_WAREHOUSE_CAPACITY_LESS_THAN_PLACES,
+      [AWarehouseCapacity, AUsedPlacesCapacity]);
 end;
 
 end.

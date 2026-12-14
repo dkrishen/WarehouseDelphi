@@ -181,6 +181,17 @@
             <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
+        <DCCReference Include="..\Source\Data\Entities\uBatchEntity.pas"/>
+        <DCCReference Include="..\Source\Data\Entities\uBatchAllocationEntity.pas"/>
+        <DCCReference Include="..\Source\Data\Repositories\uDeliveryRepository.pas"/>
+        <DCCReference Include="..\Source\Core\Models\uDeliveryModels.pas"/>
+        <DCCReference Include="..\Source\Core\Validators\uDeliveryValidator.pas"/>
+        <DCCReference Include="..\Source\Core\Services\uDeliveryService.pas"/>
+        <DCCReference Include="..\Source\Frames\Deliveries\uDeliveries.pas">
+            <Form>fDeliveries</Form>
+            <FormType>fmx</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

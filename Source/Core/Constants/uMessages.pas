@@ -25,8 +25,17 @@ resourcestring
   MSG_PLACE_CAPACITY_FORMAT       = 'Incorrect capacity format. Please enter an integer.';
   MSG_PLACE_INVALID_WAREHOUSE_ID  = 'Invalid warehouse identifier.';
   MSG_PLACE_CAPACITY_EXCEEDED     = 'Total places capacity (%d) cannot exceed warehouse capacity (%d).';
-
+  MSG_WAREHOUSE_CAPACITY_LESS_THAN_PLACES =
+    'Warehouse capacity (%d) cannot be less than total capacity of its places (%d). Please reduce or delete excess places first.';
   MSG_UI_SELECT_WAREHOUSE_FIRST   = 'Please select a warehouse first.';
+
+  MSG_DELIVERY_INVALID_GOOD       = 'Please select a valid good.';
+  MSG_DELIVERY_INVALID_AMOUNT     = 'Delivery amount must be greater than zero.';
+  MSG_DELIVERY_AMOUNT_FORMAT      = 'Incorrect amount format. Please enter an integer.';
+  MSG_DELIVERY_EMPTY_ALLOCATIONS  = 'Please specify places for delivery or enable auto-allocation.';
+  MSG_DELIVERY_ALLOC_MISMATCH     = 'Total allocated amount (%d) does not match delivery amount (%d).';
+  MSG_DELIVERY_NOT_ENOUGH_SPACE   = 'Not enough free capacity. Required: %d, available: %d.';
+  MSG_DELIVERY_PLACE_OVERFLOW     = 'Place "%s" does not have enough free capacity (requested: %d, free: %d).';
 
 implementation
 

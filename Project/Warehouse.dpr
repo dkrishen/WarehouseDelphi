@@ -35,7 +35,14 @@ uses
   uPlaceMapper in '..\Source\Core\Mappers\uPlaceMapper.pas',
   uPlaceValidator in '..\Source\Core\Validators\uPlaceValidator.pas',
   uPlacesService in '..\Source\Core\Services\uPlacesService.pas',
-  uPlaces in '..\Source\Frames\Places\uPlaces.pas' {fPlaces: TFrame};
+  uPlaces in '..\Source\Frames\Places\uPlaces.pas' {fPlaces: TFrame},
+  uBatchEntity in '..\Source\Data\Entities\uBatchEntity.pas',
+  uBatchAllocationEntity in '..\Source\Data\Entities\uBatchAllocationEntity.pas',
+  uDeliveryRepository in '..\Source\Data\Repositories\uDeliveryRepository.pas',
+  uDeliveryModels in '..\Source\Core\Models\uDeliveryModels.pas',
+  uDeliveryValidator in '..\Source\Core\Validators\uDeliveryValidator.pas',
+  uDeliveryService in '..\Source\Core\Services\uDeliveryService.pas',
+  uDeliveries in '..\Source\Frames\Deliveries\uDeliveries.pas' {fDeliveries: TFrame};
 
 {$R *.res}
 

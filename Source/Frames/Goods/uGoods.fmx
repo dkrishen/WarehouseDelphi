@@ -93,12 +93,19 @@ inherited fGoods: TfGoods
       TabOrder = 0
       Text = 'Warehouses'
       OnClick = bWarehousesClick
-      object bAdd: TButton
+      object bAddGood: TButton
         Position.X = 88.00000000000000000
         TabOrder = 4
-        Text = 'Add'
-        OnClick = bAddClick
+        Text = 'Add Product'
+        OnClick = bAddGoodClick
       end
+    end
+    object bAddDelivery: TButton
+      Position.X = 184.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 1
+      Text = 'Add Delivery'
+      OnClick = bAddDeliveryClick
     end
   end
 end
