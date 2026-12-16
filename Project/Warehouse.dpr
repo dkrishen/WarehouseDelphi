@@ -54,7 +54,14 @@ uses
   uStockMovementDto in '..\Source\Data\DTOs\uStockMovementDto.pas',
   uStockMovementItem in '..\Source\Core\Models\uStockMovementItem.pas',
   uStockMovementMapper in '..\Source\Core\Mappers\uStockMovementMapper.pas',
-  uHistory in '..\Source\Frames\History\uHistory.pas' {fHistory: TFrame};
+  uHistory in '..\Source\Frames\History\uHistory.pas' {fHistory: TFrame},
+  uMovementDto in '..\Source\Data\DTOs\uMovementDto.pas',
+  uMovementRepository in '..\Source\Data\Repositories\uMovementRepository.pas',
+  uMovementModels in '..\Source\Core\Models\uMovementModels.pas',
+  uMovementMapper in '..\Source\Core\Mappers\uMovementMapper.pas',
+  uMovementValidator in '..\Source\Core\Validators\uMovementValidator.pas',
+  uMovementService in '..\Source\Core\Services\uMovementService.pas',
+  uMovement in '..\Source\Frames\uMovement.pas' {fMovement: TFrame};
 
 {$R *.res}
 

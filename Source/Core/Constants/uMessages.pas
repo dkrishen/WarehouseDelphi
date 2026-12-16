@@ -43,6 +43,13 @@ resourcestring
   MSG_DELIVERY_NOT_ENOUGH_SPACE   = 'Not enough free capacity. Required: %d, available: %d.';
   MSG_DELIVERY_PLACE_OVERFLOW     = 'Place "%s" does not have enough free capacity (requested: %d, free: %d).';
 
+  MSG_MOVEMENT_INVALID_SOURCE     = 'Please select a valid stock item to move.';
+  MSG_MOVEMENT_INVALID_DEST       = 'Please select a destination place.';
+  MSG_MOVEMENT_SAME_PLACE         = 'Source and destination places must be different.';
+  MSG_MOVEMENT_INVALID_AMOUNT     = 'Move amount must be greater than zero.';
+  MSG_MOVEMENT_AMOUNT_FORMAT      = 'Incorrect move amount format. Please enter an integer.';
+  MSG_MOVEMENT_EXCEEDS_AVAILABLE  = 'Cannot move %d item(s): only %d available in the selected batch/place.';
+  MSG_MOVEMENT_DEST_OVERFLOW      = 'Destination place "%s" does not have enough free capacity (requested: %d, free: %d).';
 implementation
 
 end.

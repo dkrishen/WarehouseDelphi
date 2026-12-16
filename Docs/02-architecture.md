@@ -12,11 +12,12 @@ Warehouse/
     ├── Core/                           # Слой бизнес-логики и моделей представления
     │   ├── Constants/
     │   │   ├── uMessages.pas           # Централизованные строковые константы (resourcestring)
-    │   │   └── uStockConstants.pas     # Константы типов складских операций (DELIVERY и др.)
+    │   │   └── uStockConstants.pas     # Константы типов складских операций (DELIVERY, MOVEMENT, DISPATCH)
     │   ├── Mappers/
     │   │   ├── uGoodMapper.pas         # Преобразование TGoodEntity / DTO <-> TGoodItem
     │   │   ├── uWarehouseMapper.pas    # Преобразование TWarehouseEntity <-> TWarehouseItem
     │   │   ├── uPlaceMapper.pas        # Преобразование TPlaceEntity <-> TPlaceItem
+    │   │   ├── uMovementMapper.pas     # Преобразование TStockAllocationRow -> TStockAllocationItem
     │   │   └── uStockMovementMapper.pas# Преобразование TStockMovementRow -> TStockMovementItem
     │   ├── Models/
     │   │   ├── uGoodItem.pas           # Модель товара для TGrid (включает расчет TotalCost)
@@ -24,6 +25,7 @@ Warehouse/
     │   │   ├── uWarehouseItem.pas      # Модель склада для TGrid
     │   │   ├── uPlaceItem.pas          # Модель места хранения для TGrid
     │   │   ├── uDeliveryModels.pas     # Модели ручного распределения поставки
+    │   │   ├── uMovementModels.pas     # Модели доступных остатков для перемещения
     │   │   └── uStockMovementItem.pas  # Модель строки журнала операций для TGrid
     │   ├── Services/
     │   │   ├── uNavigation.pas         # Менеджер стековой навигации между фреймами (Nav)
@@ -31,24 +33,27 @@ Warehouse/
     │   │   ├── uWarehousesService.pas  # Бизнес-логика складов
     │   │   ├── uPlacesService.pas      # Бизнес-логика мест хранения и контроль вместимости
     │   │   ├── uDeliveryService.pas    # Бизнес-логика поставок и транзакционное логирование
-    │   │   └── uStockMovementsService.pas # Логирование движений и выборка истории операций
+    │   │   ├── uMovementService.pas    # Бизнес-логика перемещения товаров между местами/складами
+    │   │   └── uStockMovementsService.pas # Логирование движений (Delivery, Movement) и выборка истории
     │   └── Validators/
     │       ├── uBaseValidator.pas      # Базовый generic-валидатор (проверка Id)
     │       ├── uGoodValidator.pas      # Правила валидации товаров
     │       ├── uWarehouseValidator.pas # Правила валидации складов и их лимитов
     │       ├── uPlaceValidator.pas     # Правила валидации мест хранения и их лимитов
-    │       └── uDeliveryValidator.pas  # Правила валидации параметров поставки
+    │       ├── uDeliveryValidator.pas  # Правила валидации параметров поставки
+    │       └── uMovementValidator.pas  # Правила валидации перемещения и проверки вместимости
     ├── Data/                           # Слой доступа к данным
     │   ├── Dtos/
     │   │   ├── uGoodStockDto.pas       # DTO агрегированных остатков товара
     │   │   ├── uGoodLocationDto.pas    # DTO размещения товара по складам/местам/партиям
+    │   │   ├── uMovementDto.pas        # DTO текущих размещений по партиям для перемещения
     │   │   └── uStockMovementDto.pas   # DTO записи истории операций с JOIN-полями
     │   ├── Entities/
     │   │   ├── uBaseEntity.pas         # Базовый класс сущности БД (Id)
-    │   │   ├── uGoodEntity.pas         # Сущность таблицы Goods
-    │   │   ├── uWarehouseEntity.pas    # Сущность таблицы Warehouses
-    │   │   ├── uPlaceEntity.pas        # Сущность таблицы Places
-    │   │   ├── uBatchEntity.pas        # Сущность таблицы Batches
+    │   │   ├── uGoodEntity.pas       # Сущность таблицы Goods
+    │   │   ├── uWarehouseEntity.pas  # Сущность таблицы Warehouses
+    │   │   ├── uPlaceEntity.pas      # Сущность таблицы Places
+    │   │   ├── uBatchEntity.pas      # Сущность таблицы Batches
     │   │   ├── uBatchAllocationEntity.pas # Сущность таблицы BatchAllocations
     │   │   └── uStockMovementEntity.pas# Сущность таблицы журнала StockMovements
     │   ├── Repositories/
@@ -57,6 +62,7 @@ Warehouse/
     │   │   ├── uWarehousesRepository.pas # Запросы к таблице Warehouses и проверка занятости
     │   │   ├── uPlacesRepository.pas   # Запросы к таблице Places и подсчет занятости
     │   │   ├── uDeliveryRepository.pas # Сохранение партии и её распределений по местам
+    │   │   ├── uMovementRepository.pas # Перевод остатков между записями BatchAllocations
     │   │   └── uStockMovementsRepository.pas # Запись и чтение истории из StockMovements
     │   ├── uDbConnection.pas           # Фабрика подключений и менеджер транзакций (TDbManager)
     │   └── uDbInitializer.pas          # Создание таблиц и индексов при запуске
@@ -75,14 +81,17 @@ Warehouse/
         │   └── uPlaces.pas             # Экран мест хранения внутри выбранного склада
         ├── Delivery/
         │   └── uDelivery.pas           # Экран оформления поставки (партии)
+        ├── Movement/
+        │   └── uMovement.pas           # Экран перемещения товаров между местами и складами
         └── History/
             └── uHistory.pas            # Экран хронологического журнала операций
 ```
 
 ## Ключевые архитектурные решения
 * **Разделение Entity и Item:** классы `*Entity` описывают таблицы БД, структуры `*Row` (DTO) отражают результаты агрегирующих `JOIN`-запросов, а структуры `*Item` (`record`) используются в UI-таблицах (`TGrid`). Преобразование выполняется через `*Mapper`.
-* **Сервисные транзакции (`TDbManager.ExecuteInTransaction`):** управление транзакциями вынесено на уровень сервисов с помощью `threadvar`-соединения. Это позволяет объединять операции разных репозиториев (например, сохранение партии в `TDeliveryRepository` и запись событий в `TStockMovementsService`) в одну атомарную транзакцию без утечки объектов FireDAC в слой бизнес-логики.
+* **Сервисные транзакции (`TDbManager.ExecuteInTransaction`):** управление транзакциями вынесено на уровень сервисов с помощью `threadvar`-соединения. Это позволяет объединять операции разных репозиториев (например, изменение остатков в `TMovementRepository` и парную запись событий в `TStockMovementsService`) в одну атомарную транзакцию без утечки объектов FireDAC в слой бизнес-логики.
 * **Журналирование событий (Event Ledger):** каждое изменение остатков фиксируется на уровне сервисов в таблице `StockMovements` с типом операции, знаковой дельтой количества (`DeltaAmount`) и точной временной меткой (`yyyy-mm-dd hh:nn:ss.zzz`), что позволяет реконструировать состояние склада на любой момент времени.
 * **Generic-репозиторий (`TBaseRepository<T>`):** инкапсулирует работу с соединениями (с учетом активной транзакции), выполнение параметризованных запросов и базовые операции `GetAll`, `GetById`, `Delete`.
 * **Выделенная валидация (`*Validator`):** бизнес-правила и проверки целостности вынесены в отдельные классы валидаторов и вызываются на уровне сервисов.
 * **Стековая навигация (`Nav`):** переходы между экранами выполняются через `Nav.Push(FrameClass, Params)` и возврат через `Nav.Pop` с автоматическим обновлением данных в `OnResume`.
+

@@ -73,8 +73,8 @@ inherited fGoods: TfGoods
     OnGetValue = gGoodsGetValue
     OnResize = gGoodsResize
     OnCellClick = gGoodsCellClick
-    Viewport.Width = 456.00000000000000000
-    Viewport.Height = 274.00000000000000000
+    Viewport.Width = 476.00000000000000000
+    Viewport.Height = 315.00000000000000000
     object colGoodId: TIntegerColumn
       Header = 'Id'
       HeaderSettings.TextSettings.WordWrap = False
@@ -112,7 +112,7 @@ inherited fGoods: TfGoods
       OnClick = bWarehousesClick
       object bAddGood: TButton
         Position.X = 88.00000000000000000
-        TabOrder = 5
+        TabOrder = 4
         Text = 'Add Product'
         OnClick = bAddGoodClick
       end
@@ -125,13 +125,13 @@ inherited fGoods: TfGoods
       OnClick = bAddDeliveryClick
     end
     object cbSort: TComboBox
-      Position.X = 272.00000000000000000
+      Position.X = 408.00000000000000000
       Position.Y = 11.00000000000000000
       TabOrder = 2
       OnChange = cbSortChange
     end
     object bSortDir: TButton
-      Position.X = 380.00000000000000000
+      Position.X = 516.00000000000000000
       Position.Y = 11.00000000000000000
       Size.Width = 24.00000000000000000
       Size.Height = 22.00000000000000000
@@ -141,11 +141,18 @@ inherited fGoods: TfGoods
       OnClick = bSortDirClick
     end
     object bHistory: TButton
-      Position.X = 412.00000000000000000
+      Position.X = 548.00000000000000000
       Position.Y = 8.00000000000000000
-      TabOrder = 5
+      TabOrder = 4
       Text = 'History'
       OnClick = bHistoryClick
+    end
+    object bMovement: TButton
+      Position.X = 272.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 6
+      Text = 'Move Goods'
+      OnClick = bMovementClick
     end
   end
 end

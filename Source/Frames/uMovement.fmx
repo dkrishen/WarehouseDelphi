@@ -1,0 +1,133 @@
+object fMovement: TfMovement
+  Size.Width = 320.00000000000000000
+  Size.Height = 272.00000000000000000
+  Size.PlatformDefault = False
+  object pHeader: TPanel
+    Align = Top
+    Size.Width = 320.00000000000000000
+    Size.Height = 41.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object bBack: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 0
+      Text = 'Back'
+      OnClick = bBackClick
+    end
+    object cbSourceWarehouse: TComboBox
+      Position.X = 96.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 1
+      OnChange = cbSourceWarehouseChange
+    end
+    object lTitle: TLabel
+      Position.X = 204.00000000000000000
+      Position.Y = 16.00000000000000000
+      Text = 'Move Goods'
+      TabOrder = 2
+    end
+  end
+  object pMove: TPanel
+    Align = Right
+    Position.X = 200.00000000000000000
+    Position.Y = 41.00000000000000000
+    Size.Width = 120.00000000000000000
+    Size.Height = 231.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    object lSelectedInfo: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 174.00000000000000000
+      Size.Width = 104.00000000000000000
+      Size.Height = 17.00000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 0
+      object bMove: TButton
+        Position.Y = -1.00000000000000000
+        TabOrder = 4
+        Text = 'Move'
+        OnClick = bMoveClick
+      end
+    end
+    object lDestWarehouse: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      Size.Width = 104.00000000000000000
+      Size.Height = 17.00000000000000000
+      Size.PlatformDefault = False
+      Text = 'Destination Warehouse'
+      TabOrder = 1
+    end
+    object cbDestWarehouse: TComboBox
+      Position.X = 8.00000000000000000
+      Position.Y = 33.00000000000000000
+      TabOrder = 2
+      OnChange = cbDestWarehouseChange
+    end
+    object lDestPlace: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 63.00000000000000000
+      Text = 'Destination Place'
+      TabOrder = 3
+    end
+    object lAmount: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 118.00000000000000000
+      Text = 'Amount'
+      TabOrder = 4
+    end
+    object cbDestPlace: TComboBox
+      Position.X = 8.00000000000000000
+      Position.Y = 88.00000000000000000
+      TabOrder = 5
+    end
+    object eAmount: TEdit
+      Touch.InteractiveGestures = [LongTap, DoubleTap]
+      TabOrder = 6
+      Position.X = 8.00000000000000000
+      Position.Y = 143.00000000000000000
+    end
+    object bCancel: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 203.00000000000000000
+      TabOrder = 7
+      Text = 'Cancel'
+      OnClick = bCancelClick
+    end
+  end
+  object gStock: TGrid
+    Align = Client
+    CanFocus = True
+    ClipChildren = True
+    Size.Width = 200.00000000000000000
+    Size.Height = 231.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    OnGetValue = gStockGetValue
+    OnResize = gStockResize
+    OnCellClick = gStockCellClick
+    Viewport.Width = 180.00000000000000000
+    Viewport.Height = 190.00000000000000000
+    object colWarehouse: TStringColumn
+      Header = 'Warehouse'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colPlace: TStringColumn
+      Header = 'Place'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colGood: TStringColumn
+      Header = 'Good'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colBatch: TStringColumn
+      Header = 'Batch'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colAmount: TIntegerColumn
+      Header = 'Amount'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+  end
+end

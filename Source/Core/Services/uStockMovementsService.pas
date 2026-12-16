@@ -11,7 +11,9 @@ type
   public
     class procedure LogDelivery(ABatchId, AGoodId, APlaceId, AAmount: Integer;
       ATimestamp: TDateTime; const ABatchNumber: string);
-  class function GetHistory(const AOperationTypeFilter: string = ''): TStockMovementItemArray;
+    class procedure LogMovement(ABatchId, AGoodId, ASourcePlaceId, ADestPlaceId, AAmount: Integer;
+      ATimestamp: TDateTime; const ASourcePlaceInfo, ADestPlaceInfo: string);
+    class function GetHistory(const AOperationTypeFilter: string = ''): TStockMovementItemArray;
   end;
 
 implementation
@@ -48,6 +50,47 @@ begin
   Rows := TStockMovementsRepository.GetHistory(AOperationTypeFilter);
   Result := TStockMovementMapper.ToItemArray(Rows);
 end;
+
+class procedure TStockMovementsService.LogMovement(ABatchId, AGoodId,
+  ASourcePlaceId, ADestPlaceId, AAmount: Integer; ATimestamp: TDateTime;
+  const ASourcePlaceInfo, ADestPlaceInfo: string);
+var
+  OutEntity, InEntity: TStockMovementEntity;
+begin
+  if AAmount <= 0 then
+    Exit;
+
+  OutEntity := TStockMovementEntity.Create(
+    OP_TYPE_MOVEMENT,
+    ABatchId,
+    AGoodId,
+    ASourcePlaceId,
+    -AAmount,
+    ATimestamp,
+    'Moved to ' + ADestPlaceInfo
+  );
+  try
+    TStockMovementsRepository.Add(OutEntity);
+  finally
+    OutEntity.Free;
+  end;
+
+  InEntity := TStockMovementEntity.Create(
+    OP_TYPE_MOVEMENT,
+    ABatchId,
+    AGoodId,
+    ADestPlaceId,
+    AAmount,
+    ATimestamp,
+    'Moved from ' + ASourcePlaceInfo
+  );
+  try
+    TStockMovementsRepository.Add(InEntity);
+  finally
+    InEntity.Free;
+  end;
+end;
+
 
 end.
 
