@@ -3,7 +3,7 @@ object fMain: TfMain
   Top = 0
   Caption = 'Warehouse'
   ClientHeight = 480
-  ClientWidth = 640
+  ClientWidth = 680
   Position = ScreenCenter
   FormFactor.Width = 320
   FormFactor.Height = 480
@@ -13,7 +13,7 @@ object fMain: TfMain
   DesignerMasterStyle = 0
   object lContent: TLayout
     Align = Client
-    Size.Width = 640.00000000000000000
+    Size.Width = 680.00000000000000000
     Size.Height = 480.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 0

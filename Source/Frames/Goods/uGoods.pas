@@ -3,7 +3,7 @@
 interface
 
 uses
-  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
+  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants, uDispatch,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Controls.Presentation, FMX.StdCtrls, uMovement,
   FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs, System.Generics.Defaults,
   uBaseFrame, uHistory, uGoodItem, uMessages, FMX.ListBox, System.Generics.Collections, uGoodLocations;
@@ -33,6 +33,7 @@ type
     bPlaces: TButton;
     bHistory: TButton;
     bMovement: TButton;
+    bDispatch: TButton;
     procedure gGoodsGetValue(Sender: TObject; const ACol, ARow: Integer;
       var Value: TValue);
     procedure gGoodsResize(Sender: TObject);
@@ -49,6 +50,7 @@ type
     procedure bPlacesClick(Sender: TObject);
     procedure bHistoryClick(Sender: TObject);
     procedure bMovementClick(Sender: TObject);
+    procedure bDispatchClick(Sender: TObject);
   private
     FGoods: TGoodItemArray;
     FEditingId: Integer;
@@ -285,6 +287,17 @@ begin
     on E: Exception do
       ShowMessage(E.Message);
   end;
+end;
+
+procedure TfGoods.bDispatchClick(Sender: TObject);
+var
+  SelectedGoodId: Integer;
+begin
+  SelectedGoodId := 0;
+  if (gGoods.Row >= 0) and (gGoods.Row < Length(FGoods)) then
+    SelectedGoodId := FGoods[gGoods.Row].Id;
+
+  Nav.Push(TfDispatch, SelectedGoodId);
 end;
 
 procedure TfGoods.bHistoryClick(Sender: TObject);

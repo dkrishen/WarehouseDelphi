@@ -13,6 +13,8 @@ type
       ATimestamp: TDateTime; const ABatchNumber: string);
     class procedure LogMovement(ABatchId, AGoodId, ASourcePlaceId, ADestPlaceId, AAmount: Integer;
       ATimestamp: TDateTime; const ASourcePlaceInfo, ADestPlaceInfo: string);
+    class procedure LogDispatch(ABatchId, AGoodId, APlaceId, AAmount: Integer;
+      ATimestamp: TDateTime; const ABatchNumber: string; AIsFifo: Boolean);
     class function GetHistory(const AOperationTypeFilter: string = ''): TStockMovementItemArray;
   end;
 
@@ -91,6 +93,35 @@ begin
   end;
 end;
 
+class procedure TStockMovementsService.LogDispatch(ABatchId, AGoodId, APlaceId, AAmount: Integer;
+  ATimestamp: TDateTime; const ABatchNumber: string; AIsFifo: Boolean);
+var
+  Entity: TStockMovementEntity;
+  ModeText: string;
+begin
+  if AAmount <= 0 then
+    Exit;
+
+  if AIsFifo then
+    ModeText := 'Dispatch (FIFO) ' + ABatchNumber
+  else
+    ModeText := 'Dispatch (Manual) ' + ABatchNumber;
+
+  Entity := TStockMovementEntity.Create(
+    OP_TYPE_DISPATCH,
+    ABatchId,
+    AGoodId,
+    APlaceId,
+    -AAmount,
+    ATimestamp,
+    ModeText
+  );
+  try
+    TStockMovementsRepository.Add(Entity);
+  finally
+    Entity.Free;
+  end;
+end;
 
 end.
 

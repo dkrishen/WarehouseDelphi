@@ -223,6 +223,16 @@
             <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
+        <DCCReference Include="..\Source\Data\DTOs\uDispatchDto.pas"/>
+        <DCCReference Include="..\Source\Data\Repositories\uDispatchRepository.pas"/>
+        <DCCReference Include="..\Source\Core\Models\uDispatchModels.pas"/>
+        <DCCReference Include="..\Source\Core\Validators\uDispatchValidator.pas"/>
+        <DCCReference Include="..\Source\Core\Services\uDispatchService.pas"/>
+        <DCCReference Include="..\Source\Frames\Dispatches\uDispatch.pas">
+            <Form>fDispatch</Form>
+            <FormType>fmx</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

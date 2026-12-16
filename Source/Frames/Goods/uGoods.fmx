@@ -1,12 +1,12 @@
 inherited fGoods: TfGoods
-  Size.Width = 636.00000000000000000
-  Size.Height = 356.00000000000000000
+  Size.Width = 680.00000000000000000
+  Size.Height = 420.00000000000000000
   object pGoods: TPanel
     Align = Right
-    Position.X = 476.00000000000000000
+    Position.X = 564.00000000000000000
     Position.Y = 41.00000000000000000
-    Size.Width = 160.00000000000000000
-    Size.Height = 315.00000000000000000
+    Size.Width = 116.00000000000000000
+    Size.Height = 379.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 0
     object eName: TEdit
@@ -66,15 +66,15 @@ inherited fGoods: TfGoods
     Align = Client
     CanFocus = True
     ClipChildren = True
-    Size.Width = 476.00000000000000000
-    Size.Height = 315.00000000000000000
+    Size.Width = 564.00000000000000000
+    Size.Height = 379.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 1
     OnGetValue = gGoodsGetValue
     OnResize = gGoodsResize
     OnCellClick = gGoodsCellClick
-    Viewport.Width = 476.00000000000000000
-    Viewport.Height = 315.00000000000000000
+    Viewport.Width = 544.00000000000000000
+    Viewport.Height = 338.00000000000000000
     object colGoodId: TIntegerColumn
       Header = 'Id'
       HeaderSettings.TextSettings.WordWrap = False
@@ -100,7 +100,7 @@ inherited fGoods: TfGoods
   end
   object pHeader: TPanel
     Align = Top
-    Size.Width = 636.00000000000000000
+    Size.Width = 680.00000000000000000
     Size.Height = 41.00000000000000000
     Size.PlatformDefault = False
     TabOrder = 2
@@ -112,7 +112,7 @@ inherited fGoods: TfGoods
       OnClick = bWarehousesClick
       object bAddGood: TButton
         Position.X = 88.00000000000000000
-        TabOrder = 4
+        TabOrder = 5
         Text = 'Add Product'
         OnClick = bAddGoodClick
       end
@@ -125,14 +125,14 @@ inherited fGoods: TfGoods
       OnClick = bAddDeliveryClick
     end
     object cbSort: TComboBox
-      Position.X = 408.00000000000000000
-      Position.Y = 11.00000000000000000
+      Position.X = 448.00000000000000000
+      Position.Y = 8.00000000000000000
       TabOrder = 2
       OnChange = cbSortChange
     end
     object bSortDir: TButton
-      Position.X = 516.00000000000000000
-      Position.Y = 11.00000000000000000
+      Position.X = 556.00000000000000000
+      Position.Y = 8.00000000000000000
       Size.Width = 24.00000000000000000
       Size.Height = 22.00000000000000000
       Size.PlatformDefault = False
@@ -141,18 +141,25 @@ inherited fGoods: TfGoods
       OnClick = bSortDirClick
     end
     object bHistory: TButton
-      Position.X = 548.00000000000000000
+      Position.X = 588.00000000000000000
       Position.Y = 8.00000000000000000
-      TabOrder = 4
+      TabOrder = 5
       Text = 'History'
       OnClick = bHistoryClick
     end
     object bMovement: TButton
       Position.X = 272.00000000000000000
       Position.Y = 8.00000000000000000
-      TabOrder = 6
+      TabOrder = 7
       Text = 'Move Goods'
       OnClick = bMovementClick
+    end
+    object bDispatch: TButton
+      Position.X = 360.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 4
+      Text = 'Add Dispatch'
+      OnClick = bDispatchClick
     end
   end
 end

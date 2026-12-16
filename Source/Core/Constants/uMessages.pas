@@ -50,7 +50,15 @@ resourcestring
   MSG_MOVEMENT_AMOUNT_FORMAT      = 'Incorrect move amount format. Please enter an integer.';
   MSG_MOVEMENT_EXCEEDS_AVAILABLE  = 'Cannot move %d item(s): only %d available in the selected batch/place.';
   MSG_MOVEMENT_DEST_OVERFLOW      = 'Destination place "%s" does not have enough free capacity (requested: %d, free: %d).';
-implementation
+
+  MSG_DISPATCH_INVALID_GOOD       = 'Please select a valid good to dispatch.';
+  MSG_DISPATCH_INVALID_AMOUNT     = 'Dispatch amount must be greater than zero.';
+  MSG_DISPATCH_AMOUNT_FORMAT      = 'Incorrect dispatch amount format. Please enter an integer.';
+  MSG_DISPATCH_NOT_ENOUGH_STOCK   = 'Not enough stock available. Requested: %d, available: %d.';
+  MSG_DISPATCH_EMPTY_ALLOCATIONS  = 'Please specify amounts to dispatch or enable FIFO mode.';
+  MSG_DISPATCH_ALLOC_MISMATCH     = 'Total selected amount (%d) does not match dispatch amount (%d).';
+  MSG_DISPATCH_PLACE_EXCEEDED     = 'Cannot dispatch %d item(s) from "%s / %s" (Batch %s): only %d available.';
+  implementation
 
 end.
 

@@ -1,0 +1,138 @@
+object fDispatch: TfDispatch
+  Size.Width = 604.00000000000000000
+  Size.Height = 344.00000000000000000
+  Size.PlatformDefault = False
+  object pHeader: TPanel
+    Align = Top
+    Size.Width = 604.00000000000000000
+    Size.Height = 41.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object bBack: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 0
+      Text = 'Back'
+      OnClick = bBackClick
+    end
+    object bDispatch: TButton
+      Position.X = 96.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 1
+      Text = 'Dispatch'
+      OnClick = bDispatchClick
+    end
+    object lTitle: TLabel
+      Position.X = 184.00000000000000000
+      Position.Y = 16.00000000000000000
+      Text = 'Dispatch Goods'
+      TabOrder = 2
+    end
+  end
+  object pSettings: TPanel
+    Align = Right
+    Position.X = 484.00000000000000000
+    Position.Y = 41.00000000000000000
+    Size.Width = 120.00000000000000000
+    Size.Height = 303.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    object lGood: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      Text = 'Good'
+      TabOrder = 0
+    end
+    object cbGoods: TComboBox
+      Position.X = 8.00000000000000000
+      Position.Y = 25.00000000000000000
+      TabOrder = 1
+      OnChange = cbGoodsChange
+    end
+    object lBatch: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 55.00000000000000000
+      Text = 'Batch'
+      TabOrder = 2
+    end
+    object cbBatches: TComboBox
+      Position.X = 8.00000000000000000
+      Position.Y = 72.00000000000000000
+      TabOrder = 3
+      OnChange = cbBatchesChange
+    end
+    object lAmount: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 102.00000000000000000
+      Text = 'Amount'
+      TabOrder = 4
+    end
+    object eAmount: TEdit
+      Touch.InteractiveGestures = [LongTap, DoubleTap]
+      TabOrder = 5
+      Position.X = 8.00000000000000000
+      Position.Y = 120.00000000000000000
+      OnChangeTracking = eAmountChangeTracking
+    end
+    object cbUseFIFO: TCheckBox
+      IsChecked = True
+      Position.X = 8.00000000000000000
+      Position.Y = 150.00000000000000000
+      TabOrder = 6
+      Text = 'Auto-deduct'
+      OnChange = cbUseFIFOChange
+    end
+    object lSummary: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 272.00000000000000000
+      TabOrder = 7
+    end
+  end
+  object gAllocations: TGrid
+    Align = Client
+    CanFocus = True
+    ClipChildren = True
+    Size.Width = 484.00000000000000000
+    Size.Height = 303.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    OnGetValue = gAllocationsGetValue
+    OnSetValue = gAllocationsSetValue
+    OnResize = gAllocationsResize
+    Viewport.Width = 464.00000000000000000
+    Viewport.Height = 262.00000000000000000
+    object colBatch: TStringColumn
+      Header = 'Batch'
+      HeaderSettings.TextSettings.WordWrap = False
+      ReadOnly = True
+    end
+    object colBatchDate: TStringColumn
+      Header = 'Batch Date'
+      HeaderSettings.TextSettings.WordWrap = False
+      ReadOnly = True
+    end
+    object colWarehouse: TStringColumn
+      Header = 'Warehouse'
+      HeaderSettings.TextSettings.WordWrap = False
+      ReadOnly = True
+    end
+    object colPlace: TStringColumn
+      Header = 'Place'
+      HeaderSettings.TextSettings.WordWrap = False
+      ReadOnly = True
+      Size.Width = 66.00000000000000000
+    end
+    object colAvailable: TIntegerColumn
+      Header = 'Available'
+      HeaderSettings.TextSettings.WordWrap = False
+      ReadOnly = True
+      Size.Width = 63.00000000000000000
+    end
+    object colDispatchAmount: TIntegerColumn
+      Header = 'Dispatch'
+      HeaderSettings.TextSettings.WordWrap = False
+      ReadOnly = True
+      Size.Width = 63.00000000000000000
+    end
+  end
+end

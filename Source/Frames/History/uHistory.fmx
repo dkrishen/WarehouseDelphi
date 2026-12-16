@@ -37,8 +37,8 @@ inherited fHistory: TfHistory
     TabOrder = 1
     OnGetValue = gHistoryGetValue
     OnResize = gHistoryResize
-    Viewport.Width = 616.00000000000000000
-    Viewport.Height = 274.00000000000000000
+    Viewport.Width = 636.00000000000000000
+    Viewport.Height = 315.00000000000000000
     object colDate: TStringColumn
       Header = 'Date & Time'
       HeaderSettings.TextSettings.WordWrap = False
