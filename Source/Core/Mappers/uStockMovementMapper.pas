@@ -3,12 +3,13 @@ unit uStockMovementMapper;
 interface
 
 uses
-  uStockMovementDto, uStockMovementItem;
+  uStockMovementDto, uStockMovementItem, uStockSnapshotDto, uStockSnapshotItem;
 
 type
   TStockMovementMapper = class
   public
     class function ToItemArray(const ARows: TStockMovementRowArray): TStockMovementItemArray;
+    class function SnapshotRowsToItemArray(const ARows: TStockSnapshotRowArray): TStockSnapshotItemArray;
   end;
 
 implementation
@@ -30,6 +31,25 @@ begin
     Result[I].PlaceName := ARows[I].PlaceName;
     Result[I].DeltaAmount := ARows[I].DeltaAmount;
     Result[I].Note := ARows[I].Note;
+  end;
+end;
+
+class function TStockMovementMapper.SnapshotRowsToItemArray(
+  const ARows: TStockSnapshotRowArray): TStockSnapshotItemArray;
+var
+  I: Integer;
+begin
+  SetLength(Result, Length(ARows));
+  for I := 0 to High(ARows) do
+  begin
+    Result[I].GoodId := ARows[I].GoodId;
+    Result[I].GoodName := ARows[I].GoodName;
+    Result[I].UnitCost := ARows[I].UnitCost;
+    Result[I].WarehouseId := ARows[I].WarehouseId;
+    Result[I].WarehouseName := ARows[I].WarehouseName;
+    Result[I].PlaceId := ARows[I].PlaceId;
+    Result[I].PlaceName := ARows[I].PlaceName;
+    Result[I].Amount := ARows[I].Amount;
   end;
 end;
 

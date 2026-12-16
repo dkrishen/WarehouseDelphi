@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, uStockConstants, uStockMovementEntity, uStockMovementsRepository,
-  uStockMovementItem, uStockMovementMapper, uStockMovementDto;
+  uStockMovementItem, uStockMovementMapper, uStockMovementDto, uStockSnapshotItem, uStockSnapshotDto;
 
 type
   TStockMovementsService = class
@@ -16,6 +16,8 @@ type
     class procedure LogDispatch(ABatchId, AGoodId, APlaceId, AAmount: Integer;
       ATimestamp: TDateTime; const ABatchNumber: string; AIsFifo: Boolean);
     class function GetHistory(const AOperationTypeFilter: string = ''): TStockMovementItemArray;
+    class function GetStockSnapshotAt(ATargetDateTime: TDateTime;
+      AGroupByGoodOnly: Boolean): TStockSnapshotItemArray;
   end;
 
 implementation
@@ -121,6 +123,15 @@ begin
   finally
     Entity.Free;
   end;
+end;
+
+class function TStockMovementsService.GetStockSnapshotAt(
+  ATargetDateTime: TDateTime; AGroupByGoodOnly: Boolean): TStockSnapshotItemArray;
+var
+  Rows: TStockSnapshotRowArray;
+begin
+  Rows := TStockMovementsRepository.GetStockSnapshotAt(ATargetDateTime, AGroupByGoodOnly);
+  Result := TStockMovementMapper.SnapshotRowsToItemArray(Rows);
 end;
 
 end.

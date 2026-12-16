@@ -1,0 +1,109 @@
+object fStockSnapshot: TfStockSnapshot
+  Size.Width = 320.00000000000000000
+  Size.Height = 240.00000000000000000
+  Size.PlatformDefault = False
+  object pHeader: TPanel
+    Align = Top
+    Size.Width = 320.00000000000000000
+    Size.Height = 41.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object bBack: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 0
+      Text = 'Back'
+      OnClick = bBackClick
+    end
+    object lTitle: TLabel
+      Position.X = 96.00000000000000000
+      Position.Y = 16.00000000000000000
+      Text = 'Stock Snapshot'
+      TabOrder = 1
+    end
+  end
+  object pFilters: TPanel
+    Align = Right
+    Position.X = 200.00000000000000000
+    Position.Y = 41.00000000000000000
+    Size.Width = 120.00000000000000000
+    Size.Height = 199.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    object lDate: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      Text = 'Date'
+      TabOrder = 0
+    end
+    object deDate: TDateEdit
+      Date = 46372.00000000000000000
+      Position.X = 8.00000000000000000
+      Position.Y = 24.00000000000000000
+      TabOrder = 1
+    end
+    object lTime: TLabel
+      Position.X = 8.00000000000000000
+      Position.Y = 54.00000000000000000
+      Text = 'Time'
+      TabOrder = 2
+    end
+    object teTime: TTimeEdit
+      Time = 0.71940503472222220
+      Position.X = 8.00000000000000000
+      Position.Y = 72.00000000000000000
+      TabOrder = 3
+    end
+    object bApply: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 129.00000000000000000
+      TabOrder = 4
+      Text = 'Show Stock'
+      OnClick = bApplyClick
+    end
+    object cbGroupByGoods: TCheckBox
+      Position.X = 8.00000000000000000
+      Position.Y = 102.00000000000000000
+      TabOrder = 5
+      Text = 'Hide Places'
+      OnChange = cbGroupByGoodsChange
+    end
+  end
+  object gSnapshot: TGrid
+    Align = Client
+    CanFocus = True
+    ClipChildren = True
+    Size.Width = 200.00000000000000000
+    Size.Height = 199.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    OnGetValue = gSnapshotGetValue
+    OnResize = gSnapshotResize
+    Viewport.Width = 180.00000000000000000
+    Viewport.Height = 158.00000000000000000
+    object colGood: TStringColumn
+      Header = 'Good'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colWarehouse: TStringColumn
+      Header = 'Warehouse'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colPlace: TStringColumn
+      Header = 'Place'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colAmount: TIntegerColumn
+      Header = 'Amount'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colUnitCost: TCurrencyColumn
+      Header = 'Unit Cost'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colTotalCost: TCurrencyColumn
+      Header = 'Total Cost'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+  end
+end

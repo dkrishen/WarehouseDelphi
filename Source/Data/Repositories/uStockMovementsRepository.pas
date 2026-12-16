@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, FireDAC.Comp.Client, FireDAC.Stan.Param, Data.DB, uDbConnection,
-  uBaseRepository, uStockMovementEntity, uStockMovementDto, System.Generics.Collections;
+  uBaseRepository, uStockMovementEntity, uStockMovementDto, System.Generics.Collections, uStockSnapshotDto;
 
 type
   TStockMovementsRepository = class(TBaseRepository<TStockMovementEntity>)
@@ -15,6 +15,8 @@ type
   public
     class function Add(const AEntity: TStockMovementEntity): Integer;
     class function GetHistory(const AOperationTypeFilter: string): TStockMovementRowArray;
+    class function GetStockSnapshotAt(ATargetDateTime: TDateTime;
+      AGroupByGoodOnly: Boolean): TStockSnapshotRowArray;
   end;
 
 implementation
@@ -119,6 +121,83 @@ begin
   end;
 end;
 
+class function TStockMovementsRepository.GetStockSnapshotAt(
+  ATargetDateTime: TDateTime; AGroupByGoodOnly: Boolean): TStockSnapshotRowArray;
+var
+  Conn: TFDConnection;
+  Query: TFDQuery;
+  ShouldFree: Boolean;
+  List: TList<TStockSnapshotRow>;
+  Row: TStockSnapshotRow;
+  TargetStr: string;
+begin
+  List := TList<TStockSnapshotRow>.Create;
+  Conn := TDbManager.CreateConnection(ShouldFree);
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := Conn;
+    TargetStr := FormatDateTime('yyyy-mm-dd hh:nn:ss', ATargetDateTime);
+
+    if AGroupByGoodOnly then
+    begin
+      Query.SQL.Text :=
+        'SELECT g.Id AS GoodId, g.Name AS GoodName, g.Cost AS UnitCost, ' +
+        '       SUM(sm.DeltaAmount) AS Amount ' +
+        'FROM StockMovements sm ' +
+        'INNER JOIN Goods g ON g.Id = sm.GoodId ' +
+        'WHERE datetime(sm.CreatedAt) <= datetime(:TargetDateTime) ' +
+        'GROUP BY g.Id, g.Name, g.Cost ' +
+        'HAVING SUM(sm.DeltaAmount) > 0 ' +
+        'ORDER BY g.Name';
+    end
+    else
+    begin
+      Query.SQL.Text :=
+        'SELECT g.Id AS GoodId, g.Name AS GoodName, g.Cost AS UnitCost, ' +
+        '       w.Id AS WarehouseId, w.Name AS WarehouseName, ' +
+        '       p.Id AS PlaceId, p.Name AS PlaceName, ' +
+        '       SUM(sm.DeltaAmount) AS Amount ' +
+        'FROM StockMovements sm ' +
+        'INNER JOIN Goods g ON g.Id = sm.GoodId ' +
+        'INNER JOIN Places p ON p.Id = sm.PlaceId ' +
+        'INNER JOIN Warehouses w ON w.Id = p.WarehouseId ' +
+        'WHERE datetime(sm.CreatedAt) <= datetime(:TargetDateTime) ' +
+        'GROUP BY g.Id, g.Name, g.Cost, w.Id, w.Name, p.Id, p.Name ' +
+        'HAVING SUM(sm.DeltaAmount) > 0 ' +
+        'ORDER BY w.Name, p.Name, g.Name';
+    end;
+
+    Query.ParamByName('TargetDateTime').AsString := TargetStr;
+    Query.Open;
+
+    while not Query.Eof do
+    begin
+      Row := Default(TStockSnapshotRow);
+      Row.GoodId := Query.FieldByName('GoodId').AsInteger;
+      Row.GoodName := Query.FieldByName('GoodName').AsString;
+      Row.UnitCost := Query.FieldByName('UnitCost').AsCurrency;
+      Row.Amount := Query.FieldByName('Amount').AsInteger;
+
+      if not AGroupByGoodOnly then
+      begin
+        Row.WarehouseId := Query.FieldByName('WarehouseId').AsInteger;
+        Row.WarehouseName := Query.FieldByName('WarehouseName').AsString;
+        Row.PlaceId := Query.FieldByName('PlaceId').AsInteger;
+        Row.PlaceName := Query.FieldByName('PlaceName').AsString;
+      end;
+
+      List.Add(Row);
+      Query.Next;
+    end;
+
+    Result := List.ToArray;
+  finally
+    Query.Free;
+    if ShouldFree then
+      Conn.Free;
+    List.Free;
+  end;
+end;
 
 end.
 

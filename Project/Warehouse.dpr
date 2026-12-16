@@ -67,7 +67,10 @@ uses
   uDispatchModels in '..\Source\Core\Models\uDispatchModels.pas',
   uDispatchValidator in '..\Source\Core\Validators\uDispatchValidator.pas',
   uDispatchService in '..\Source\Core\Services\uDispatchService.pas',
-  uDispatch in '..\Source\Frames\Dispatches\uDispatch.pas' {fDispatch: TFrame};
+  uDispatch in '..\Source\Frames\Dispatches\uDispatch.pas' {fDispatch: TFrame},
+  uStockSnapshotDto in '..\Source\Data\DTOs\uStockSnapshotDto.pas',
+  uStockSnapshotItem in '..\Source\Core\Models\uStockSnapshotItem.pas',
+  uStockSnapshot in '..\Source\Frames\StockSnapshot\uStockSnapshot.pas' {fStockSnapshot: TFrame};
 
 {$R *.res}
 

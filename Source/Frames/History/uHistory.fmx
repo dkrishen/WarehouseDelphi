@@ -21,10 +21,20 @@ inherited fHistory: TfHistory
       OnChange = cbOperationFilterChange
     end
     object lTitle: TLabel
-      Position.X = 204.00000000000000000
+      Position.X = 305.00000000000000000
       Position.Y = 16.00000000000000000
       Text = 'Operations History'
       TabOrder = 2
+    end
+    object bSnapshot: TButton
+      Position.X = 204.00000000000000000
+      Position.Y = 11.00000000000000000
+      Size.Width = 93.00000000000000000
+      Size.Height = 22.00000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 4
+      Text = 'Stock Snapshot'
+      OnClick = bSnapshotClick
     end
   end
   object gHistory: TGrid

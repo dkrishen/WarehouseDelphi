@@ -23,11 +23,13 @@ type
     colPlace: TStringColumn;
     colDelta: TStringColumn;
     colNote: TStringColumn;
+    bSnapshot: TButton;
     procedure bBackClick(Sender: TObject);
     procedure cbOperationFilterChange(Sender: TObject);
     procedure gHistoryGetValue(Sender: TObject; const ACol, ARow: Integer;
       var Value: TValue);
     procedure gHistoryResize(Sender: TObject);
+    procedure bSnapshotClick(Sender: TObject);
   private
     FItems: TStockMovementItemArray;
     procedure InitFilter;
@@ -43,7 +45,7 @@ implementation
 {$R *.fmx}
 
 uses
-  uNavigation, uStockMovementsService;
+  uNavigation, uStockMovementsService, uStockSnapshot;
 
 procedure TfHistory.InitFilter;
 begin
@@ -102,6 +104,18 @@ procedure TfHistory.bBackClick(Sender: TObject);
 begin
   Nav.Pop;
 end;
+
+procedure TfHistory.bSnapshotClick(Sender: TObject);
+var
+  SelectedDateStr: string;
+begin
+  SelectedDateStr := '';
+  if (gHistory.Row >= 0) and (gHistory.Row < Length(FItems)) then
+    SelectedDateStr := FItems[gHistory.Row].CreatedAt;
+
+  Nav.Push(TfStockSnapshot, SelectedDateStr);
+end;
+
 
 procedure TfHistory.cbOperationFilterChange(Sender: TObject);
 begin
