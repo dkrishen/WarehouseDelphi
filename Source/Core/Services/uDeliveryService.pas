@@ -5,7 +5,8 @@ interface
 uses
   System.SysUtils, System.Generics.Collections,
   uBatchEntity, uBatchAllocationEntity, uDeliveryRepository,
-  uDeliveryValidator, uDeliveryModels, uMessages;
+  uDeliveryValidator, uDeliveryModels, uMessages,
+  uDbConnection, uStockMovementsService;
 
 type
   TDeliveryService = class
@@ -18,6 +19,8 @@ type
       AWarehouseId: Integer = 0): Integer;
     class function CreateDeliveryManual(AGoodId: Integer; const AAmountText: string;
       const AManualItems: TManualAllocationArray): Integer;
+    class function PersistDelivery(const ABatch: TBatchEntity;
+      const AAllocations: TBatchAllocationEntityArray): Integer;
   end;
 
 implementation
@@ -80,7 +83,7 @@ begin
     end;
 
     AllocArray := AllocList.ToArray;
-    Result := TDeliveryRepository.CreateDeliveryTransaction(Batch, AllocArray);
+    Result := PersistDelivery(Batch, AllocArray);
   finally
     AllocList.Free;
     Batch.Free;
@@ -132,12 +135,42 @@ begin
       raise Exception.CreateFmt(MSG_DELIVERY_ALLOC_MISMATCH, [AllocatedSum, TotalAmount]);
 
     AllocArray := AllocList.ToArray;
-    Result := TDeliveryRepository.CreateDeliveryTransaction(Batch, AllocArray);
+    Result := PersistDelivery(Batch, AllocArray);
   finally
     PlaceMap.Free;
     AllocList.Free;
     Batch.Free;
   end;
+end;
+
+class function TDeliveryService.PersistDelivery(const ABatch: TBatchEntity;
+  const AAllocations: TBatchAllocationEntityArray): Integer;
+var
+  NewBatchId: Integer;
+begin
+  NewBatchId := 0;
+  TDbManager.ExecuteInTransaction(
+    procedure
+    var
+      Alloc: TBatchAllocationEntity;
+    begin
+      NewBatchId := TDeliveryRepository.SaveBatchWithAllocations(ABatch, AAllocations);
+
+      for Alloc in AAllocations do
+      begin
+        if Alloc.Amount > 0 then
+          TStockMovementsService.LogDelivery(
+            NewBatchId,
+            ABatch.GoodId,
+            Alloc.PlaceId,
+            Alloc.Amount,
+            ABatch.CreatedAt,
+            ABatch.BatchNumber
+          );
+      end;
+    end
+  );
+  Result := NewBatchId;
 end;
 
 end.

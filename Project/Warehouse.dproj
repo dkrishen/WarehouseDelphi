@@ -200,6 +200,18 @@
             <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
+        <DCCReference Include="..\Source\Core\Constants\uStockConstants.pas"/>
+        <DCCReference Include="..\Source\Data\Entities\uStockMovementEntity.pas"/>
+        <DCCReference Include="..\Source\Data\Repositories\uStockMovementsRepository.pas"/>
+        <DCCReference Include="..\Source\Core\Services\uStockMovementsService.pas"/>
+        <DCCReference Include="..\Source\Data\DTOs\uStockMovementDto.pas"/>
+        <DCCReference Include="..\Source\Core\Models\uStockMovementItem.pas"/>
+        <DCCReference Include="..\Source\Core\Mappers\uStockMovementMapper.pas"/>
+        <DCCReference Include="..\Source\Frames\History\uHistory.pas">
+            <Form>fHistory</Form>
+            <FormType>fmx</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

@@ -46,7 +46,15 @@ uses
   uGoodStockDto in '..\Source\Data\DTOs\uGoodStockDto.pas',
   uGoodLocationDto in '..\Source\Data\DTOs\uGoodLocationDto.pas',
   uGoodLocationItem in '..\Source\Core\Models\uGoodLocationItem.pas',
-  uGoodLocations in '..\Source\Frames\GoodLocations\uGoodLocations.pas' {fGoodLocations: TFrame};
+  uGoodLocations in '..\Source\Frames\GoodLocations\uGoodLocations.pas' {fGoodLocations: TFrame},
+  uStockConstants in '..\Source\Core\Constants\uStockConstants.pas',
+  uStockMovementEntity in '..\Source\Data\Entities\uStockMovementEntity.pas',
+  uStockMovementsRepository in '..\Source\Data\Repositories\uStockMovementsRepository.pas',
+  uStockMovementsService in '..\Source\Core\Services\uStockMovementsService.pas',
+  uStockMovementDto in '..\Source\Data\DTOs\uStockMovementDto.pas',
+  uStockMovementItem in '..\Source\Core\Models\uStockMovementItem.pas',
+  uStockMovementMapper in '..\Source\Core\Mappers\uStockMovementMapper.pas',
+  uHistory in '..\Source\Frames\History\uHistory.pas' {fHistory: TFrame};
 
 {$R *.res}
 

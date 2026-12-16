@@ -80,6 +80,28 @@ begin
       '  FOREIGN KEY (PlaceId) REFERENCES Places(Id) ON DELETE RESTRICT' +
       ');'
     );
+
+    Conn.ExecSQL(
+      'CREATE TABLE IF NOT EXISTS StockMovements (' +
+      '  Id INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+      '  OperationType TEXT NOT NULL, ' +
+      '  BatchId INTEGER NOT NULL, ' +
+      '  GoodId INTEGER NOT NULL, ' +
+      '  PlaceId INTEGER NOT NULL, ' +
+      '  DeltaAmount INTEGER NOT NULL, ' +
+      '  CreatedAt TEXT NOT NULL, ' +
+      '  Note TEXT NULL, ' +
+      '  FOREIGN KEY (BatchId) REFERENCES Batches(Id) ON DELETE RESTRICT, ' +
+      '  FOREIGN KEY (GoodId) REFERENCES Goods(Id) ON DELETE RESTRICT, ' +
+      '  FOREIGN KEY (PlaceId) REFERENCES Places(Id) ON DELETE RESTRICT' +
+      ');'
+    );
+
+    Conn.ExecSQL(
+      'CREATE INDEX IF NOT EXISTS IDX_StockMovements_CreatedAt ' +
+      'ON StockMovements (CreatedAt);'
+    );
+
   finally
     Conn.Free;
   end;

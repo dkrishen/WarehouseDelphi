@@ -6,7 +6,7 @@ uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Controls.Presentation, FMX.StdCtrls,
   FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs, System.Generics.Defaults,
-  uBaseFrame, uGoodItem, uMessages, FMX.ListBox, System.Generics.Collections, uGoodLocations;
+  uBaseFrame, uHistory, uGoodItem, uMessages, FMX.ListBox, System.Generics.Collections, uGoodLocations;
 
 type
   TGoodsSortField = (gsfId, gsfName, gsfAmount, gsfTotalCost);
@@ -31,6 +31,7 @@ type
     cbSort: TComboBox;
     bSortDir: TButton;
     bPlaces: TButton;
+    bHistory: TButton;
     procedure gGoodsGetValue(Sender: TObject; const ACol, ARow: Integer;
       var Value: TValue);
     procedure gGoodsResize(Sender: TObject);
@@ -45,6 +46,7 @@ type
     procedure cbSortChange(Sender: TObject);
     procedure bSortDirClick(Sender: TObject);
     procedure bPlacesClick(Sender: TObject);
+    procedure bHistoryClick(Sender: TObject);
   private
     FGoods: TGoodItemArray;
     FEditingId: Integer;
@@ -281,6 +283,11 @@ begin
     on E: Exception do
       ShowMessage(E.Message);
   end;
+end;
+
+procedure TfGoods.bHistoryClick(Sender: TObject);
+begin
+  Nav.Push(TfHistory);
 end;
 
 procedure TfGoods.bPlacesClick(Sender: TObject);

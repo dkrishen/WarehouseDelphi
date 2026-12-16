@@ -29,8 +29,9 @@ class procedure TBaseRepository<T>.ExecuteCommand(const ASQL: string;
 var
   Conn: TFDConnection;
   Query: TFDQuery;
+  ShouldFree: Boolean;
 begin
-  Conn := TDbManager.CreateConnection;
+  Conn := TDbManager.CreateConnection(ShouldFree);
   Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
@@ -40,7 +41,8 @@ begin
     Query.ExecSQL;
   finally
     Query.Free;
-    Conn.Free;
+    if ShouldFree then
+      Conn.Free;
   end;
 end;
 
@@ -49,8 +51,9 @@ class function TBaseRepository<T>.ExecuteInsert(const ASQL: string;
 var
   Conn: TFDConnection;
   Query: TFDQuery;
+  ShouldFree: Boolean;
 begin
-  Conn := TDbManager.CreateConnection;
+  Conn := TDbManager.CreateConnection(ShouldFree);
   Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
@@ -62,7 +65,8 @@ begin
     Result := Conn.GetLastAutoGenValue('');
   finally
     Query.Free;
-    Conn.Free;
+    if ShouldFree then
+      Conn.Free;
   end;
 end;
 
@@ -73,9 +77,10 @@ var
   Query: TFDQuery;
   List: TObjectList<T>;
   Item: T;
+  ShouldFree: Boolean;
 begin
   List := TObjectList<T>.Create(False);
-  Conn := TDbManager.CreateConnection;
+  Conn := TDbManager.CreateConnection(ShouldFree);
   Query := TFDQuery.Create(nil);
   try
     try
@@ -99,7 +104,8 @@ begin
     end;
   finally
     Query.Free;
-    Conn.Free;
+    if ShouldFree then
+      Conn.Free;
     List.Free;
   end;
 end;

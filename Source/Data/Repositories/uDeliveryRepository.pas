@@ -24,6 +24,8 @@ type
     class function GetPlacesAvailability(AWarehouseId: Integer = 0): TPlaceAvailabilityArray;
     class function CreateDeliveryTransaction(const ABatch: TBatchEntity;
       const AAllocations: TBatchAllocationEntityArray): Integer;
+      class function SaveBatchWithAllocations(const ABatch: TBatchEntity;
+  const AAllocations: TBatchAllocationEntityArray): Integer;
   end;
 
 implementation
@@ -130,6 +132,53 @@ begin
   finally
     Query.Free;
     Conn.Free;
+  end;
+end;
+
+class function TDeliveryRepository.SaveBatchWithAllocations(const ABatch: TBatchEntity;
+  const AAllocations: TBatchAllocationEntityArray): Integer;
+var
+  Conn: TFDConnection;
+  Query: TFDQuery;
+  ShouldFree: Boolean;
+  BatchId: Integer;
+  Alloc: TBatchAllocationEntity;
+begin
+  Conn := TDbManager.CreateConnection(ShouldFree);
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := Conn;
+
+    Query.SQL.Text :=
+      'INSERT INTO Batches (BatchNumber, GoodId, InitialAmount, CreatedAt) ' +
+      'VALUES (:BatchNumber, :GoodId, :InitialAmount, :CreatedAt)';
+    Query.ParamByName('BatchNumber').AsString := ABatch.BatchNumber;
+    Query.ParamByName('GoodId').AsInteger := ABatch.GoodId;
+    Query.ParamByName('InitialAmount').AsInteger := ABatch.InitialAmount;
+    Query.ParamByName('CreatedAt').AsString := FormatDateTime('yyyy-mm-dd hh:nn:ss.zzz', ABatch.CreatedAt);
+    Query.ExecSQL;
+
+    BatchId := Conn.GetLastAutoGenValue('');
+
+    Query.SQL.Text :=
+      'INSERT INTO BatchAllocations (BatchId, PlaceId, Amount) ' +
+      'VALUES (:BatchId, :PlaceId, :Amount)';
+
+    for Alloc in AAllocations do
+    begin
+      if Alloc.Amount <= 0 then
+        Continue;
+      Query.ParamByName('BatchId').AsInteger := BatchId;
+      Query.ParamByName('PlaceId').AsInteger := Alloc.PlaceId;
+      Query.ParamByName('Amount').AsInteger := Alloc.Amount;
+      Query.ExecSQL;
+    end;
+
+    Result := BatchId;
+  finally
+    Query.Free;
+    if ShouldFree then
+      Conn.Free;
   end;
 end;
 

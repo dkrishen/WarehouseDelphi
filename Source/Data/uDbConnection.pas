@@ -11,9 +11,12 @@ type
   TDbManager = class
   private
     class var FDatabasePath: string;
+    class threadvar FActiveTransactionConn: TFDConnection;
   public
     class procedure Configure(const ADatabasePath: string);
-    class function CreateConnection: TFDConnection;
+    class function CreateConnection(out AShouldFree: Boolean): TFDConnection; overload;
+    class function CreateConnection: TFDConnection; overload;
+    class procedure ExecuteInTransaction(const AAction: TProc);
     class property DatabasePath: string read FDatabasePath;
   end;
 
@@ -39,4 +42,47 @@ begin
   end;
 end;
 
+class function TDbManager.CreateConnection(out AShouldFree: Boolean): TFDConnection;
+begin
+  if Assigned(FActiveTransactionConn) then
+  begin
+    Result := FActiveTransactionConn;
+    AShouldFree := False;
+  end
+  else
+  begin
+    Result := CreateConnection;
+    AShouldFree := True;
+  end;
+end;
+
+class procedure TDbManager.ExecuteInTransaction(const AAction: TProc);
+var
+  Conn: TFDConnection;
+begin
+  if Assigned(FActiveTransactionConn) then
+  begin
+    AAction();
+    Exit;
+  end;
+
+  Conn := CreateConnection;
+  try
+    Conn.Connected := True;
+    Conn.StartTransaction;
+    FActiveTransactionConn := Conn;
+    try
+      AAction();
+      Conn.Commit;
+    except
+      Conn.Rollback;
+      raise;
+    end;
+  finally
+    FActiveTransactionConn := nil;
+    Conn.Free;
+  end;
+end;
+
 end.
+

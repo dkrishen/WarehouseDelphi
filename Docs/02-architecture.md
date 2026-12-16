@@ -7,72 +7,82 @@
 ```text
 Warehouse/
 ├── Project/
-│   └── Warehouse.dpr                 # Точка входа, конфигурация БД и запуск приложения
+│   └── Warehouse.dpr                   # Точка входа, конфигурация БД и запуск приложения
 └── Source/
-    ├── Core/                         # Слой бизнес-логики и моделей представления
+    ├── Core/                           # Слой бизнес-логики и моделей представления
     │   ├── Constants/
-    │   │   └── uMessages.pas         # Централизованные строковые константы (resourcestring)
+    │   │   ├── uMessages.pas           # Централизованные строковые константы (resourcestring)
+    │   │   └── uStockConstants.pas     # Константы типов складских операций (DELIVERY и др.)
     │   ├── Mappers/
-    │   │   ├── uGoodMapper.pas       # Преобразование TGoodEntity / DTO <-> TGoodItem
-    │   │   ├── uWarehouseMapper.pas  # Преобразование TWarehouseEntity <-> TWarehouseItem
-    │   │   └── uPlaceMapper.pas      # Преобразование TPlaceEntity <-> TPlaceItem
+    │   │   ├── uGoodMapper.pas         # Преобразование TGoodEntity / DTO <-> TGoodItem
+    │   │   ├── uWarehouseMapper.pas    # Преобразование TWarehouseEntity <-> TWarehouseItem
+    │   │   ├── uPlaceMapper.pas        # Преобразование TPlaceEntity <-> TPlaceItem
+    │   │   └── uStockMovementMapper.pas# Преобразование TStockMovementRow -> TStockMovementItem
     │   ├── Models/
-    │   │   ├── uGoodItem.pas         # Модель товара для TGrid (включает вычисление TotalCost)
-    │   │   ├── uGoodLocationItem.pas # Модель остатков товара по местам хранения
-    │   │   ├── uWarehouseItem.pas    # Модель склада для TGrid
-    │   │   ├── uPlaceItem.pas        # Модель места хранения для TGrid
-    │   │   └── uDeliveryModels.pas   # Модели ручного распределения поставки
+    │   │   ├── uGoodItem.pas           # Модель товара для TGrid (включает расчет TotalCost)
+    │   │   ├── uGoodLocationItem.pas   # Модель остатков товара по местам хранения и партиям
+    │   │   ├── uWarehouseItem.pas      # Модель склада для TGrid
+    │   │   ├── uPlaceItem.pas          # Модель места хранения для TGrid
+    │   │   ├── uDeliveryModels.pas     # Модели ручного распределения поставки
+    │   │   └── uStockMovementItem.pas  # Модель строки журнала операций для TGrid
     │   ├── Services/
-    │   │   ├── uNavigation.pas       # Менеджер стековой навигации между фреймами (Nav)
-    │   │   ├── uGoodsService.pas     # Бизнес-логика товаров и их размещения
-    │   │   ├── uWarehousesService.pas# Бизнес-логика складов
-    │   │   ├── uPlacesService.pas    # Бизнес-логика мест хранения и контроль вместимости
-    │   │   └── uDeliveryService.pas  # Бизнес-логика создания поставок (авто и ручной режимы)
+    │   │   ├── uNavigation.pas         # Менеджер стековой навигации между фреймами (Nav)
+    │   │   ├── uGoodsService.pas       # Бизнес-логика товаров и их размещения
+    │   │   ├── uWarehousesService.pas  # Бизнес-логика складов
+    │   │   ├── uPlacesService.pas      # Бизнес-логика мест хранения и контроль вместимости
+    │   │   ├── uDeliveryService.pas    # Бизнес-логика поставок и транзакционное логирование
+    │   │   └── uStockMovementsService.pas # Логирование движений и выборка истории операций
     │   └── Validators/
-    │       ├── uBaseValidator.pas    # Базовый generic-валидатор (проверка Id)
-    │       ├── uGoodValidator.pas    # Правила валидации товаров
+    │       ├── uBaseValidator.pas      # Базовый generic-валидатор (проверка Id)
+    │       ├── uGoodValidator.pas      # Правила валидации товаров
     │       ├── uWarehouseValidator.pas # Правила валидации складов и их лимитов
-    │       ├── uPlaceValidator.pas   # Правила валидации мест хранения и их лимитов
-    │       └── uDeliveryValidator.pas# Правила валидации параметров поставки
-    ├── Data/                         # Слой доступа к данным
+    │       ├── uPlaceValidator.pas     # Правила валидации мест хранения и их лимитов
+    │       └── uDeliveryValidator.pas  # Правила валидации параметров поставки
+    ├── Data/                           # Слой доступа к данным
     │   ├── Dtos/
-    │   │   ├── uGoodStockDto.pas     # DTO агрегированных остатков товара
-    │   │   └── uGoodLocationDto.pas  # DTO размещения товара по складам/местам/партиям
+    │   │   ├── uGoodStockDto.pas       # DTO агрегированных остатков товара
+    │   │   ├── uGoodLocationDto.pas    # DTO размещения товара по складам/местам/партиям
+    │   │   └── uStockMovementDto.pas   # DTO записи истории операций с JOIN-полями
     │   ├── Entities/
-    │   │   ├── uBaseEntity.pas       # Базовый класс сущности БД (Id)
-    │   │   ├── uGoodEntity.pas       # Сущность таблицы Goods
-    │   │   ├── uWarehouseEntity.pas  # Сущность таблицы Warehouses
-    │   │   ├── uPlaceEntity.pas      # Сущность таблицы Places
-    │   │   ├── uBatchEntity.pas      # Сущность таблицы Batches
-    │   │   └── uBatchAllocationEntity.pas # Сущность таблицы BatchAllocations
+    │   │   ├── uBaseEntity.pas         # Базовый класс сущности БД (Id)
+    │   │   ├── uGoodEntity.pas         # Сущность таблицы Goods
+    │   │   ├── uWarehouseEntity.pas    # Сущность таблицы Warehouses
+    │   │   ├── uPlaceEntity.pas        # Сущность таблицы Places
+    │   │   ├── uBatchEntity.pas        # Сущность таблицы Batches
+    │   │   ├── uBatchAllocationEntity.pas # Сущность таблицы BatchAllocations
+    │   │   └── uStockMovementEntity.pas# Сущность таблицы журнала StockMovements
     │   ├── Repositories/
-    │   │   ├── uBaseRepository.pas   # Базовый generic-репозиторий (GetAll, GetById, Delete)
-    │   │   ├── uGoodsRepository.pas  # Запросы к таблице Goods и агрегация остатков
-    │   │   ├── uWarehousesRepository.pas # Запросы к таблице Warehouses
-    │   │   ├── uPlacesRepository.pas # Запросы к таблице Places и подсчет занятости
-    │   │   └── uDeliveryRepository.pas # Транзакционное создание партии и распределений
-    │   ├── uDbConnection.pas         # Фабрика подключений TFDConnection к SQLite
-    │   └── uDbInitializer.pas        # Создание таблиц при запуске
+    │   │   ├── uBaseRepository.pas     # Базовый generic-репозиторий (GetAll, GetById, Delete)
+    │   │   ├── uGoodsRepository.pas    # Запросы к таблице Goods и агрегация остатков
+    │   │   ├── uWarehousesRepository.pas # Запросы к таблице Warehouses и проверка занятости
+    │   │   ├── uPlacesRepository.pas   # Запросы к таблице Places и подсчет занятости
+    │   │   ├── uDeliveryRepository.pas # Сохранение партии и её распределений по местам
+    │   │   └── uStockMovementsRepository.pas # Запись и чтение истории из StockMovements
+    │   ├── uDbConnection.pas           # Фабрика подключений и менеджер транзакций (TDbManager)
+    │   └── uDbInitializer.pas          # Создание таблиц и индексов при запуске
     ├── Forms/
     │   └── Main/
-    │       └── uMain.pas             # Главная форма-контейнер приложения
-    └── Frames/                       # Слой пользовательского интерфейса (FMX Frames)
+    │       └── uMain.pas               # Главная форма-контейнер приложения
+    └── Frames/                         # Слой пользовательского интерфейса (FMX Frames)
         ├── Base/
-        │   └── uBaseFrame.pas        # Базовый класс фрейма с хуками OnEnter / OnResume
+        │   └── uBaseFrame.pas          # Базовый класс фрейма с хуками OnEnter / OnResume
         ├── Goods/
-        │   ├── uGoods.pas            # Экран списка товаров и управления ими
-        │   └── uGoodLocations.pas    # Экран просмотра мест хранения конкретного товара
+        │   ├── uGoods.pas              # Экран списка товаров и управления ими
+        │   └── uGoodLocations.pas      # Экран просмотра мест хранения конкретного товара
         ├── Warehouses/
-        │   └── uWarehouses.pas       # Экран списка складов и управления ими
+        │   └── uWarehouses.pas         # Экран списка складов и управления ими
         ├── Places/
-        │   └── uPlaces.pas           # Экран мест хранения внутри выбранного склада
-        └── Delivery/
-            └── uDelivery.pas         # Экран оформления поставки (партии)
+        │   └── uPlaces.pas             # Экран мест хранения внутри выбранного склада
+        ├── Delivery/
+        │   └── uDelivery.pas           # Экран оформления поставки (партии)
+        └── History/
+            └── uHistory.pas            # Экран хронологического журнала операций
 ```
 
 ## Ключевые архитектурные решения
-* **Разделение Entity и Item:** классы `*Entity` описывают таблицы БД, а структуры `*Item` (`record`) используются в UI-таблицах (`TGrid`). Преобразование выполняется через `*Mapper`.
-* **Generic-репозиторий (`TBaseRepository<T>`):** инкапсулирует открытие соединений, выполнение параметризованных запросов (`ExecuteCommand`, `ExecuteInsert`, `ExecuteQueryList`) и базовые операции `GetAll`, `GetById`, `Delete`.
-* **Выделенная валидация (`*Validator`):** бизнес-правила и проверки целостности вынесены из сущностей и UI в отдельные классы валидаторов и вызываются на уровне сервисов.
+* **Разделение Entity и Item:** классы `*Entity` описывают таблицы БД, структуры `*Row` (DTO) отражают результаты агрегирующих `JOIN`-запросов, а структуры `*Item` (`record`) используются в UI-таблицах (`TGrid`). Преобразование выполняется через `*Mapper`.
+* **Сервисные транзакции (`TDbManager.ExecuteInTransaction`):** управление транзакциями вынесено на уровень сервисов с помощью `threadvar`-соединения. Это позволяет объединять операции разных репозиториев (например, сохранение партии в `TDeliveryRepository` и запись событий в `TStockMovementsService`) в одну атомарную транзакцию без утечки объектов FireDAC в слой бизнес-логики.
+* **Журналирование событий (Event Ledger):** каждое изменение остатков фиксируется на уровне сервисов в таблице `StockMovements` с типом операции, знаковой дельтой количества (`DeltaAmount`) и точной временной меткой (`yyyy-mm-dd hh:nn:ss.zzz`), что позволяет реконструировать состояние склада на любой момент времени.
+* **Generic-репозиторий (`TBaseRepository<T>`):** инкапсулирует работу с соединениями (с учетом активной транзакции), выполнение параметризованных запросов и базовые операции `GetAll`, `GetById`, `Delete`.
+* **Выделенная валидация (`*Validator`):** бизнес-правила и проверки целостности вынесены в отдельные классы валидаторов и вызываются на уровне сервисов.
 * **Стековая навигация (`Nav`):** переходы между экранами выполняются через `Nav.Push(FrameClass, Params)` и возврат через `Nav.Pop` с автоматическим обновлением данных в `OnResume`.
-* **Централизация сообщений (`uMessages.pas`):** все тексты ошибок и уведомлений вынесены в блок `resourcestring`.

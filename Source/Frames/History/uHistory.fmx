@@ -1,0 +1,79 @@
+inherited fHistory: TfHistory
+  Size.Width = 636.00000000000000000
+  Size.Height = 356.00000000000000000
+  object pHeader: TPanel
+    Align = Top
+    Size.Width = 636.00000000000000000
+    Size.Height = 41.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 0
+    object bBack: TButton
+      Position.X = 8.00000000000000000
+      Position.Y = 8.00000000000000000
+      TabOrder = 0
+      Text = 'Back'
+      OnClick = bBackClick
+    end
+    object cbOperationFilter: TComboBox
+      Position.X = 96.00000000000000000
+      Position.Y = 11.00000000000000000
+      TabOrder = 1
+      OnChange = cbOperationFilterChange
+    end
+    object lTitle: TLabel
+      Position.X = 204.00000000000000000
+      Position.Y = 16.00000000000000000
+      Text = 'Operations History'
+      TabOrder = 2
+    end
+  end
+  object gHistory: TGrid
+    Align = Client
+    CanFocus = True
+    ClipChildren = True
+    Size.Width = 636.00000000000000000
+    Size.Height = 315.00000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 1
+    OnGetValue = gHistoryGetValue
+    OnResize = gHistoryResize
+    Viewport.Width = 616.00000000000000000
+    Viewport.Height = 274.00000000000000000
+    object colDate: TStringColumn
+      Header = 'Date & Time'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colType: TStringColumn
+      Header = 'Type'
+      HeaderSettings.TextSettings.WordWrap = False
+      Size.Width = 69.00000000000000000
+    end
+    object colGood: TStringColumn
+      Header = 'Good'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colBatch: TStringColumn
+      Header = 'Batch'
+      HeaderSettings.TextSettings.WordWrap = False
+      Size.Width = 72.00000000000000000
+    end
+    object colWarehouse: TStringColumn
+      Header = 'Warehouse'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+    object colPlace: TStringColumn
+      Header = 'Place'
+      HeaderSettings.TextSettings.WordWrap = False
+      Size.Width = 43.00000000000000000
+    end
+    object colDelta: TStringColumn
+      Header = 'Amount'
+      HeaderSettings.TextSettings.WordWrap = False
+      Size.Width = 55.00000000000000000
+    end
+    object colNote: TStringColumn
+      Header = 'Note'
+      HeaderSettings.TextSettings.WordWrap = False
+    end
+  end
+end
