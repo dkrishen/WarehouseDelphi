@@ -42,10 +42,8 @@ begin
 end;
 
 class function TPlacesRepository.GetByWarehouseId(AWarehouseId: Integer): TPlaceEntityArray;
-var
-  SQL: string;
 begin
-  SQL := Format('SELECT %s FROM %s WHERE WarehouseId = :WarehouseId ORDER BY Id',
+  var SQL := Format('SELECT %s FROM %s WHERE WarehouseId = :WarehouseId ORDER BY Id',
     [GetSelectColumns, GetTableName]);
   Result := ExecuteQueryList(SQL,
     procedure(Params: TFDParams)
@@ -57,18 +55,16 @@ end;
 
 class function TPlacesRepository.GetTotalCapacityByWarehouse(AWarehouseId: Integer;
   AExcludePlaceId: Integer): Integer;
-var
-  Conn: TFDConnection;
-  Query: TFDQuery;
 begin
-  Conn := TDbManager.CreateConnection;
-  Query := TFDQuery.Create(nil);
+  var Conn := TDbManager.CreateConnection;
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
-    Query.SQL.Text :=
-      'SELECT COALESCE(SUM(Capacity), 0) AS TotalCap ' +
-      'FROM Places ' +
-      'WHERE WarehouseId = :WarehouseId AND Id <> :ExcludeId';
+    Query.SQL.Text := '''
+      SELECT COALESCE(SUM(Capacity), 0) AS TotalCap
+      FROM Places
+      WHERE WarehouseId = :WarehouseId AND Id <> :ExcludeId
+      ''';
     Query.ParamByName('WarehouseId').AsInteger := AWarehouseId;
     Query.ParamByName('ExcludeId').AsInteger := AExcludePlaceId;
     Query.Open;
@@ -110,18 +106,16 @@ begin
 end;
 
 class function TPlacesRepository.GetStoredGoodsAmount(APlaceId: Integer): Integer;
-var
-  Conn: TFDConnection;
-  Query: TFDQuery;
 begin
-  Conn := TDbManager.CreateConnection;
-  Query := TFDQuery.Create(nil);
+  var Conn := TDbManager.CreateConnection;
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
-    Query.SQL.Text :=
-      'SELECT COALESCE(SUM(Amount), 0) AS StoredAmount ' +
-      'FROM BatchAllocations ' +
-      'WHERE PlaceId = :PlaceId AND Amount > 0';
+    Query.SQL.Text := '''
+      SELECT COALESCE(SUM(Amount), 0) AS StoredAmount
+      FROM BatchAllocations
+      WHERE PlaceId = :PlaceId AND Amount > 0
+      ''';
     Query.ParamByName('PlaceId').AsInteger := APlaceId;
     Query.Open;
 
@@ -131,7 +125,6 @@ begin
     Conn.Free;
   end;
 end;
-
 
 end.
 

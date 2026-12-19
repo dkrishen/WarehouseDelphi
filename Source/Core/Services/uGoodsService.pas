@@ -20,20 +20,16 @@ type
 implementation
 
 function ParseCost(const ACostText: string): Currency;
-var
-  Normalized: string;
 begin
-  Normalized := ACostText.Trim.Replace('.', FormatSettings.DecimalSeparator)
+  var Normalized := ACostText.Trim.Replace('.', FormatSettings.DecimalSeparator)
                               .Replace(',', FormatSettings.DecimalSeparator);
   if not TryStrToCurr(Normalized, Result) then
     raise Exception.Create(MSG_GOOD_INVALID_COST);
 end;
 
 class function TGoodsService.GetAllGoods: TGoodItemArray;
-var
-  Rows: TGoodStockRowArray;
 begin
-  Rows := TGoodsRepository.GetAllWithStock;
+  var Rows := TGoodsRepository.GetAllWithStock;
   Result := TGoodMapper.StockRowsToItemArray(Rows);
 end;
 
@@ -55,11 +51,9 @@ end;
 
 class function TGoodsService.CreateGood(const AName, ACostText: string): Integer;
 var
-  Item: TGoodItem;
   Entity: TGoodEntity;
 begin
-  Item := TGoodItem.Create(AName, ParseCost(ACostText));
-  Entity := TGoodMapper.ToEntity(Item);
+  Entity := TGoodEntity.Create(AName, ParseCost(ACostText));
   try
     TGoodValidator.Validate(Entity);
     Result := TGoodsRepository.Add(Entity);
@@ -69,12 +63,8 @@ begin
 end;
 
 class procedure TGoodsService.UpdateGood(AId: Integer; const AName, ACostText: string);
-var
-  Item: TGoodItem;
-  Entity: TGoodEntity;
 begin
-  Item := TGoodItem.Create(AName, ParseCost(ACostText), AId);
-  Entity := TGoodMapper.ToEntity(Item);
+  var Entity := TGoodEntity.Create(AName, ParseCost(ACostText), AId);
   try
     TGoodValidator.ValidateForUpdate(Entity);
     TGoodsRepository.Update(Entity);
@@ -91,11 +81,9 @@ end;
 
 class function TGoodsService.GetGoodLocations(AGoodId: Integer;
   AGroupByBatches: Boolean): TGoodLocationItemArray;
-var
-  Rows: TGoodLocationRowArray;
 begin
   TGoodValidator.ValidateId(AGoodId);
-  Rows := TGoodsRepository.GetLocationsByGoodId(AGoodId, AGroupByBatches);
+  var Rows := TGoodsRepository.GetLocationsByGoodId(AGoodId, AGroupByBatches);
   Result := TGoodMapper.LocationRowsToItemArray(Rows);
 end;
 end.

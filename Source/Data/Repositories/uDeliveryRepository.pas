@@ -39,27 +39,25 @@ end;
 
 class function TDeliveryRepository.GetPlacesAvailability(AWarehouseId: Integer): TPlaceAvailabilityArray;
 var
-  Conn: TFDConnection;
-  Query: TFDQuery;
-  List: TList<TPlaceAvailability>;
   Item: TPlaceAvailability;
 begin
-  List := TList<TPlaceAvailability>.Create;
-  Conn := TDbManager.CreateConnection;
-  Query := TFDQuery.Create(nil);
+  var List := TList<TPlaceAvailability>.Create;
+  var Conn := TDbManager.CreateConnection;
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
-    Query.SQL.Text :=
-      'SELECT p.Id AS PlaceId, p.WarehouseId, w.Name AS WarehouseName, ' +
-      '       p.Name AS PlaceName, p.Capacity AS TotalCapacity, ' +
-      '       COALESCE(SUM(ba.Amount), 0) AS UsedAmount ' +
-      'FROM Places p ' +
-      'JOIN Warehouses w ON w.Id = p.WarehouseId ' +
-      'LEFT JOIN BatchAllocations ba ON ba.PlaceId = p.Id ' +
-      'WHERE (:WarehouseId = 0 OR p.WarehouseId = :WarehouseId) ' +
-      'GROUP BY p.Id, p.WarehouseId, w.Name, p.Name, p.Capacity ' +
-      'ORDER BY w.Id, p.Id';
-    Query.ParamByName('WarehouseId').AsInteger := AWarehouseId;
+    Query.SQL.Text := '''
+      SELECT place.Id AS PlaceId, place.WarehouseId, warehouse.Name AS WarehouseName,
+             place.Name AS PlaceName, place.Capacity AS TotalCapacity,
+             COALESCE(SUM(allocation.Amount), 0) AS UsedAmount
+      FROM Places place
+      JOIN Warehouses warehouse ON warehouse.Id = place.WarehouseId
+      LEFT JOIN BatchAllocations allocation ON allocation.PlaceId = place.Id
+      WHERE (:WarehouseId = 0 OR place.WarehouseId = :WarehouseId)
+      GROUP BY place.Id, place.WarehouseId, warehouse.Name, place.Name, place.Capacity
+      ORDER BY warehouse.Id, place.Id
+      ''';
+        Query.ParamByName('WarehouseId').AsInteger := AWarehouseId;
     Query.Open;
 
     while not Query.Eof do
@@ -85,33 +83,32 @@ end;
 class function TDeliveryRepository.CreateDeliveryTransaction(const ABatch: TBatchEntity;
   const AAllocations: TBatchAllocationEntityArray): Integer;
 var
-  Conn: TFDConnection;
-  Query: TFDQuery;
-  BatchId: Integer;
   Alloc: TBatchAllocationEntity;
 begin
-  Conn := TDbManager.CreateConnection;
-  Query := TFDQuery.Create(nil);
+  var Conn := TDbManager.CreateConnection;
+  var Query := TFDQuery.Create(nil);
   try
     Conn.Connected := True;
     Conn.StartTransaction;
     try
       Query.Connection := Conn;
 
-      Query.SQL.Text :=
-        'INSERT INTO Batches (BatchNumber, GoodId, InitialAmount, CreatedAt) ' +
-        'VALUES (:BatchNumber, :GoodId, :InitialAmount, :CreatedAt)';
+      Query.SQL.Text := '''
+        INSERT INTO Batches (BatchNumber, GoodId, InitialAmount, CreatedAt)
+        VALUES (:BatchNumber, :GoodId, :InitialAmount, :CreatedAt)
+        ''';
       Query.ParamByName('BatchNumber').AsString := ABatch.BatchNumber;
       Query.ParamByName('GoodId').AsInteger := ABatch.GoodId;
       Query.ParamByName('InitialAmount').AsInteger := ABatch.InitialAmount;
       Query.ParamByName('CreatedAt').AsString := FormatDateTime('yyyy-mm-dd hh:nn:ss', ABatch.CreatedAt);
       Query.ExecSQL;
 
-      BatchId := Conn.GetLastAutoGenValue('');
+      var BatchId := Conn.GetLastAutoGenValue('');
 
-      Query.SQL.Text :=
-        'INSERT INTO BatchAllocations (BatchId, PlaceId, Amount) ' +
-        'VALUES (:BatchId, :PlaceId, :Amount)';
+      Query.SQL.Text := '''
+        INSERT INTO BatchAllocations (BatchId, PlaceId, Amount)
+        VALUES (:BatchId, :PlaceId, :Amount)
+        ''';
 
       for Alloc in AAllocations do
       begin
@@ -138,31 +135,30 @@ end;
 class function TDeliveryRepository.SaveBatchWithAllocations(const ABatch: TBatchEntity;
   const AAllocations: TBatchAllocationEntityArray): Integer;
 var
-  Conn: TFDConnection;
-  Query: TFDQuery;
   ShouldFree: Boolean;
-  BatchId: Integer;
   Alloc: TBatchAllocationEntity;
 begin
-  Conn := TDbManager.CreateConnection(ShouldFree);
-  Query := TFDQuery.Create(nil);
+  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
 
-    Query.SQL.Text :=
-      'INSERT INTO Batches (BatchNumber, GoodId, InitialAmount, CreatedAt) ' +
-      'VALUES (:BatchNumber, :GoodId, :InitialAmount, :CreatedAt)';
+    Query.SQL.Text := '''
+      INSERT INTO Batches (BatchNumber, GoodId, InitialAmount, CreatedAt)
+      VALUES (:BatchNumber, :GoodId, :InitialAmount, :CreatedAt)
+      ''';
     Query.ParamByName('BatchNumber').AsString := ABatch.BatchNumber;
     Query.ParamByName('GoodId').AsInteger := ABatch.GoodId;
     Query.ParamByName('InitialAmount').AsInteger := ABatch.InitialAmount;
     Query.ParamByName('CreatedAt').AsString := FormatDateTime('yyyy-mm-dd hh:nn:ss.zzz', ABatch.CreatedAt);
     Query.ExecSQL;
 
-    BatchId := Conn.GetLastAutoGenValue('');
+    var BatchId := Conn.GetLastAutoGenValue('');
 
-    Query.SQL.Text :=
-      'INSERT INTO BatchAllocations (BatchId, PlaceId, Amount) ' +
-      'VALUES (:BatchId, :PlaceId, :Amount)';
+    Query.SQL.Text := '''
+      INSERT INTO BatchAllocations (BatchId, PlaceId, Amount)
+      VALUES (:BatchId, :PlaceId, :Amount)
+      ''';
 
     for Alloc in AAllocations do
     begin

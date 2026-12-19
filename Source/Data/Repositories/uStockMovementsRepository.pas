@@ -46,11 +46,12 @@ end;
 
 class function TStockMovementsRepository.Add(const AEntity: TStockMovementEntity): Integer;
 begin
-  Result := ExecuteInsert(
-    'INSERT INTO StockMovements ' +
-    '  (OperationType, BatchId, GoodId, PlaceId, DeltaAmount, CreatedAt, Note) ' +
-    'VALUES ' +
-    '  (:OperationType, :BatchId, :GoodId, :PlaceId, :DeltaAmount, :CreatedAt, :Note)',
+  Result := ExecuteInsert('''
+    INSERT INTO StockMovements
+      (OperationType, BatchId, GoodId, PlaceId, DeltaAmount, CreatedAt, Note)
+    VALUES
+      (:OperationType, :BatchId, :GoodId, :PlaceId, :DeltaAmount, :CreatedAt, :Note)
+    ''',
     procedure(Params: TFDParams)
     begin
       Params.ParamByName('OperationType').AsString := AEntity.OperationType;
@@ -71,29 +72,27 @@ end;
 class function TStockMovementsRepository.GetHistory(
   const AOperationTypeFilter: string): TStockMovementRowArray;
 var
-  Conn: TFDConnection;
-  Query: TFDQuery;
   ShouldFree: Boolean;
-  List: TList<TStockMovementRow>;
   Row: TStockMovementRow;
 begin
-  List := TList<TStockMovementRow>.Create;
-  Conn := TDbManager.CreateConnection(ShouldFree);
-  Query := TFDQuery.Create(nil);
+  var List := TList<TStockMovementRow>.Create;
+  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
-    Query.SQL.Text :=
-      'SELECT sm.Id, sm.CreatedAt, sm.OperationType, ' +
-      '       b.BatchNumber, g.Name AS GoodName, ' +
-      '       w.Name AS WarehouseName, p.Name AS PlaceName, ' +
-      '       sm.DeltaAmount, COALESCE(sm.Note, '''') AS Note ' +
-      'FROM StockMovements sm ' +
-      'JOIN Batches b ON b.Id = sm.BatchId ' +
-      'JOIN Goods g ON g.Id = sm.GoodId ' +
-      'JOIN Places p ON p.Id = sm.PlaceId ' +
-      'JOIN Warehouses w ON w.Id = p.WarehouseId ' +
-      'WHERE (:OpType = '''' OR sm.OperationType = :OpType) ' +
-      'ORDER BY sm.CreatedAt DESC, sm.Id DESC';
+    Query.SQL.Text := '''
+      SELECT movement.Id, movement.CreatedAt, movement.OperationType,
+             batch.BatchNumber, good.Name AS GoodName,
+             warehouse.Name AS WarehouseName, place.Name AS PlaceName,
+             movement.DeltaAmount, COALESCE(movement.Note, '') AS Note
+      FROM StockMovements movement
+      JOIN Batches batch ON batch.Id = movement.BatchId
+      JOIN Goods good ON good.Id = movement.GoodId
+      JOIN Places place ON place.Id = movement.PlaceId
+      JOIN Warehouses warehouse ON warehouse.Id = place.WarehouseId
+      WHERE (:OpType = '' OR movement.OperationType = :OpType)
+      ORDER BY movement.CreatedAt DESC, movement.Id DESC
+      ''';
     Query.ParamByName('OpType').AsString := AOperationTypeFilter.Trim;
     Query.Open;
 
@@ -124,50 +123,48 @@ end;
 class function TStockMovementsRepository.GetStockSnapshotAt(
   ATargetDateTime: TDateTime; AGroupByGoodOnly: Boolean): TStockSnapshotRowArray;
 var
-  Conn: TFDConnection;
-  Query: TFDQuery;
   ShouldFree: Boolean;
-  List: TList<TStockSnapshotRow>;
   Row: TStockSnapshotRow;
-  TargetStr: string;
 begin
-  List := TList<TStockSnapshotRow>.Create;
-  Conn := TDbManager.CreateConnection(ShouldFree);
-  Query := TFDQuery.Create(nil);
+  var List := TList<TStockSnapshotRow>.Create;
+  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
-    TargetStr := FormatDateTime('yyyy-mm-dd hh:nn:ss', ATargetDateTime);
+    var TargetDateTime := FormatDateTime('yyyy-mm-dd hh:nn:ss', ATargetDateTime);
 
     if AGroupByGoodOnly then
     begin
-      Query.SQL.Text :=
-        'SELECT g.Id AS GoodId, g.Name AS GoodName, g.Cost AS UnitCost, ' +
-        '       SUM(sm.DeltaAmount) AS Amount ' +
-        'FROM StockMovements sm ' +
-        'INNER JOIN Goods g ON g.Id = sm.GoodId ' +
-        'WHERE datetime(sm.CreatedAt) <= datetime(:TargetDateTime) ' +
-        'GROUP BY g.Id, g.Name, g.Cost ' +
-        'HAVING SUM(sm.DeltaAmount) > 0 ' +
-        'ORDER BY g.Name';
+      Query.SQL.Text := '''
+        SELECT good.Id AS GoodId, good.Name AS GoodName, good.Cost AS UnitCost,
+               SUM(movement.DeltaAmount) AS Amount
+        FROM StockMovements movement
+        INNER JOIN Goods good ON good.Id = movement.GoodId
+        WHERE datetime(movement.CreatedAt) <= datetime(:TargetDateTime)
+        GROUP BY good.Id, good.Name, good.Cost
+        HAVING SUM(movement.DeltaAmount) > 0
+        ORDER BY good.Name
+        ''';
     end
     else
     begin
-      Query.SQL.Text :=
-        'SELECT g.Id AS GoodId, g.Name AS GoodName, g.Cost AS UnitCost, ' +
-        '       w.Id AS WarehouseId, w.Name AS WarehouseName, ' +
-        '       p.Id AS PlaceId, p.Name AS PlaceName, ' +
-        '       SUM(sm.DeltaAmount) AS Amount ' +
-        'FROM StockMovements sm ' +
-        'INNER JOIN Goods g ON g.Id = sm.GoodId ' +
-        'INNER JOIN Places p ON p.Id = sm.PlaceId ' +
-        'INNER JOIN Warehouses w ON w.Id = p.WarehouseId ' +
-        'WHERE datetime(sm.CreatedAt) <= datetime(:TargetDateTime) ' +
-        'GROUP BY g.Id, g.Name, g.Cost, w.Id, w.Name, p.Id, p.Name ' +
-        'HAVING SUM(sm.DeltaAmount) > 0 ' +
-        'ORDER BY w.Name, p.Name, g.Name';
+      Query.SQL.Text := '''
+        SELECT good.Id AS GoodId, good.Name AS GoodName, good.Cost AS UnitCost,
+               warehouse.Id AS WarehouseId, warehouse.Name AS WarehouseName,
+               place.Id AS PlaceId, place.Name AS PlaceName,
+               SUM(movement.DeltaAmount) AS Amount
+        FROM StockMovements movement
+        INNER JOIN Goods good ON good.Id = movement.GoodId
+        INNER JOIN Places place ON place.Id = movement.PlaceId
+        INNER JOIN Warehouses warehouse ON warehouse.Id = place.WarehouseId
+        WHERE datetime(movement.CreatedAt) <= datetime(:TargetDateTime)
+        GROUP BY good.Id, good.Name, good.Cost, warehouse.Id, warehouse.Name, place.Id, place.Name
+        HAVING SUM(movement.DeltaAmount) > 0
+        ORDER BY warehouse.Name, place.Name, good.Name
+        ''';
     end;
 
-    Query.ParamByName('TargetDateTime').AsString := TargetStr;
+    Query.ParamByName('TargetDateTime').AsString := TargetDateTime;
     Query.Open;
 
     while not Query.Eof do

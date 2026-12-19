@@ -71,24 +71,22 @@ end;
 
 class function TGoodsRepository.GetAllWithStock: TGoodStockRowArray;
 var
-  Conn: TFDConnection;
-  Query: TFDQuery;
-  List: TList<TGoodStockRow>;
   Row: TGoodStockRow;
 begin
-  List := TList<TGoodStockRow>.Create;
-  Conn := TDbManager.CreateConnection;
-  Query := TFDQuery.Create(nil);
+  var List := TList<TGoodStockRow>.Create;
+  var Conn := TDbManager.CreateConnection;
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
-    Query.SQL.Text :=
-      'SELECT g.Id, g.Name, g.Cost, ' +
-      '       COALESCE(SUM(ba.Amount), 0) AS TotalAmount ' +
-      'FROM Goods g ' +
-      'LEFT JOIN Batches b ON b.GoodId = g.Id ' +
-      'LEFT JOIN BatchAllocations ba ON ba.BatchId = b.Id ' +
-      'GROUP BY g.Id, g.Name, g.Cost ' +
-      'ORDER BY g.Id';
+    Query.SQL.Text := '''
+      SELECT good.Id, good.Name, good.Cost,
+             COALESCE(SUM(allocation.Amount), 0) AS TotalAmount
+      FROM Goods good
+      LEFT JOIN Batches batch ON batch.GoodId = good.Id
+      LEFT JOIN BatchAllocations allocation ON allocation.BatchId = batch.Id
+      GROUP BY good.Id, good.Name, good.Cost
+      ORDER BY good.Id
+      ''';
     Query.Open;
 
     while not Query.Eof do
@@ -112,42 +110,41 @@ end;
 class function TGoodsRepository.GetLocationsByGoodId(AGoodId: Integer;
   AGroupByBatches: Boolean): TGoodLocationRowArray;
 var
-  Conn: TFDConnection;
-  Query: TFDQuery;
-  List: TList<TGoodLocationRow>;
   Row: TGoodLocationRow;
 begin
-  List := TList<TGoodLocationRow>.Create;
-  Conn := TDbManager.CreateConnection;
-  Query := TFDQuery.Create(nil);
+  var List := TList<TGoodLocationRow>.Create;
+  var Conn := TDbManager.CreateConnection;
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
     if AGroupByBatches then
     begin
-      Query.SQL.Text :=
-        'SELECT w.Id AS WarehouseId, w.Name AS WarehouseName, ' +
-        '       p.Id AS PlaceId, p.Name AS PlaceName, ' +
-        '       0 AS BatchId, SUM(ba.Amount) AS TotalAmount ' +
-        'FROM BatchAllocations ba ' +
-        'JOIN Batches b ON b.Id = ba.BatchId ' +
-        'JOIN Places p ON p.Id = ba.PlaceId ' +
-        'JOIN Warehouses w ON w.Id = p.WarehouseId ' +
-        'WHERE b.GoodId = :GoodId AND ba.Amount > 0 ' +
-        'GROUP BY w.Id, w.Name, p.Id, p.Name ' +
-        'ORDER BY w.Name, p.Name';
+    Query.SQL.Text := '''
+      SELECT warehouse.Id AS WarehouseId, warehouse.Name AS WarehouseName,
+             place.Id AS PlaceId, place.Name AS PlaceName,
+             0 AS BatchId, SUM(allocation.Amount) AS TotalAmount
+      FROM BatchAllocations allocation
+      JOIN Batches batch ON batch.Id = allocation.BatchId
+      JOIN Places place ON place.Id = allocation.PlaceId
+      JOIN Warehouses warehouse ON warehouse.Id = place.WarehouseId
+      WHERE batch.GoodId = :GoodId AND allocation.Amount > 0
+      GROUP BY warehouse.Id, warehouse.Name, place.Id, place.Name
+      ORDER BY warehouse.Name, place.Name
+      ''';
     end
     else
     begin
-      Query.SQL.Text :=
-        'SELECT w.Id AS WarehouseId, w.Name AS WarehouseName, ' +
-        '       p.Id AS PlaceId, p.Name AS PlaceName, ' +
-        '       b.Id AS BatchId, ba.Amount AS TotalAmount ' +
-        'FROM BatchAllocations ba ' +
-        'JOIN Batches b ON b.Id = ba.BatchId ' +
-        'JOIN Places p ON p.Id = ba.PlaceId ' +
-        'JOIN Warehouses w ON w.Id = p.WarehouseId ' +
-        'WHERE b.GoodId = :GoodId AND ba.Amount > 0 ' +
-        'ORDER BY w.Name, p.Name, b.Id';
+      Query.SQL.Text := '''
+        SELECT warehouse.Id AS WarehouseId, warehouse.Name AS WarehouseName,
+               place.Id AS PlaceId, place.Name AS PlaceName,
+               batch.Id AS BatchId, allocation.Amount AS TotalAmount
+        FROM BatchAllocations allocation
+        JOIN Batches batch ON batch.Id = allocation.BatchId
+        JOIN Places place ON place.Id = allocation.PlaceId
+        JOIN Warehouses warehouse ON warehouse.Id = place.WarehouseId
+        WHERE batch.GoodId = :GoodId AND allocation.Amount > 0
+        ORDER BY warehouse.Name, place.Name, batch.Id
+        ''';
     end;
 
     Query.ParamByName('GoodId').AsInteger := AGoodId;

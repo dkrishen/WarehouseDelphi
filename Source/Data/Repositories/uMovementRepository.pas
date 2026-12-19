@@ -19,29 +19,28 @@ implementation
 class function TMovementRepository.GetAvailableAllocations(
   AWarehouseId: Integer): TStockAllocationRowArray;
 var
-  Conn: TFDConnection;
-  Query: TFDQuery;
   ShouldFree: Boolean;
-  List: TList<TStockAllocationRow>;
   Row: TStockAllocationRow;
 begin
-  List := TList<TStockAllocationRow>.Create;
-  Conn := TDbManager.CreateConnection(ShouldFree);
-  Query := TFDQuery.Create(nil);
+  var List := TList<TStockAllocationRow>.Create;
+  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
-    Query.SQL.Text :=
-      'SELECT ba.Id AS AllocationId, b.Id AS BatchId, b.BatchNumber, ' +
-      '       g.Id AS GoodId, g.Name AS GoodName, ' +
-      '       w.Id AS WarehouseId, w.Name AS WarehouseName, ' +
-      '       p.Id AS PlaceId, p.Name AS PlaceName, ba.Amount ' +
-      'FROM BatchAllocations ba ' +
-      'JOIN Batches b ON b.Id = ba.BatchId ' +
-      'JOIN Goods g ON g.Id = b.GoodId ' +
-      'JOIN Places p ON p.Id = ba.PlaceId ' +
-      'JOIN Warehouses w ON w.Id = p.WarehouseId ' +
-      'WHERE ba.Amount > 0 AND (:WarehouseId = 0 OR w.Id = :WarehouseId) ' +
-      'ORDER BY w.Name, p.Name, g.Name, b.Id';
+    Query.SQL.Text := '''
+      SELECT allocation.Id AS AllocationId, batch.Id AS BatchId, batch.BatchNumber,
+             good.Id AS GoodId, good.Name AS GoodName,
+             warehouse.Id AS WarehouseId, warehouse.Name AS WarehouseName,
+             place.Id AS PlaceId, place.Name AS PlaceName, allocation.Amount
+      FROM BatchAllocations allocation
+      JOIN Batches batch ON batch.Id = allocation.BatchId
+      JOIN Goods good ON good.Id = batch.GoodId
+      JOIN Places place ON place.Id = allocation.PlaceId
+      JOIN Warehouses warehouse ON warehouse.Id = place.WarehouseId
+      WHERE allocation.Amount > 0 AND (:WarehouseId = 0 OR warehouse.Id = :WarehouseId)
+      ORDER BY warehouse.Name, place.Name, good.Name, batch.Id
+      ''';
+
     Query.ParamByName('WarehouseId').AsInteger := AWarehouseId;
     Query.Open;
 
@@ -73,26 +72,25 @@ end;
 class function TMovementRepository.GetAllocationById(AAllocationId: Integer;
   out ARow: TStockAllocationRow): Boolean;
 var
-  Conn: TFDConnection;
-  Query: TFDQuery;
   ShouldFree: Boolean;
 begin
   ARow := Default(TStockAllocationRow);
-  Conn := TDbManager.CreateConnection(ShouldFree);
-  Query := TFDQuery.Create(nil);
+  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
-    Query.SQL.Text :=
-      'SELECT ba.Id AS AllocationId, b.Id AS BatchId, b.BatchNumber, ' +
-      '       g.Id AS GoodId, g.Name AS GoodName, ' +
-      '       w.Id AS WarehouseId, w.Name AS WarehouseName, ' +
-      '       p.Id AS PlaceId, p.Name AS PlaceName, ba.Amount ' +
-      'FROM BatchAllocations ba ' +
-      'JOIN Batches b ON b.Id = ba.BatchId ' +
-      'JOIN Goods g ON g.Id = b.GoodId ' +
-      'JOIN Places p ON p.Id = ba.PlaceId ' +
-      'JOIN Warehouses w ON w.Id = p.WarehouseId ' +
-      'WHERE ba.Id = :AllocationId';
+    Query.SQL.Text := '''
+      SELECT allocation.Id AS AllocationId, batch.Id AS BatchId, batch.BatchNumber,
+             good.Id AS GoodId, good.Name AS GoodName,
+             warehouse.Id AS WarehouseId, warehouse.Name AS WarehouseName,
+             place.Id AS PlaceId, place.Name AS PlaceName, allocation.Amount
+      FROM BatchAllocations allocation
+      JOIN Batches batch ON batch.Id = allocation.BatchId
+      JOIN Goods good ON good.Id = batch.GoodId
+      JOIN Places place ON place.Id = allocation.PlaceId
+      JOIN Warehouses warehouse ON warehouse.Id = place.WarehouseId
+      WHERE allocation.Id = :AllocationId
+      ''';
     Query.ParamByName('AllocationId').AsInteger := AAllocationId;
     Query.Open;
 
@@ -120,20 +118,18 @@ end;
 class procedure TMovementRepository.MoveAllocation(ASourceAllocationId, ABatchId,
   ADestPlaceId, AMoveAmount: Integer);
 var
-  Conn: TFDConnection;
-  Query: TFDQuery;
   ShouldFree: Boolean;
-  ExistingDestAllocId: Integer;
 begin
-  Conn := TDbManager.CreateConnection(ShouldFree);
-  Query := TFDQuery.Create(nil);
+  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
 
-    Query.SQL.Text :=
-      'UPDATE BatchAllocations ' +
-      'SET Amount = Amount - :MoveAmount ' +
-      'WHERE Id = :SourceId';
+    Query.SQL.Text := '''
+      UPDATE BatchAllocations
+      SET Amount = Amount - :MoveAmount
+      WHERE Id = :SourceId
+      ''';
     Query.ParamByName('MoveAmount').AsInteger := AMoveAmount;
     Query.ParamByName('SourceId').AsInteger := ASourceAllocationId;
     Query.ExecSQL;
@@ -142,22 +138,24 @@ begin
     Query.ParamByName('SourceId').AsInteger := ASourceAllocationId;
     Query.ExecSQL;
 
-    Query.SQL.Text :=
-      'SELECT Id FROM BatchAllocations ' +
-      'WHERE BatchId = :BatchId AND PlaceId = :DestPlaceId';
+    Query.SQL.Text := '''
+      SELECT Id FROM BatchAllocations
+      WHERE BatchId = :BatchId AND PlaceId = :DestPlaceId
+      ''';
     Query.ParamByName('BatchId').AsInteger := ABatchId;
     Query.ParamByName('DestPlaceId').AsInteger := ADestPlaceId;
     Query.Open;
 
     if not Query.IsEmpty then
     begin
-      ExistingDestAllocId := Query.FieldByName('Id').AsInteger;
+      var ExistingDestAllocId := Query.FieldByName('Id').AsInteger;
       Query.Close;
 
-      Query.SQL.Text :=
-        'UPDATE BatchAllocations ' +
-        'SET Amount = Amount + :MoveAmount ' +
-        'WHERE Id = :DestAllocId';
+      Query.SQL.Text := '''
+        PDATE BatchAllocations
+        SET Amount = Amount + :MoveAmount
+        WHERE Id = :DestAllocId
+        ''';
       Query.ParamByName('MoveAmount').AsInteger := AMoveAmount;
       Query.ParamByName('DestAllocId').AsInteger := ExistingDestAllocId;
       Query.ExecSQL;
@@ -166,9 +164,10 @@ begin
     begin
       Query.Close;
 
-      Query.SQL.Text :=
-        'INSERT INTO BatchAllocations (BatchId, PlaceId, Amount) ' +
-        'VALUES (:BatchId, :DestPlaceId, :MoveAmount)';
+      Query.SQL.Text := '''
+        INSERT INTO BatchAllocations (BatchId, PlaceId, Amount)
+        VALUES (:BatchId, :DestPlaceId, :MoveAmount)
+        ''';
       Query.ParamByName('BatchId').AsInteger := ABatchId;
       Query.ParamByName('DestPlaceId').AsInteger := ADestPlaceId;
       Query.ParamByName('MoveAmount').AsInteger := AMoveAmount;

@@ -67,19 +67,17 @@ begin
 end;
 
 class function TWarehousesRepository.GetStoredGoodsAmount(AWarehouseId: Integer): Integer;
-var
-  Conn: TFDConnection;
-  Query: TFDQuery;
 begin
-  Conn := TDbManager.CreateConnection;
-  Query := TFDQuery.Create(nil);
+  var Conn := TDbManager.CreateConnection;
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
-    Query.SQL.Text :=
-      'SELECT COALESCE(SUM(ba.Amount), 0) AS StoredAmount ' +
-      'FROM BatchAllocations ba ' +
-      'JOIN Places p ON p.Id = ba.PlaceId ' +
-      'WHERE p.WarehouseId = :WarehouseId AND ba.Amount > 0';
+    Query.SQL.Text := '''
+      SELECT COALESCE(SUM(allocation.Amount), 0) AS StoredAmount
+      FROM BatchAllocations allocation
+      JOIN Places place ON place.Id = allocation.PlaceId
+      WHERE place.WarehouseId = :WarehouseId AND allocation.Amount > 0
+      ''';
     Query.ParamByName('WarehouseId').AsInteger := AWarehouseId;
     Query.Open;
 

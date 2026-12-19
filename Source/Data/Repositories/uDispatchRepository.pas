@@ -19,29 +19,27 @@ implementation
 class function TDispatchRepository.GetGoodAllocationsFIFO(AGoodId: Integer;
   ABatchId: Integer): TDispatchAllocationRowArray;
 var
-  Conn: TFDConnection;
-  Query: TFDQuery;
   ShouldFree: Boolean;
-  List: TList<TDispatchAllocationRow>;
   Row: TDispatchAllocationRow;
 begin
-  List := TList<TDispatchAllocationRow>.Create;
-  Conn := TDbManager.CreateConnection(ShouldFree);
-  Query := TFDQuery.Create(nil);
+  var List := TList<TDispatchAllocationRow>.Create;
+  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
-    Query.SQL.Text :=
-      'SELECT ba.Id AS AllocationId, b.Id AS BatchId, b.BatchNumber, ' +
-      '       b.CreatedAt AS BatchCreatedAt, b.GoodId, ' +
-      '       w.Id AS WarehouseId, w.Name AS WarehouseName, ' +
-      '       p.Id AS PlaceId, p.Name AS PlaceName, ba.Amount ' +
-      'FROM BatchAllocations ba ' +
-      'JOIN Batches b ON b.Id = ba.BatchId ' +
-      'JOIN Places p ON p.Id = ba.PlaceId ' +
-      'JOIN Warehouses w ON w.Id = p.WarehouseId ' +
-      'WHERE b.GoodId = :GoodId AND ba.Amount > 0 ' +
-      '  AND (:BatchId = 0 OR b.Id = :BatchId) ' +
-      'ORDER BY b.CreatedAt ASC, b.Id ASC, w.Id ASC, p.Id ASC';
+    Query.SQL.Text := '''
+      SELECT allocation.Id AS AllocationId, batch.Id AS BatchId, batch.BatchNumber,
+             batch.CreatedAt AS BatchCreatedAt, batch.GoodId,
+             warehouse.Id AS WarehouseId, warehouse.Name AS WarehouseName,
+             place.Id AS PlaceId, place.Name AS PlaceName, allocation.Amount
+      FROM BatchAllocations allocation
+      JOIN Batches batch ON batch.Id = allocation.BatchId
+      JOIN Places place ON place.Id = allocation.PlaceId
+      JOIN Warehouses warehouse ON warehouse.Id = place.WarehouseId
+      WHERE batch.GoodId = :GoodId AND allocation.Amount > 0
+        AND (:BatchId = 0 OR batch.Id = :BatchId)
+      ORDER BY batch.CreatedAt ASC, batch.Id ASC, warehouse.Id ASC, place.Id ASC
+      ''';
     Query.ParamByName('GoodId').AsInteger := AGoodId;
     Query.ParamByName('BatchId').AsInteger := ABatchId;
     Query.Open;
@@ -73,19 +71,18 @@ end;
 
 class procedure TDispatchRepository.DeductAllocation(AAllocationId, ADeductAmount: Integer);
 var
-  Conn: TFDConnection;
-  Query: TFDQuery;
   ShouldFree: Boolean;
 begin
-  Conn := TDbManager.CreateConnection(ShouldFree);
-  Query := TFDQuery.Create(nil);
+  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
 
-    Query.SQL.Text :=
-      'UPDATE BatchAllocations ' +
-      'SET Amount = Amount - :DeductAmount ' +
-      'WHERE Id = :AllocationId';
+    Query.SQL.Text :=   '''
+      UPDATE BatchAllocations
+      SET Amount = Amount - :DeductAmount
+      WHERE Id = :AllocationId
+      ''';
     Query.ParamByName('DeductAmount').AsInteger := ADeductAmount;
     Query.ParamByName('AllocationId').AsInteger := AAllocationId;
     Query.ExecSQL;
