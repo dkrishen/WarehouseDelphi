@@ -1,4 +1,4 @@
-object fDispatch: TfDispatch
+inherited fDispatch: TfDispatch
   Size.Width = 604.00000000000000000
   Size.Height = 344.00000000000000000
   Size.PlatformDefault = False

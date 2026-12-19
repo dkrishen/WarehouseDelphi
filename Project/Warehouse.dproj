@@ -218,7 +218,7 @@
         <DCCReference Include="..\Source\Core\Mappers\uMovementMapper.pas"/>
         <DCCReference Include="..\Source\Core\Validators\uMovementValidator.pas"/>
         <DCCReference Include="..\Source\Core\Services\uMovementService.pas"/>
-        <DCCReference Include="..\Source\Frames\uMovement.pas">
+        <DCCReference Include="..\Source\Frames\Movement\uMovement.pas">
             <Form>fMovement</Form>
             <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>

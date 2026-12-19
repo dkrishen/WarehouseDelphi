@@ -1,4 +1,4 @@
-object fMovement: TfMovement
+inherited fMovement: TfMovement
   Size.Width = 320.00000000000000000
   Size.Height = 272.00000000000000000
   Size.PlatformDefault = False

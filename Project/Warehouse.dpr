@@ -61,7 +61,7 @@ uses
   uMovementMapper in '..\Source\Core\Mappers\uMovementMapper.pas',
   uMovementValidator in '..\Source\Core\Validators\uMovementValidator.pas',
   uMovementService in '..\Source\Core\Services\uMovementService.pas',
-  uMovement in '..\Source\Frames\uMovement.pas' {fMovement: TFrame},
+  uMovement in '..\Source\Frames\Movement\uMovement.pas' {fMovement: TFrame},
   uDispatchDto in '..\Source\Data\DTOs\uDispatchDto.pas',
   uDispatchRepository in '..\Source\Data\Repositories\uDispatchRepository.pas',
   uDispatchModels in '..\Source\Core\Models\uDispatchModels.pas',
