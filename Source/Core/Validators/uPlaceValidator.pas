@@ -12,6 +12,7 @@ type
     class procedure ValidateCapacityLimit(ANewTotalCapacity, AWarehouseCapacity: Integer);
     class procedure ValidateCanDelete(AStoredGoodsAmount: Integer);
     class procedure ValidateCapacityNotLessThanStored(APlaceCapacity, AStoredAmount: Integer);
+    class procedure ValidateNameUnique(AIsDuplicate: Boolean; const AName: string);
 
   end;
 
@@ -45,6 +46,12 @@ class procedure TPlaceValidator.ValidateCapacityNotLessThanStored(APlaceCapacity
 begin
   if APlaceCapacity < AStoredAmount then
     raise Exception.CreateFmt(MSG_PLACE_CAPACITY_LESS_THAN_STORED, [APlaceCapacity, AStoredAmount]);
+end;
+
+class procedure TPlaceValidator.ValidateNameUnique(AIsDuplicate: Boolean; const AName: string);
+begin
+  if AIsDuplicate then
+    raise Exception.CreateFmt(MSG_PLACE_EXISTING_NAME, [Trim(AName)]);
 end;
 
 end.

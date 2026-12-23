@@ -4,10 +4,10 @@ interface
 
 uses
   System.SysUtils, FireDAC.Comp.Client, FireDAC.Stan.Param, Data.DB,
-  uBaseRepository, uDbConnection, uPlaceEntity, uMessages;
+  uSoftDeleteRepository, uDbConnection, uPlaceEntity, uMessages;
 
 type
-  TPlacesRepository = class(TBaseRepository<TPlaceEntity>)
+  TPlacesRepository = class(TSoftDeleteRepository<TPlaceEntity>)
   protected
     class function GetTableName: string; override;
     class function GetSelectColumns: string; override;
@@ -43,7 +43,7 @@ end;
 
 class function TPlacesRepository.GetByWarehouseId(AWarehouseId: Integer): TPlaceEntityArray;
 begin
-  var SQL := Format('SELECT %s FROM %s WHERE WarehouseId = :WarehouseId ORDER BY Id',
+  var SQL := Format('SELECT %s FROM %s WHERE WarehouseId = :WarehouseId AND IsDeleted = 0 ORDER BY Id',
     [GetSelectColumns, GetTableName]);
   Result := ExecuteQueryList(SQL,
     procedure(Params: TFDParams)

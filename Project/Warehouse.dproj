@@ -240,6 +240,8 @@
             <FormType>fmx</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
+        <DCCReference Include="..\Source\Data\Entities\uSoftDeletableEntity.pas"/>
+        <DCCReference Include="..\Source\Data\Repositories\uSoftDeleteRepository.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

@@ -11,6 +11,7 @@ type
     class procedure Validate(const AEntity: TWarehouseEntity); override;
     class procedure ValidateCapacityNotLessThanPlaces(AWarehouseCapacity, AUsedPlacesCapacity: Integer);
     class procedure ValidateCanDelete(AStoredGoodsAmount: Integer);
+    class procedure ValidateNameUnique(AIsDuplicate: Boolean; const AName: string);
   end;
 
 implementation
@@ -39,6 +40,11 @@ begin
     raise Exception.CreateFmt(MSG_WAREHOUSE_HAS_GOODS, [AStoredGoodsAmount]);
 end;
 
+class procedure TWarehouseValidator.ValidateNameUnique(AIsDuplicate: Boolean; const AName: string);
+begin
+  if AIsDuplicate then
+    raise Exception.CreateFmt(MSG_WAREHOUSE_EXISTING_NAME, [Trim(AName)]);
+end;
 
 end.
 

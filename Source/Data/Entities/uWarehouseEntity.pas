@@ -3,10 +3,10 @@ unit uWarehouseEntity;
 interface
 
 uses
-  System.SysUtils, uBaseEntity;
+  System.SysUtils, uSoftDeletableEntity;
 
 type
-  TWarehouseEntity = class(TBaseEntity)
+  TWarehouseEntity = class(TSoftDeletableEntity)
   private
     FName: string;
     FCapacity: Integer;

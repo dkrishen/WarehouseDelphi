@@ -33,7 +33,8 @@ begin
       CREATE TABLE IF NOT EXISTS Goods (
         Id INTEGER PRIMARY KEY AUTOINCREMENT,
         Name TEXT NOT NULL,
-        Cost REAL NOT NULL DEFAULT 0
+        Cost REAL NOT NULL DEFAULT 0,
+        IsDeleted INTEGER NOT NULL DEFAULT 0
       );
       ''');
 
@@ -41,7 +42,8 @@ begin
       CREATE TABLE IF NOT EXISTS Warehouses (
         Id INTEGER PRIMARY KEY AUTOINCREMENT,
         Name TEXT NOT NULL,
-        Capacity INTEGER NOT NULL DEFAULT 0
+        Capacity INTEGER NOT NULL DEFAULT 0,
+        IsDeleted INTEGER NOT NULL DEFAULT 0
       );
       ''');
 
@@ -51,6 +53,7 @@ begin
         WarehouseId INTEGER NOT NULL,
         Name TEXT NOT NULL,
         Capacity INTEGER NOT NULL DEFAULT 0,
+        IsDeleted INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY (WarehouseId) REFERENCES Warehouses(Id) ON DELETE CASCADE
       );
       ''');

@@ -67,6 +67,10 @@ begin
   try
     TPlaceValidator.Validate(Entity);
     CheckWarehouseCapacityLimit(AWarehouseId, Entity.Capacity, 0);
+    TPlaceValidator.ValidateNameUnique(
+      TPlacesRepository.ExistsByName(Entity.Name),
+      Entity.Name
+    );
     Result := TPlacesRepository.Add(Entity);
   finally
     Entity.Free;
@@ -83,7 +87,10 @@ begin
   Entity := TPlaceMapper.ToEntity(Item);
   try
     TPlaceValidator.ValidateForUpdate(Entity);
-
+    TPlaceValidator.ValidateNameUnique(
+      TPlacesRepository.ExistsByName(Entity.Name),
+      Entity.Name
+    );
     StoredAmount := TPlacesRepository.GetStoredGoodsAmount(AId);
     TPlaceValidator.ValidateCapacityNotLessThanStored(Entity.Capacity, StoredAmount);
 

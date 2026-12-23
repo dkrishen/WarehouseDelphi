@@ -57,6 +57,11 @@ begin
   Entity := TWarehouseMapper.ToEntity(Item);
   try
     TWarehouseValidator.Validate(Entity);
+    TWarehouseValidator.ValidateNameUnique(
+      TWarehousesRepository.ExistsByName(Entity.Name),
+      Entity.Name
+    );
+
     Result := TWarehousesRepository.Add(Entity);
   finally
     Entity.Free;
@@ -73,6 +78,10 @@ begin
   Entity := TWarehouseMapper.ToEntity(Item);
   try
     TWarehouseValidator.ValidateForUpdate(Entity);
+    TWarehouseValidator.ValidateNameUnique(
+      TWarehousesRepository.ExistsByName(Entity.Name, AId),
+      Entity.Name
+    );
 
     UsedPlacesCapacity := TPlacesRepository.GetTotalCapacityByWarehouse(AId);
     TWarehouseValidator.ValidateCapacityNotLessThanPlaces(Entity.Capacity, UsedPlacesCapacity);

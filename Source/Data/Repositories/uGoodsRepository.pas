@@ -4,12 +4,12 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, FireDAC.Comp.Client, uGoodLocationDto,
-  FireDAC.Stan.Param, Data.DB, uDbConnection, uBaseRepository, uGoodEntity, uMessages, uGoodStockDto;
+  FireDAC.Stan.Param, Data.DB, uDbConnection, uSoftDeleteRepository, uGoodEntity, uMessages, uGoodStockDto;
 
 type
 
 
-  TGoodsRepository = class(TBaseRepository<TGoodEntity>)
+  TGoodsRepository = class(TSoftDeleteRepository<TGoodEntity>)
   protected
     class function GetTableName: string; override;
     class function GetSelectColumns: string; override;
@@ -84,6 +84,7 @@ begin
       FROM Goods good
       LEFT JOIN Batches batch ON batch.GoodId = good.Id
       LEFT JOIN BatchAllocations allocation ON allocation.BatchId = batch.Id
+      WHERE good.IsDeleted = 0
       GROUP BY good.Id, good.Name, good.Cost
       ORDER BY good.Id
       ''';

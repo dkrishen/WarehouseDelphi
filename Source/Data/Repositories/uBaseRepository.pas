@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, FireDAC.Comp.Client,
-  FireDAC.Stan.Param, Data.DB, uDbConnection, uBaseEntity, uMessages;
+  FireDAC.Stan.Param, Data.DB, uDbConnection, uBaseEntity, uMessages, System.Rtti;
 
 type
   TBaseRepository<T: TBaseEntity> = class
@@ -16,6 +16,7 @@ type
     class procedure ExecuteCommand(const ASQL: string; const ASetParams: TProc<TFDParams>);
     class function ExecuteInsert(const ASQL: string; const ASetParams: TProc<TFDParams>): Integer;
     class function ExecuteQueryList(const ASQL: string; const ASetParams: TProc<TFDParams>): TArray<T>;
+    class function ExecuteScalar<T>(const ASQL: string; AParamBinder: TProc<TFDParams> = nil): T;
   public
     class function GetAll: TArray<T>; virtual;
     class function GetById(AId: Integer; out AEntity: T): Boolean; virtual;
@@ -67,6 +68,36 @@ begin
     Query.Free;
     if ShouldFree then
       Conn.Free;
+  end;
+end;
+
+class function TBaseRepository<T>.ExecuteScalar<T>(const ASQL: string; AParamBinder: TProc<TFDParams>): T;
+var
+  Conn: TFDConnection;
+  Query: TFDQuery;
+  RawValue: Variant;
+  ShouldFree: Boolean;
+begin
+  Result := Default(T);
+
+  Conn := TDbManager.CreateConnection(ShouldFree);
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := Conn;
+    Query.SQL.Text := ASQL;
+
+    if Assigned(AParamBinder) then
+      AParamBinder(Query.Params);
+
+    Query.Open;
+    if not Query.IsEmpty and not Query.Fields[0].IsNull then
+    begin
+      RawValue := Query.Fields[0].Value;
+      Result := TValue.FromVariant(RawValue).AsType<T>;
+    end;
+  finally
+    Query.Free;
+    Conn.Free;
   end;
 end;
 

@@ -152,7 +152,7 @@ begin
       Query.Close;
 
       Query.SQL.Text := '''
-        PDATE BatchAllocations
+        UPDATE BatchAllocations
         SET Amount = Amount + :MoveAmount
         WHERE Id = :DestAllocId
         ''';

@@ -4,16 +4,17 @@ interface
 
 resourcestring
   MSG_DB_INIT_ERROR       = 'Database initialization error: %s';
-  MSG_INVALID_ENTITY_ID = 'Invalid entity identifier.';
+  MSG_INVALID_ENTITY_ID   = 'Invalid entity identifier.';
 
   MSG_GOOD_EMPTY_NAME     = 'Good name cannot be empty.';
+  MSG_GOOD_EXISTING_NAME  = 'A Good with the name "%s" already exists';
   MSG_GOOD_NEGATIVE_COST  = 'Good cost must be greater than zero.';
   MSG_GOOD_INVALID_COST   = 'Incorrect cost format. Please enter a valid number.';
   MSG_GOOD_INVALID_ID     = 'Invalid good identifier.';
 
   MSG_UI_ENTER_VALID_CAPACITY     = 'Enter a valid Capacity';
-  MSG_UI_ENTER_VALID_NAME = 'Enter a valid Name';
-  MSG_UI_ENTER_VALID_COST = 'Enter a valid Cost';
+  MSG_UI_ENTER_VALID_NAME         = 'Enter a valid Name';
+  MSG_UI_ENTER_VALID_COST         = 'Enter a valid Cost';
 
   MSG_WAREHOUSE_EMPTY_NAME        = 'Warehouse name cannot be empty.';
   MSG_WAREHOUSE_INVALID_CAPACITY  = 'Warehouse capacity must be greater than zero.';
@@ -22,10 +23,11 @@ resourcestring
     'Cannot delete warehouse because it contains %d item(s). Please move or remove all goods first.';
   MSG_WAREHOUSE_CAPACITY_LESS_THAN_PLACES =
     'Warehouse capacity (%d) cannot be less than total capacity of its places (%d). Please reduce or delete excess places first.';
-
+  MSG_WAREHOUSE_EXISTING_NAME     = 'A warehouse with the name "%s" already exists';
   MSG_UI_SELECT_WAREHOUSE_FIRST   = 'Please select a warehouse first.';
 
   MSG_PLACE_EMPTY_NAME            = 'Place name cannot be empty.';
+  MSG_PLACE_EXISTING_NAME         = 'A Place with the name "%s" already exists';
   MSG_PLACE_INVALID_CAPACITY      = 'Place capacity must be greater than zero.';
   MSG_PLACE_CAPACITY_FORMAT       = 'Incorrect capacity format. Please enter an integer.';
   MSG_PLACE_INVALID_WAREHOUSE_ID  = 'Invalid warehouse identifier.';

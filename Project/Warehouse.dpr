@@ -70,7 +70,9 @@ uses
   uDispatch in '..\Source\Frames\Dispatches\uDispatch.pas' {fDispatch: TFrame},
   uStockSnapshotDto in '..\Source\Data\DTOs\uStockSnapshotDto.pas',
   uStockSnapshotItem in '..\Source\Core\Models\uStockSnapshotItem.pas',
-  uStockSnapshot in '..\Source\Frames\StockSnapshot\uStockSnapshot.pas' {fStockSnapshot: TFrame};
+  uStockSnapshot in '..\Source\Frames\StockSnapshot\uStockSnapshot.pas' {fStockSnapshot: TFrame},
+  uSoftDeletableEntity in '..\Source\Data\Entities\uSoftDeletableEntity.pas',
+  uSoftDeleteRepository in '..\Source\Data\Repositories\uSoftDeleteRepository.pas';
 
 {$R *.res}
 

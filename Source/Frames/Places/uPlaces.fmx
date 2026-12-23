@@ -1,6 +1,6 @@
-object fPlaces: TfPlaces
-  Left = 0
-  Top = 0
+inherited fPlaces: TfPlaces
+  Size.Width = 680.00000000000000000
+  Size.Height = 420.00000000000000000
   object pHeader: TPanel
     Align = Top
     Size.Width = 640.00000000000000000

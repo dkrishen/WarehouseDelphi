@@ -3,10 +3,10 @@ unit uGoodEntity;
 interface
 
 uses
-  System.SysUtils, uBaseEntity;
+  System.SysUtils, uSoftDeletableEntity;
 
 type
-  TGoodEntity = class(TBaseEntity)
+  TGoodEntity = class(TSoftDeletableEntity)
   private
     FName: string;
     FCost: Currency;

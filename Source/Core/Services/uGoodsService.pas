@@ -56,6 +56,10 @@ begin
   Entity := TGoodEntity.Create(AName, ParseCost(ACostText));
   try
     TGoodValidator.Validate(Entity);
+    TGoodValidator.ValidateNameUnique(
+      TGoodsRepository.ExistsByName(Entity.Name),
+      Entity.Name
+    );
     Result := TGoodsRepository.Add(Entity);
   finally
     Entity.Free;
@@ -67,6 +71,10 @@ begin
   var Entity := TGoodEntity.Create(AName, ParseCost(ACostText), AId);
   try
     TGoodValidator.ValidateForUpdate(Entity);
+    TGoodValidator.ValidateNameUnique(
+      TGoodsRepository.ExistsByName(Entity.Name),
+      Entity.Name
+    );
     TGoodsRepository.Update(Entity);
   finally
     Entity.Free;

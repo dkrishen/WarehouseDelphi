@@ -4,10 +4,10 @@ interface
 
 uses
   System.SysUtils, FireDAC.Comp.Client, FireDAC.Stan.Param, Data.DB,
-  uBaseRepository, uWarehouseEntity, uMessages, uDbConnection ;
+  uSoftDeleteRepository, uWarehouseEntity, uMessages, uDbConnection ;
 
 type
-  TWarehousesRepository = class(TBaseRepository<TWarehouseEntity>)
+  TWarehousesRepository = class(TSoftDeleteRepository<TWarehouseEntity>)
   protected
     class function GetTableName: string; override;
     class function GetSelectColumns: string; override;
