@@ -16,8 +16,6 @@ type
     Amount: Integer;
   end;
 
-  TDispatchAllocationRowArray = TArray<TDispatchAllocationRow>;
-
 implementation
 
 end.

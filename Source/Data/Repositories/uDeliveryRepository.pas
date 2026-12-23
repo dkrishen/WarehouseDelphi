@@ -17,15 +17,13 @@ type
     function FreeCapacity: Integer;
   end;
 
-  TPlaceAvailabilityArray = TArray<TPlaceAvailability>;
-
   TDeliveryRepository = class
   public
-    class function GetPlacesAvailability(AWarehouseId: Integer = 0): TPlaceAvailabilityArray;
+    class function GetPlacesAvailability(AWarehouseId: Integer = 0): TArray<TPlaceAvailability>;
     class function CreateDeliveryTransaction(const ABatch: TBatchEntity;
-      const AAllocations: TBatchAllocationEntityArray): Integer;
+      const AAllocations: TArray<TBatchAllocationEntity>): Integer;
       class function SaveBatchWithAllocations(const ABatch: TBatchEntity;
-  const AAllocations: TBatchAllocationEntityArray): Integer;
+  const AAllocations: TArray<TBatchAllocationEntity>): Integer;
   end;
 
 implementation
@@ -37,7 +35,7 @@ begin
     Result := 0;
 end;
 
-class function TDeliveryRepository.GetPlacesAvailability(AWarehouseId: Integer): TPlaceAvailabilityArray;
+class function TDeliveryRepository.GetPlacesAvailability(AWarehouseId: Integer): TArray<TPlaceAvailability>;
 var
   Item: TPlaceAvailability;
 begin
@@ -53,7 +51,7 @@ begin
       FROM Places place
       JOIN Warehouses warehouse ON warehouse.Id = place.WarehouseId
       LEFT JOIN BatchAllocations allocation ON allocation.PlaceId = place.Id
-      WHERE (:WarehouseId = 0 OR place.WarehouseId = :WarehouseId)
+      WHERE (:WarehouseId = 0 OR place.WarehouseId = :WarehouseId) AND place.IsDeleted = 0
       GROUP BY place.Id, place.WarehouseId, warehouse.Name, place.Name, place.Capacity
       ORDER BY warehouse.Id, place.Id
       ''';
@@ -81,7 +79,7 @@ begin
 end;
 
 class function TDeliveryRepository.CreateDeliveryTransaction(const ABatch: TBatchEntity;
-  const AAllocations: TBatchAllocationEntityArray): Integer;
+  const AAllocations: TArray<TBatchAllocationEntity>): Integer;
 var
   Alloc: TBatchAllocationEntity;
 begin
@@ -133,7 +131,7 @@ begin
 end;
 
 class function TDeliveryRepository.SaveBatchWithAllocations(const ABatch: TBatchEntity;
-  const AAllocations: TBatchAllocationEntityArray): Integer;
+  const AAllocations: TArray<TBatchAllocationEntity>): Integer;
 var
   ShouldFree: Boolean;
   Alloc: TBatchAllocationEntity;

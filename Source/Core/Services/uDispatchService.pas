@@ -12,11 +12,11 @@ type
   private
     class function ParseAmount(const AAmountText: string): Integer;
   public
-    class function GetGoodAllocations(AGoodId: Integer; ABatchId: Integer = 0): TManualDispatchArray;
-    class function GetAvailableBatchesForGood(AGoodId: Integer): TBatchFilterArray;
+    class function GetGoodAllocations(AGoodId: Integer; ABatchId: Integer = 0): TArray<TManualDispatchItem>;
+    class function GetAvailableBatchesForGood(AGoodId: Integer): TArray<TBatchFilterItem>;
     class procedure DispatchFIFO(AGoodId: Integer; const AAmountText: string; ABatchId: Integer = 0);
     class procedure DispatchManual(AGoodId: Integer; const AAmountText: string;
-      const AManualItems: TManualDispatchArray);
+      const AManualItems: TArray<TManualDispatchItem>);
   end;
 
 implementation
@@ -28,14 +28,11 @@ begin
 end;
 
 class function TDispatchService.GetGoodAllocations(AGoodId: Integer;
-  ABatchId: Integer): TManualDispatchArray;
-var
-  Rows: TDispatchAllocationRowArray;
-  I: Integer;
+  ABatchId: Integer): TArray<TManualDispatchItem>;
 begin
-  Rows := TDispatchRepository.GetGoodAllocationsFIFO(AGoodId, ABatchId);
+  var Rows := TDispatchRepository.GetGoodAllocationsFIFO(AGoodId, ABatchId);
   SetLength(Result, Length(Rows));
-  for I := 0 to High(Rows) do
+  for var I := 0 to High(Rows) do
   begin
     Result[I].AllocationId := Rows[I].AllocationId;
     Result[I].BatchId := Rows[I].BatchId;
@@ -49,15 +46,14 @@ begin
   end;
 end;
 
-class function TDispatchService.GetAvailableBatchesForGood(AGoodId: Integer): TBatchFilterArray;
+class function TDispatchService.GetAvailableBatchesForGood(AGoodId: Integer): TArray<TBatchFilterItem>;
 var
-  Rows: TDispatchAllocationRowArray;
   Row: TDispatchAllocationRow;
   Seen: TDictionary<Integer, Boolean>;
   List: TList<TBatchFilterItem>;
   Item: TBatchFilterItem;
 begin
-  Rows := TDispatchRepository.GetGoodAllocationsFIFO(AGoodId, 0);
+  var Rows := TDispatchRepository.GetGoodAllocationsFIFO(AGoodId, 0);
   Seen := TDictionary<Integer, Boolean>.Create;
   List := TList<TBatchFilterItem>.Create;
   try
@@ -82,14 +78,13 @@ class procedure TDispatchService.DispatchFIFO(AGoodId: Integer; const AAmountTex
   ABatchId: Integer);
 var
   TargetAmount, TotalAvailable, Remaining, ToDeduct: Integer;
-  Rows: TDispatchAllocationRowArray;
   Row: TDispatchAllocationRow;
   DispatchTime: TDateTime;
 begin
   TargetAmount := ParseAmount(AAmountText);
   TDispatchValidator.ValidateBaseParams(AGoodId, TargetAmount);
 
-  Rows := TDispatchRepository.GetGoodAllocationsFIFO(AGoodId, ABatchId);
+  var Rows := TDispatchRepository.GetGoodAllocationsFIFO(AGoodId, ABatchId);
 
   TotalAvailable := 0;
   for Row in Rows do
@@ -133,11 +128,10 @@ begin
 end;
 
 class procedure TDispatchService.DispatchManual(AGoodId: Integer; const AAmountText: string;
-  const AManualItems: TManualDispatchArray);
+  const AManualItems: TArray<TManualDispatchItem>);
 var
   TargetAmount, SelectedSum: Integer;
   Item: TManualDispatchItem;
-  ActualRows: TDispatchAllocationRowArray;
   ActualMap: TDictionary<Integer, TDispatchAllocationRow>;
   Row: TDispatchAllocationRow;
   DispatchTime: TDateTime;
@@ -148,7 +142,7 @@ begin
   if Length(AManualItems) = 0 then
     raise Exception.Create(MSG_DISPATCH_EMPTY_ALLOCATIONS);
 
-  ActualRows := TDispatchRepository.GetGoodAllocationsFIFO(AGoodId, 0);
+  var ActualRows := TDispatchRepository.GetGoodAllocationsFIFO(AGoodId, 0);
   ActualMap := TDictionary<Integer, TDispatchAllocationRow>.Create;
   try
     for Row in ActualRows do

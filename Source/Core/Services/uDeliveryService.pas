@@ -14,13 +14,13 @@ type
     class function ParseAmount(const AAmountText: string): Integer;
     class function GenerateBatchNumber: string;
   public
-    class function GetAvailablePlaces(AWarehouseId: Integer = 0): TPlaceAvailabilityArray;
+    class function GetAvailablePlaces(AWarehouseId: Integer = 0): TArray<TPlaceAvailability>;
     class function CreateDeliveryAuto(AGoodId: Integer; const AAmountText: string;
       AWarehouseId: Integer = 0): Integer;
     class function CreateDeliveryManual(AGoodId: Integer; const AAmountText: string;
-      const AManualItems: TManualAllocationArray): Integer;
+      const AManualItems: TArray<TManualAllocationItem>): Integer;
     class function PersistDelivery(const ABatch: TBatchEntity;
-      const AAllocations: TBatchAllocationEntityArray): Integer;
+      const AAllocations: TArray<TBatchAllocationEntity>): Integer;
   end;
 
 implementation
@@ -36,7 +36,7 @@ begin
   Result := 'BATCH-' + FormatDateTime('yyyymmdd-hhnnss-zzz', Now);
 end;
 
-class function TDeliveryService.GetAvailablePlaces(AWarehouseId: Integer): TPlaceAvailabilityArray;
+class function TDeliveryService.GetAvailablePlaces(AWarehouseId: Integer): TArray<TPlaceAvailability>;
 begin
   Result := TDeliveryRepository.GetPlacesAvailability(AWarehouseId);
 end;
@@ -45,16 +45,14 @@ class function TDeliveryService.CreateDeliveryAuto(AGoodId: Integer; const AAmou
   AWarehouseId: Integer): Integer;
 var
   TotalAmount, Remaining, TotalFree, ToPlace: Integer;
-  Places: TPlaceAvailabilityArray;
   P: TPlaceAvailability;
   Batch: TBatchEntity;
   AllocList: TObjectList<TBatchAllocationEntity>;
-  AllocArray: TBatchAllocationEntityArray;
 begin
   TotalAmount := ParseAmount(AAmountText);
   TDeliveryValidator.ValidateBaseParams(AGoodId, TotalAmount);
 
-  Places := TDeliveryRepository.GetPlacesAvailability(AWarehouseId);
+  var Places := TDeliveryRepository.GetPlacesAvailability(AWarehouseId);
 
   TotalFree := 0;
   for P in Places do
@@ -82,7 +80,7 @@ begin
       Dec(Remaining, ToPlace);
     end;
 
-    AllocArray := AllocList.ToArray;
+    var AllocArray := AllocList.ToArray;
     Result := PersistDelivery(Batch, AllocArray);
   finally
     AllocList.Free;
@@ -91,16 +89,14 @@ begin
 end;
 
 class function TDeliveryService.CreateDeliveryManual(AGoodId: Integer; const AAmountText: string;
-  const AManualItems: TManualAllocationArray): Integer;
+  const AManualItems: TArray<TManualAllocationItem>): Integer;
 var
   TotalAmount, AllocatedSum: Integer;
   Item: TManualAllocationItem;
-  Places: TPlaceAvailabilityArray;
   PlaceMap: TDictionary<Integer, TPlaceAvailability>;
   P: TPlaceAvailability;
   Batch: TBatchEntity;
   AllocList: TObjectList<TBatchAllocationEntity>;
-  AllocArray: TBatchAllocationEntityArray;
 begin
   TotalAmount := ParseAmount(AAmountText);
   TDeliveryValidator.ValidateBaseParams(AGoodId, TotalAmount);
@@ -108,7 +104,7 @@ begin
   if Length(AManualItems) = 0 then
     raise Exception.Create(MSG_DELIVERY_EMPTY_ALLOCATIONS);
 
-  Places := TDeliveryRepository.GetPlacesAvailability(0);
+  var Places := TDeliveryRepository.GetPlacesAvailability(0);
   PlaceMap := TDictionary<Integer, TPlaceAvailability>.Create;
   Batch := TBatchEntity.Create(GenerateBatchNumber, AGoodId, TotalAmount, Now);
   AllocList := TObjectList<TBatchAllocationEntity>.Create(True);
@@ -134,7 +130,7 @@ begin
     if AllocatedSum <> TotalAmount then
       raise Exception.CreateFmt(MSG_DELIVERY_ALLOC_MISMATCH, [AllocatedSum, TotalAmount]);
 
-    AllocArray := AllocList.ToArray;
+    var AllocArray := AllocList.ToArray;
     Result := PersistDelivery(Batch, AllocArray);
   finally
     PlaceMap.Free;
@@ -144,7 +140,7 @@ begin
 end;
 
 class function TDeliveryService.PersistDelivery(const ABatch: TBatchEntity;
-  const AAllocations: TBatchAllocationEntityArray): Integer;
+  const AAllocations: TArray<TBatchAllocationEntity>): Integer;
 var
   NewBatchId: Integer;
 begin

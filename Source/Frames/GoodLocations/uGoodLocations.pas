@@ -26,7 +26,7 @@ type
     procedure gLocationsResize(Sender: TObject);
   private
     FGood: TGoodItem;
-    FLocations: TGoodLocationItemArray;
+    FLocations: TArray<TGoodLocationItem>;
     procedure RefreshGrid;
   public
     procedure OnEnter(const AParams: TValue); override;

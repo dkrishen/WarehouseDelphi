@@ -12,8 +12,6 @@ type
     Amount: Integer;
   end;
 
-  TGoodLocationItemArray = TArray<TGoodLocationItem>;
-
 implementation
 
 end.

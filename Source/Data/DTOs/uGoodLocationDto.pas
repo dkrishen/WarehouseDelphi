@@ -12,8 +12,6 @@ type
     Amount: Integer;
   end;
 
-  TGoodLocationRowArray = TArray<TGoodLocationRow>;
-
 implementation
 
 end.

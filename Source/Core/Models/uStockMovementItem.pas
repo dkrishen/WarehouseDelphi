@@ -19,8 +19,6 @@ type
     function FormattedDelta: string;
   end;
 
-  TStockMovementItemArray = TArray<TStockMovementItem>;
-
 implementation
 
 function TStockMovementItem.FormattedDelta: string;

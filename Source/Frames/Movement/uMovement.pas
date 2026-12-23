@@ -40,9 +40,9 @@ type
     procedure bMoveClick(Sender: TObject);
     procedure bCancelClick(Sender: TObject);
   private
-    FWarehouses: TWarehouseItemArray;
-    FStockItems: TStockAllocationItemArray;
-    FDestPlaces: TPlaceAvailabilityArray;
+    FWarehouses: TArray<TWarehouseItem>;
+    FStockItems: TArray<TStockAllocationItem>;
+    FDestPlaces: TArray<TPlaceAvailability>;
     FSelectedAllocIndex: Integer;
     procedure LoadWarehouses;
     procedure RefreshStockGrid;
@@ -120,7 +120,7 @@ end;
 procedure TfMovement.LoadDestPlaces;
 var
   DestWhId, SourcePlaceId: Integer;
-  AllPlaces: TPlaceAvailabilityArray;
+  AllPlaces: TArray<TPlaceAvailability>;
   P: TPlaceAvailability;
   Filtered: TArray<TPlaceAvailability>;
   Count: Integer;

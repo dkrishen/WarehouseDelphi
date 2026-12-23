@@ -14,8 +14,6 @@ type
     Amount: Integer;
   end;
 
-  TStockSnapshotRowArray = TArray<TStockSnapshotRow>;
-
 implementation
 
 end.

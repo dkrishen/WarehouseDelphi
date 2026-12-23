@@ -11,7 +11,7 @@ type
   private
     class procedure CheckWarehouseCapacityLimit(AWarehouseId, ANewPlaceCapacity, AExcludePlaceId: Integer);
   public
-    class function GetPlacesByWarehouse(AWarehouseId: Integer): TPlaceItemArray;
+    class function GetPlacesByWarehouse(AWarehouseId: Integer): TArray<TPlaceItem>;
     class function GetUsedCapacity(AWarehouseId: Integer): Integer;
     class function CreatePlace(AWarehouseId: Integer; const AName, ACapacityText: string): Integer;
     class procedure UpdatePlace(AId, AWarehouseId: Integer; const AName, ACapacityText: string);
@@ -43,9 +43,9 @@ begin
   end;
 end;
 
-class function TPlacesService.GetPlacesByWarehouse(AWarehouseId: Integer): TPlaceItemArray;
+class function TPlacesService.GetPlacesByWarehouse(AWarehouseId: Integer): TArray<TPlaceItem>;
 var
-  Entities: TPlaceEntityArray;
+  Entities: TArray<TPlaceEntity>;
 begin
   TPlaceValidator.ValidateId(AWarehouseId);
   Entities := TPlacesRepository.GetByWarehouseId(AWarehouseId);

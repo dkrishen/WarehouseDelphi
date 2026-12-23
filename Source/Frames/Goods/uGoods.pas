@@ -52,7 +52,7 @@ type
     procedure bMovementClick(Sender: TObject);
     procedure bDispatchClick(Sender: TObject);
   private
-    FGoods: TGoodItemArray;
+    FGoods: TArray<TGoodItem>;
     FEditingId: Integer;
     FSortField: TGoodsSortField;
     FSortAscending: Boolean;

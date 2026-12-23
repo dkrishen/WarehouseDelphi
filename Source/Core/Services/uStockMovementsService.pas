@@ -15,9 +15,9 @@ type
       ATimestamp: TDateTime; const ASourcePlaceInfo, ADestPlaceInfo: string);
     class procedure LogDispatch(ABatchId, AGoodId, APlaceId, AAmount: Integer;
       ATimestamp: TDateTime; const ABatchNumber: string; AIsFifo: Boolean);
-    class function GetHistory(const AOperationTypeFilter: string = ''): TStockMovementItemArray;
+    class function GetHistory(const AOperationTypeFilter: string = ''): TArray<TStockMovementItem>;
     class function GetStockSnapshotAt(ATargetDateTime: TDateTime;
-      AGroupByGoodOnly: Boolean): TStockSnapshotItemArray;
+      AGroupByGoodOnly: Boolean): TArray<TStockSnapshotItem>;
   end;
 
 implementation
@@ -47,11 +47,9 @@ begin
 end;
 
 class function TStockMovementsService.GetHistory(
-  const AOperationTypeFilter: string = ''): TStockMovementItemArray;
-var
-  Rows: TStockMovementRowArray;
+  const AOperationTypeFilter: string = ''): TArray<TStockMovementItem>;
 begin
-  Rows := TStockMovementsRepository.GetHistory(AOperationTypeFilter);
+  var Rows := TStockMovementsRepository.GetHistory(AOperationTypeFilter);
   Result := TStockMovementMapper.ToItemArray(Rows);
 end;
 
@@ -126,11 +124,9 @@ begin
 end;
 
 class function TStockMovementsService.GetStockSnapshotAt(
-  ATargetDateTime: TDateTime; AGroupByGoodOnly: Boolean): TStockSnapshotItemArray;
-var
-  Rows: TStockSnapshotRowArray;
+  ATargetDateTime: TDateTime; AGroupByGoodOnly: Boolean): TArray<TStockSnapshotItem>;
 begin
-  Rows := TStockMovementsRepository.GetStockSnapshotAt(ATargetDateTime, AGroupByGoodOnly);
+  var Rows := TStockMovementsRepository.GetStockSnapshotAt(ATargetDateTime, AGroupByGoodOnly);
   Result := TStockMovementMapper.SnapshotRowsToItemArray(Rows);
 end;
 

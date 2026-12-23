@@ -37,7 +37,7 @@ type
     procedure bAddClick(Sender: TObject);
   private
     FWarehouse: TWarehouseItem;
-    FPlaces: TPlaceItemArray;
+    FPlaces: TArray<TPlaceItem>;
     FEditingId: Integer;
     procedure RefreshGrid;
     procedure UpdateHeaderInfo;

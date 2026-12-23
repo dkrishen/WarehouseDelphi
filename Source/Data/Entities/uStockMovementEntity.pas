@@ -28,8 +28,6 @@ type
     property Note: string read FNote write FNote;
   end;
 
-  TStockMovementEntityArray = TArray<TStockMovementEntity>;
-
 implementation
 
 constructor TStockMovementEntity.Create(const AOperationType: string;

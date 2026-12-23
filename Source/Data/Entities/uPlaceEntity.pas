@@ -19,8 +19,6 @@ type
     property Capacity: Integer read FCapacity write FCapacity;
   end;
 
-  TPlaceEntityArray = TArray<TPlaceEntity>;
-
 implementation
 
 constructor TPlaceEntity.Create(AWarehouseId: Integer; const AName: string;

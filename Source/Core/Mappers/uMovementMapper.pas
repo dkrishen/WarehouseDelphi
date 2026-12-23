@@ -9,7 +9,7 @@ type
   TMovementMapper = class
   public
     class function ToItem(const ARow: TStockAllocationRow): TStockAllocationItem;
-    class function ToItemArray(const ARows: TStockAllocationRowArray): TStockAllocationItemArray;
+    class function ToItemArray(const ARows: TArray<TStockAllocationRow>): TArray<TStockAllocationItem>;
   end;
 
 implementation
@@ -29,7 +29,7 @@ begin
 end;
 
 class function TMovementMapper.ToItemArray(
-  const ARows: TStockAllocationRowArray): TStockAllocationItemArray;
+  const ARows: TArray<TStockAllocationRow>): TArray<TStockAllocationItem>;
 var
   I: Integer;
 begin

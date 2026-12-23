@@ -9,12 +9,12 @@ uses
 type
   TGoodsService = class
   public
-    class function GetAllGoods: TGoodItemArray;
+    class function GetAllGoods: TArray<TGoodItem>;
     class function GetGoodById(AId: Integer; out AItem: TGoodItem): Boolean;
     class function CreateGood(const AName, ACostText: string): Integer;
     class procedure UpdateGood(AId: Integer; const AName, ACostText: string);
     class procedure DeleteGood(AId: Integer);
-    class function GetGoodLocations(AGoodId: Integer; AGroupByBatches: Boolean): TGoodLocationItemArray;
+    class function GetGoodLocations(AGoodId: Integer; AGroupByBatches: Boolean): TArray<TGoodLocationItem>;
   end;
 
 implementation
@@ -27,7 +27,7 @@ begin
     raise Exception.Create(MSG_GOOD_INVALID_COST);
 end;
 
-class function TGoodsService.GetAllGoods: TGoodItemArray;
+class function TGoodsService.GetAllGoods: TArray<TGoodItem>;
 begin
   var Rows := TGoodsRepository.GetAllWithStock;
   Result := TGoodMapper.StockRowsToItemArray(Rows);
@@ -88,7 +88,7 @@ begin
 end;
 
 class function TGoodsService.GetGoodLocations(AGoodId: Integer;
-  AGroupByBatches: Boolean): TGoodLocationItemArray;
+  AGroupByBatches: Boolean): TArray<TGoodLocationItem>;
 begin
   TGoodValidator.ValidateId(AGoodId);
   var Rows := TGoodsRepository.GetLocationsByGoodId(AGoodId, AGroupByBatches);

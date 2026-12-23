@@ -16,8 +16,6 @@ type
     function TotalCost: Currency;
   end;
 
-  TGoodItemArray = TArray<TGoodItem>;
-
 implementation
 
 class function TGoodItem.Create(const AName: string; ACost: Currency;

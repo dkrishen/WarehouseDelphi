@@ -13,11 +13,12 @@ type
     class function GetSelectColumns: string; override;
     class function MapRowToEntity(AQuery: TFDQuery): TPlaceEntity; override;
   public
-    class function GetByWarehouseId(AWarehouseId: Integer): TPlaceEntityArray;
+    class function GetByWarehouseId(AWarehouseId: Integer): TArray<TPlaceEntity>;
     class function GetTotalCapacityByWarehouse(AWarehouseId: Integer; AExcludePlaceId: Integer = 0): Integer;
     class function Add(const AEntity: TPlaceEntity): Integer;
     class function GetStoredGoodsAmount(APlaceId: Integer): Integer;
     class procedure Update(const AEntity: TPlaceEntity);
+    class procedure DeleteByWarehouseId(AWarehouseId: Integer);
   end;
 
 implementation
@@ -41,7 +42,7 @@ begin
   Result.Capacity := AQuery.FieldByName('Capacity').AsInteger;
 end;
 
-class function TPlacesRepository.GetByWarehouseId(AWarehouseId: Integer): TPlaceEntityArray;
+class function TPlacesRepository.GetByWarehouseId(AWarehouseId: Integer): TArray<TPlaceEntity>;
 begin
   var SQL := Format('SELECT %s FROM %s WHERE WarehouseId = :WarehouseId AND IsDeleted = 0 ORDER BY Id',
     [GetSelectColumns, GetTableName]);
@@ -63,7 +64,7 @@ begin
     Query.SQL.Text := '''
       SELECT COALESCE(SUM(Capacity), 0) AS TotalCap
       FROM Places
-      WHERE WarehouseId = :WarehouseId AND Id <> :ExcludeId
+      WHERE WarehouseId = :WarehouseId AND IsDeleted = 0 AND Id <> :ExcludeId
       ''';
     Query.ParamByName('WarehouseId').AsInteger := AWarehouseId;
     Query.ParamByName('ExcludeId').AsInteger := AExcludePlaceId;
@@ -125,6 +126,28 @@ begin
     Conn.Free;
   end;
 end;
+
+class procedure TPlacesRepository.DeleteByWarehouseId(AWarehouseId: Integer);
+var
+  SQL: string;
+begin
+  if AWarehouseId <= 0 then
+    raise Exception.Create(MSG_INVALID_ENTITY_ID);
+
+  SQL := '''
+    UPDATE Places
+    SET IsDeleted = 1, Name = Name || ' [Deleted]'
+    WHERE WarehouseId = :WarehouseId AND IsDeleted = 0
+    ''';
+
+  ExecuteCommand(SQL,
+    procedure(Params: TFDParams)
+    begin
+      Params.ParamByName('WarehouseId').AsInteger := AWarehouseId;
+    end
+  );
+end;
+
 
 end.
 

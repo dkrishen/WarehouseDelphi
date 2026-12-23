@@ -11,7 +11,6 @@ type
     Amount: Integer;
   end;
 
-  TManualAllocationArray = TArray<TManualAllocationItem>;
 
 implementation
 

@@ -8,14 +8,14 @@ uses
 type
   TStockMovementMapper = class
   public
-    class function ToItemArray(const ARows: TStockMovementRowArray): TStockMovementItemArray;
-    class function SnapshotRowsToItemArray(const ARows: TStockSnapshotRowArray): TStockSnapshotItemArray;
+    class function ToItemArray(const ARows: TArray<TStockMovementRow>): TArray<TStockMovementItem>;
+    class function SnapshotRowsToItemArray(const ARows: TArray<TStockSnapshotRow>): TArray<TStockSnapshotItem>;
   end;
 
 implementation
 
 class function TStockMovementMapper.ToItemArray(
-  const ARows: TStockMovementRowArray): TStockMovementItemArray;
+  const ARows: TArray<TStockMovementRow>): TArray<TStockMovementItem>;
 var
   I: Integer;
 begin
@@ -35,7 +35,7 @@ begin
 end;
 
 class function TStockMovementMapper.SnapshotRowsToItemArray(
-  const ARows: TStockSnapshotRowArray): TStockSnapshotItemArray;
+  const ARows: TArray<TStockSnapshotRow>): TArray<TStockSnapshotItem>;
 var
   I: Integer;
 begin

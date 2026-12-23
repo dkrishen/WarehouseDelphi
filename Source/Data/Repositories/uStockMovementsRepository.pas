@@ -14,9 +14,9 @@ type
     class function MapRowToEntity(AQuery: TFDQuery): TStockMovementEntity; override;
   public
     class function Add(const AEntity: TStockMovementEntity): Integer;
-    class function GetHistory(const AOperationTypeFilter: string): TStockMovementRowArray;
+    class function GetHistory(const AOperationTypeFilter: string): TArray<TStockMovementRow>;
     class function GetStockSnapshotAt(ATargetDateTime: TDateTime;
-      AGroupByGoodOnly: Boolean): TStockSnapshotRowArray;
+      AGroupByGoodOnly: Boolean): TArray<TStockSnapshotRow>;
   end;
 
 implementation
@@ -70,7 +70,7 @@ begin
 end;
 
 class function TStockMovementsRepository.GetHistory(
-  const AOperationTypeFilter: string): TStockMovementRowArray;
+  const AOperationTypeFilter: string): TArray<TStockMovementRow>;
 var
   ShouldFree: Boolean;
   Row: TStockMovementRow;
@@ -121,7 +121,7 @@ begin
 end;
 
 class function TStockMovementsRepository.GetStockSnapshotAt(
-  ATargetDateTime: TDateTime; AGroupByGoodOnly: Boolean): TStockSnapshotRowArray;
+  ATargetDateTime: TDateTime; AGroupByGoodOnly: Boolean): TArray<TStockSnapshotRow>;
 var
   ShouldFree: Boolean;
   Row: TStockSnapshotRow;

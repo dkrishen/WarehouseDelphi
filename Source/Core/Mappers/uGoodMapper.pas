@@ -9,10 +9,10 @@ type
   TGoodMapper = class
   public
     class function ToItem(const AEntity: TGoodEntity): TGoodItem;
-    class function ToItemArray(const AEntities: TGoodEntityArray; AFreeEntities: Boolean = True): TGoodItemArray;
+    class function ToItemArray(const AEntities: TArray<TGoodEntity>; AFreeEntities: Boolean = True): TArray<TGoodItem>;
     class function ToEntity(const AItem: TGoodItem): TGoodEntity;
-    class function StockRowsToItemArray(const ARows: TGoodStockRowArray): TGoodItemArray;
-    class function LocationRowsToItemArray(const ARows: TGoodLocationRowArray): TGoodLocationItemArray;
+    class function StockRowsToItemArray(const ARows: TArray<TGoodStockRow>): TArray<TGoodItem>;
+    class function LocationRowsToItemArray(const ARows: TArray<TGoodLocationRow>): TArray<TGoodLocationItem>;
   end;
 
 implementation
@@ -28,7 +28,7 @@ begin
   end;
 end;
 
-class function TGoodMapper.ToItemArray(const AEntities: TGoodEntityArray; AFreeEntities: Boolean): TGoodItemArray;
+class function TGoodMapper.ToItemArray(const AEntities: TArray<TGoodEntity>; AFreeEntities: Boolean): TArray<TGoodItem>;
 var
   I: Integer;
 begin
@@ -48,7 +48,7 @@ begin
   Result := TGoodEntity.Create(AItem.Name, AItem.Cost, AItem.Id);
 end;
 
-class function TGoodMapper.StockRowsToItemArray(const ARows: TGoodStockRowArray): TGoodItemArray;
+class function TGoodMapper.StockRowsToItemArray(const ARows: TArray<TGoodStockRow>): TArray<TGoodItem>;
 var
   I: Integer;
 begin
@@ -57,7 +57,7 @@ begin
     Result[I] := TGoodItem.Create(ARows[I].Name, ARows[I].Cost, ARows[I].TotalAmount, ARows[I].Id);
 end;
 
-class function TGoodMapper.LocationRowsToItemArray(const ARows: TGoodLocationRowArray): TGoodLocationItemArray;
+class function TGoodMapper.LocationRowsToItemArray(const ARows: TArray<TGoodLocationRow>): TArray<TGoodLocationItem>;
 var
   I: Integer;
 begin

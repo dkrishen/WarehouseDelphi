@@ -15,10 +15,10 @@ type
     class function GetSelectColumns: string; override;
     class function MapRowToEntity(AQuery: TFDQuery): TGoodEntity; override;
   public
-    class function GetAllWithStock: TGoodStockRowArray;
+    class function GetAllWithStock: TArray<TGoodStockRow>;
     class function Add(const AEntity: TGoodEntity): Integer;
     class procedure Update(const AEntity: TGoodEntity);
-    class function GetLocationsByGoodId(AGoodId: Integer; AGroupByBatches: Boolean): TGoodLocationRowArray;
+    class function GetLocationsByGoodId(AGoodId: Integer; AGroupByBatches: Boolean): TArray<TGoodLocationRow>;
   end;
 
 implementation
@@ -69,7 +69,7 @@ begin
   );
 end;
 
-class function TGoodsRepository.GetAllWithStock: TGoodStockRowArray;
+class function TGoodsRepository.GetAllWithStock: TArray<TGoodStockRow>;
 var
   Row: TGoodStockRow;
 begin
@@ -109,7 +109,7 @@ begin
 end;
 
 class function TGoodsRepository.GetLocationsByGoodId(AGoodId: Integer;
-  AGroupByBatches: Boolean): TGoodLocationRowArray;
+  AGroupByBatches: Boolean): TArray<TGoodLocationRow>;
 var
   Row: TGoodLocationRow;
 begin

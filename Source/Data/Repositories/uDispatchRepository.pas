@@ -10,14 +10,14 @@ type
   TDispatchRepository = class
   public
     class function GetGoodAllocationsFIFO(AGoodId: Integer;
-      ABatchId: Integer = 0): TDispatchAllocationRowArray;
+      ABatchId: Integer = 0): TArray<TDispatchAllocationRow>;
     class procedure DeductAllocation(AAllocationId, ADeductAmount: Integer);
   end;
 
 implementation
 
 class function TDispatchRepository.GetGoodAllocationsFIFO(AGoodId: Integer;
-  ABatchId: Integer): TDispatchAllocationRowArray;
+  ABatchId: Integer): TArray<TDispatchAllocationRow>;
 var
   ShouldFree: Boolean;
   Row: TDispatchAllocationRow;

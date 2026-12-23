@@ -15,8 +15,6 @@ type
     function TotalCost: Currency;
   end;
 
-  TStockSnapshotItemArray = TArray<TStockSnapshotItem>;
-
 implementation
 
 function TStockSnapshotItem.TotalCost: Currency;

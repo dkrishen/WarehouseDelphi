@@ -15,8 +15,6 @@ type
       ACapacity: Integer; AId: Integer = 0): TPlaceItem; static;
   end;
 
-  TPlaceItemArray = TArray<TPlaceItem>;
-
 implementation
 
 class function TPlaceItem.Create(AWarehouseId: Integer; const AName: string;

@@ -16,8 +16,6 @@ type
     Amount: Integer;
   end;
 
-  TStockAllocationRowArray = TArray<TStockAllocationRow>;
-
 implementation
 
 end.

@@ -12,7 +12,7 @@ type
   private
     class function ParseAmount(const AAmountText: string): Integer;
   public
-    class function GetAvailableStock(AWarehouseId: Integer = 0): TStockAllocationItemArray;
+    class function GetAvailableStock(AWarehouseId: Integer = 0): TArray<TStockAllocationItem>;
     class procedure MoveGoods(ASourceAllocationId, ADestPlaceId: Integer; const AMoveAmountText: string);
   end;
 
@@ -24,11 +24,9 @@ begin
     raise Exception.Create(MSG_MOVEMENT_AMOUNT_FORMAT);
 end;
 
-class function TMovementService.GetAvailableStock(AWarehouseId: Integer): TStockAllocationItemArray;
-var
-  Rows: TStockAllocationRowArray;
+class function TMovementService.GetAvailableStock(AWarehouseId: Integer): TArray<TStockAllocationItem>;
 begin
-  Rows := TMovementRepository.GetAvailableAllocations(AWarehouseId);
+  var Rows := TMovementRepository.GetAvailableAllocations(AWarehouseId);
   Result := TMovementMapper.ToItemArray(Rows);
 end;
 
@@ -37,7 +35,7 @@ class procedure TMovementService.MoveGoods(ASourceAllocationId, ADestPlaceId: In
 var
   MoveAmount: Integer;
   SourceAlloc: TStockAllocationRow;
-  AllPlaces: TPlaceAvailabilityArray;
+  AllPlaces: TArray<TPlaceAvailability>;
   P, DestPlace: TPlaceAvailability;
   DestFound: Boolean;
   MoveTime: TDateTime;

@@ -10,8 +10,6 @@ type
     TotalAmount: Integer;
   end;
 
-  TGoodStockRowArray = TArray<TGoodStockRow>;
-
 implementation
 
 end.

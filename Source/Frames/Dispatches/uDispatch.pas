@@ -42,9 +42,9 @@ type
       const Value: TValue);
     procedure gAllocationsResize(Sender: TObject);
   private
-    FGoods: TGoodItemArray;
-    FBatches: TBatchFilterArray;
-    FItems: TManualDispatchArray;
+    FGoods: TArray<TGoodItem>;
+    FBatches: TArray<TBatchFilterItem>;
+    FItems: TArray<TManualDispatchItem>;
     FPreselectedGoodId: Integer;
     procedure LoadGoods;
     procedure LoadBatchesForSelectedGood;

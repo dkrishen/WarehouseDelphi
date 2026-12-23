@@ -9,8 +9,6 @@ type
     CreatedAt: string;
   end;
 
-  TBatchFilterArray = TArray<TBatchFilterItem>;
-
   TManualDispatchItem = record
     AllocationId: Integer;
     BatchId: Integer;
@@ -22,8 +20,6 @@ type
     AvailableAmount: Integer;
     DispatchAmount: Integer;
   end;
-
-  TManualDispatchArray = TArray<TManualDispatchItem>;
 
 implementation
 

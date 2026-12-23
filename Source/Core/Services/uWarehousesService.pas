@@ -9,7 +9,7 @@ uses
 type
   TWarehousesService = class
   public
-    class function GetAllWarehouses: TWarehouseItemArray;
+    class function GetAllWarehouses: TArray<TWarehouseItem>;
     class function GetWarehouseById(AId: Integer; out AItem: TWarehouseItem): Boolean;
     class function CreateWarehouse(const AName, ACapacityText: string): Integer;
     class procedure UpdateWarehouse(AId: Integer; const AName, ACapacityText: string);
@@ -24,9 +24,9 @@ begin
     raise Exception.Create(MSG_WAREHOUSE_CAPACITY_FORMAT);
 end;
 
-class function TWarehousesService.GetAllWarehouses: TWarehouseItemArray;
+class function TWarehousesService.GetAllWarehouses: TArray<TWarehouseItem>;
 var
-  Entities: TWarehouseEntityArray;
+  Entities: TArray<TWarehouseEntity>;
 begin
   Entities := TWarehousesRepository.GetAll;
   Result := TWarehouseMapper.ToItemArray(Entities, True);
@@ -101,6 +101,7 @@ begin
   StoredAmount := TWarehousesRepository.GetStoredGoodsAmount(AId);
   TWarehouseValidator.ValidateCanDelete(StoredAmount);
 
+  TPlacesRepository.DeleteByWarehouseId(AId);
   TWarehousesRepository.Delete(AId);
 end;
 

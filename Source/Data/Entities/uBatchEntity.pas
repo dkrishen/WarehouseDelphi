@@ -21,8 +21,6 @@ type
     property CreatedAt: TDateTime read FCreatedAt write FCreatedAt;
   end;
 
-  TBatchEntityArray = TArray<TBatchEntity>;
-
 implementation
 
 constructor TBatchEntity.Create(const ABatchNumber: string; AGoodId, AInitialAmount: Integer;

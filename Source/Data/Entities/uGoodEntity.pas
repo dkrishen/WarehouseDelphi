@@ -16,8 +16,6 @@ type
     property Cost: Currency read FCost write FCost;
   end;
 
-  TGoodEntityArray = TArray<TGoodEntity>;
-
 implementation
 
 constructor TGoodEntity.Create(const AName: string; ACost: Currency; AId: Integer);

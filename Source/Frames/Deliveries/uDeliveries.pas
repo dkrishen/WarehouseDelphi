@@ -40,9 +40,9 @@ type
     procedure gAllocationsResize(Sender: TObject);
     procedure cbHideFullChange(Sender: TObject);
   private
-    FGoods: TGoodItemArray;
-    FWarehouses: TWarehouseItemArray;
-    FAllocations: TManualAllocationArray;
+    FGoods: TArray<TGoodItem>;
+    FWarehouses: TArray<TWarehouseItem>;
+    FAllocations: TArray<TManualAllocationItem>;
     FPreselectedGoodId: Integer;
     procedure LoadLookups;
     procedure LoadPlacesGrid;
@@ -130,30 +130,27 @@ end;
 
 procedure TfDeliveries.LoadPlacesGrid;
 var
-  AvailPlaces: TPlaceAvailabilityArray;
-  P: TPlaceAvailability;
-  List: TList<TManualAllocationItem>;
   Item: TManualAllocationItem;
 begin
-  AvailPlaces := TDeliveryService.GetAvailablePlaces(GetSelectedWarehouseId);
-  List := TList<TManualAllocationItem>.Create;
+  var AvailPlaces := TDeliveryService.GetAvailablePlaces(GetSelectedWarehouseId);
+  var Allocations := TList<TManualAllocationItem>.Create;
   try
-    for P in AvailPlaces do
+    for var Place in AvailPlaces do
     begin
-      if cbHideFull.IsChecked and (P.FreeCapacity <= 0) then
+      if cbHideFull.IsChecked and (Place.FreeCapacity <= 0) then
         Continue;
 
-      Item.PlaceId := P.PlaceId;
-      Item.WarehouseName := P.WarehouseName;
-      Item.PlaceName := P.PlaceName;
-      Item.FreeCapacity := P.FreeCapacity;
+      Item.PlaceId := Place.PlaceId;
+      Item.WarehouseName := Place.WarehouseName;
+      Item.PlaceName := Place.PlaceName;
+      Item.FreeCapacity := Place.FreeCapacity;
       Item.Amount := 0;
-      List.Add(Item);
+      Allocations.Add(Item);
     end;
 
-    FAllocations := List.ToArray;
+    FAllocations := Allocations.ToArray;
   finally
-    List.Free;
+    Allocations.Free;
   end;
 
   gAllocations.BeginUpdate;

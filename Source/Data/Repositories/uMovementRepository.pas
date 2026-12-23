@@ -9,7 +9,7 @@ uses
 type
   TMovementRepository = class
   public
-    class function GetAvailableAllocations(AWarehouseId: Integer = 0): TStockAllocationRowArray;
+    class function GetAvailableAllocations(AWarehouseId: Integer = 0): TArray<TStockAllocationRow>;
     class function GetAllocationById(AAllocationId: Integer; out ARow: TStockAllocationRow): Boolean;
     class procedure MoveAllocation(ASourceAllocationId, ABatchId, ADestPlaceId, AMoveAmount: Integer);
   end;
@@ -17,7 +17,7 @@ type
 implementation
 
 class function TMovementRepository.GetAvailableAllocations(
-  AWarehouseId: Integer): TStockAllocationRowArray;
+  AWarehouseId: Integer): TArray<TStockAllocationRow>;
 var
   ShouldFree: Boolean;
   Row: TStockAllocationRow;

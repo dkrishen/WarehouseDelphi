@@ -16,8 +16,6 @@ type
     property Capacity: Integer read FCapacity write FCapacity;
   end;
 
-  TWarehouseEntityArray = TArray<TWarehouseEntity>;
-
 implementation
 
 constructor TWarehouseEntity.Create(const AName: string; ACapacity: Integer; AId: Integer);

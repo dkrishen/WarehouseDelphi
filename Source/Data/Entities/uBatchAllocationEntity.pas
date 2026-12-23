@@ -18,8 +18,6 @@ type
     property Amount: Integer read FAmount write FAmount;
   end;
 
-  TBatchAllocationEntityArray = TArray<TBatchAllocationEntity>;
-
 implementation
 
 constructor TBatchAllocationEntity.Create(ABatchId, APlaceId, AAmount, AId: Integer);

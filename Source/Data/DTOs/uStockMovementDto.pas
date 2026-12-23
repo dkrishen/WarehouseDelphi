@@ -15,8 +15,6 @@ type
     Note: string;
   end;
 
-  TStockMovementRowArray = TArray<TStockMovementRow>;
-
 implementation
 
 end.

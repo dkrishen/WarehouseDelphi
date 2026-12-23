@@ -9,7 +9,7 @@ type
   TPlaceMapper = class
   public
     class function ToItem(const AEntity: TPlaceEntity): TPlaceItem;
-    class function ToItemArray(const AEntities: TPlaceEntityArray; AFreeEntities: Boolean = True): TPlaceItemArray;
+    class function ToItemArray(const AEntities: TArray<TPlaceEntity>; AFreeEntities: Boolean = True): TArray<TPlaceItem>;
     class function ToEntity(const AItem: TPlaceItem): TPlaceEntity;
   end;
 
@@ -27,7 +27,7 @@ begin
   end;
 end;
 
-class function TPlaceMapper.ToItemArray(const AEntities: TPlaceEntityArray; AFreeEntities: Boolean): TPlaceItemArray;
+class function TPlaceMapper.ToItemArray(const AEntities: TArray<TPlaceEntity>; AFreeEntities: Boolean): TArray<TPlaceItem>;
 var
   I: Integer;
 begin

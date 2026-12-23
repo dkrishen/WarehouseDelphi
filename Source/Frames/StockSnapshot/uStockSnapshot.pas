@@ -35,7 +35,7 @@ type
       var Value: TValue);
     procedure gSnapshotResize(Sender: TObject);
   private
-    FItems: TStockSnapshotItemArray;
+    FItems: TArray<TStockSnapshotItem>;
     function GetSelectedDateTime: TDateTime;
     procedure TryApplyInitialDateTime(const ADateTimeStr: string);
     procedure RefreshGrid;

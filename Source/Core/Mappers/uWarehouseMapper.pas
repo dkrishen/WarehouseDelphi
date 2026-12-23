@@ -9,7 +9,7 @@ type
   TWarehouseMapper = class
   public
     class function ToItem(const AEntity: TWarehouseEntity): TWarehouseItem;
-    class function ToItemArray(const AEntities: TWarehouseEntityArray; AFreeEntities: Boolean = True): TWarehouseItemArray;
+    class function ToItemArray(const AEntities: TArray<TWarehouseEntity>; AFreeEntities: Boolean = True): TArray<TWarehouseItem>;
     class function ToEntity(const AItem: TWarehouseItem): TWarehouseEntity;
   end;
 
@@ -26,7 +26,7 @@ begin
   end;
 end;
 
-class function TWarehouseMapper.ToItemArray(const AEntities: TWarehouseEntityArray; AFreeEntities: Boolean): TWarehouseItemArray;
+class function TWarehouseMapper.ToItemArray(const AEntities: TArray<TWarehouseEntity>; AFreeEntities: Boolean): TArray<TWarehouseItem>;
 var
   I: Integer;
 begin

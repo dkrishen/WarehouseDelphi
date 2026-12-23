@@ -31,7 +31,7 @@ type
     procedure gHistoryResize(Sender: TObject);
     procedure bSnapshotClick(Sender: TObject);
   private
-    FItems: TStockMovementItemArray;
+    FItems: TArray<TStockMovementItem>;
     procedure InitFilter;
     function GetSelectedOperationFilter: string;
     procedure RefreshGrid;
