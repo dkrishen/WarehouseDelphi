@@ -5,7 +5,7 @@ interface
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Controls.Presentation, FMX.StdCtrls,
-  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Dialogs,
+  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Dialogs, uServiceInterfaces,
   uBaseFrame, uGoodItem, uGoodLocationItem;
 
 type
@@ -39,38 +39,58 @@ implementation
 
 uses
   uNavigation, uGoodsService;
-
 procedure TfGoodLocations.RefreshGrid;
 var
-  TotalStored: Integer;
-  Item: TGoodLocationItem;
-  IsGrouped: Boolean;
+  LIsGrouped: Boolean;
+  LGoodId: Integer;
+  LGoodsService: IGoodsService;
 begin
-  IsGrouped := cbGroupByBatches.IsChecked;
-  colBatchId.Visible := not IsGrouped;
+  LIsGrouped := cbGroupByBatches.IsChecked;
+  colBatchId.Visible := not LIsGrouped;
 
-  FLocations := FServices.Goods.GetGoodLocations(FGood.Id, IsGrouped);
+  LGoodId := FGood.Id;
+  LGoodsService := FServices.Goods;
 
-  TotalStored := 0;
-  for Item in FLocations do
-    Inc(TotalStored, Item.Amount);
+  RunAsync<TArray<TGoodLocationItem>>(
+    function: TArray<TGoodLocationItem>
+    begin
+      Result := LGoodsService.GetGoodLocations(LGoodId, LIsGrouped);
+    end,
 
-  lGoodInfo.Text := Format('%s (ID: %d) — Total stored: %d',
-    [FGood.Name, FGood.Id, TotalStored]);
+    procedure(AItems: TArray<TGoodLocationItem>)
+    var
+      TotalStored: Integer;
+      Item: TGoodLocationItem;
+    begin
+      FLocations := AItems;
 
-  gLocations.BeginUpdate;
-  try
-    gLocations.RowCount := 0;
-    gLocations.RowCount := Length(FLocations);
-  finally
-    gLocations.EndUpdate;
-  end;
-  gLocationsResize(nil);
+      TotalStored := 0;
+      for Item in FLocations do
+        Inc(TotalStored, Item.Amount);
+
+      lGoodInfo.Text := Format('%s (ID: %d) — Total stored: %d',
+        [FGood.Name, FGood.Id, TotalStored]);
+
+      gLocations.BeginUpdate;
+      try
+        gLocations.RowCount := 0;
+        gLocations.RowCount := Length(FLocations);
+      finally
+        gLocations.EndUpdate;
+      end;
+      gLocationsResize(nil);
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
+
 
 procedure TfGoodLocations.OnEnter(const AParams: TValue);
 begin
-  Name := 'GoodLocations';
   if not AParams.IsEmpty then
     FGood := AParams.AsType<TGoodItem>;
 

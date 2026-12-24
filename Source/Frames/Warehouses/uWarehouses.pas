@@ -5,7 +5,7 @@ interface
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Controls.Presentation, FMX.StdCtrls,
-  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs,
+  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs, uServiceInterfaces,
   uBaseFrame, uWarehouseItem, uMessages;
 
 type
@@ -52,18 +52,37 @@ implementation
 
 uses
   uNavigation, uWarehousesService, uPlaces;
-
 procedure TfWarehouses.RefreshGrid;
+var
+  LWarehousesService: IWarehousesService;
 begin
-  FWarehouses := FServices.Warehouses.GetAllWarehouses;
-  gWarehouses.BeginUpdate;
-  try
-    gWarehouses.RowCount := 0;
-    gWarehouses.RowCount := Length(FWarehouses);
-  finally
-    gWarehouses.EndUpdate;
-  end;
-  gWarehousesResize(nil);
+  LWarehousesService := FServices.Warehouses;
+
+  RunAsync<TArray<TWarehouseItem>>(
+    function: TArray<TWarehouseItem>
+    begin
+      Result := LWarehousesService.GetAllWarehouses;
+    end,
+
+    procedure(AWarehouses: TArray<TWarehouseItem>)
+    begin
+      FWarehouses := AWarehouses;
+
+      gWarehouses.BeginUpdate;
+      try
+        gWarehouses.RowCount := 0;
+        gWarehouses.RowCount := Length(FWarehouses);
+      finally
+        gWarehouses.EndUpdate;
+      end;
+      gWarehousesResize(nil);
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
 
 procedure TfWarehouses.ResetForm;
@@ -110,6 +129,9 @@ procedure TfWarehouses.bSaveClick(Sender: TObject);
 var
   WarehouseName: string;
   WarehouseCapacity: Integer;
+  LEditingId: Integer;
+  LCapacityText: string;
+  LWarehousesService: IWarehousesService;
 begin
   WarehouseName := Trim(eName.Text);
   if WarehouseName = '' then
@@ -126,18 +148,36 @@ begin
     Exit;
   end;
 
-  try
-    if FEditingId = 0 then
-      FServices.Warehouses.CreateWarehouse(WarehouseName, eCapacity.Text)
-    else
-      FServices.Warehouses.UpdateWarehouse(FEditingId, WarehouseName, eCapacity.Text);
+  LEditingId := FEditingId;
+  LCapacityText := eCapacity.Text;
+  LWarehousesService := FServices.Warehouses;
 
-    RefreshGrid;
-    ResetForm;
-  except
-    on E: Exception do
-      ShowMessage(E.Message);
-  end;
+  bSave.Enabled := False;
+  bDelete.Enabled := False;
+
+  RunAsync(
+    procedure
+    begin
+      if LEditingId = 0 then
+        LWarehousesService.CreateWarehouse(WarehouseName, LCapacityText)
+      else
+        LWarehousesService.UpdateWarehouse(LEditingId, WarehouseName, LCapacityText);
+    end,
+
+    procedure
+    begin
+      bSave.Enabled := True;
+      RefreshGrid;
+      ResetForm;
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      bSave.Enabled := True;
+      bDelete.Enabled := (FEditingId <> 0);
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
 
 procedure TfWarehouses.bAddClick(Sender: TObject);
@@ -159,18 +199,39 @@ begin
 end;
 
 procedure TfWarehouses.bDeleteClick(Sender: TObject);
+var
+  LEditingId: Integer;
+  LWarehousesService: IWarehousesService;
 begin
   if FEditingId = 0 then
     Exit;
 
-  try
-    FServices.Warehouses.DeleteWarehouse(FEditingId);
-    RefreshGrid;
-    ResetForm;
-  except
-    on E: Exception do
-      ShowMessage(E.Message);
-  end;
+  LEditingId := FEditingId;
+  LWarehousesService := FServices.Warehouses;
+
+  bDelete.Enabled := False;
+  bSave.Enabled := False;
+
+  RunAsync(
+    procedure
+    begin
+      LWarehousesService.DeleteWarehouse(LEditingId);
+    end,
+
+    procedure
+    begin
+      bSave.Enabled := True;
+      RefreshGrid;
+      ResetForm;
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      bSave.Enabled := True;
+      bDelete.Enabled := (FEditingId <> 0);
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
 
 procedure TfWarehouses.bPlacesClick(Sender: TObject);

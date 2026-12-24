@@ -5,7 +5,7 @@ interface
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Controls.Presentation, FMX.StdCtrls,
-  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.ListBox, FMX.Dialogs,
+  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.ListBox, FMX.Dialogs, uServiceInterfaces,
   uBaseFrame, uStockMovementItem, uStockConstants;
 
 type
@@ -76,21 +76,43 @@ begin
 end;
 
 procedure TfHistory.RefreshGrid;
+var
+  LFilter: string;
+  LStockMovementsService: IStockMovementsService;
 begin
-  FItems := FServices.StockMovements.GetHistory(GetSelectedOperationFilter);
-  gHistory.BeginUpdate;
-  try
-    gHistory.RowCount := 0;
-    gHistory.RowCount := Length(FItems);
-  finally
-    gHistory.EndUpdate;
-  end;
-  gHistoryResize(nil);
+  LFilter := GetSelectedOperationFilter;
+  LStockMovementsService := FServices.StockMovements;
+
+  RunAsync<TArray<TStockMovementItem>>(
+    function: TArray<TStockMovementItem>
+    begin
+      Result := LStockMovementsService.GetHistory(LFilter);
+    end,
+
+    procedure(AItems: TArray<TStockMovementItem>)
+    begin
+      FItems := AItems;
+
+      gHistory.BeginUpdate;
+      try
+        gHistory.RowCount := 0;
+        gHistory.RowCount := Length(FItems);
+      finally
+        gHistory.EndUpdate;
+      end;
+      gHistoryResize(nil);
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
+
 
 procedure TfHistory.OnEnter(const AParams: TValue);
 begin
-  Name := 'History';
   InitFilter;
   RefreshGrid;
 end;

@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
-  System.Rtti, System.DateUtils, FMX.Types, FMX.Controls, FMX.Forms,
+  System.Rtti, System.DateUtils, FMX.Types, FMX.Controls, FMX.Forms, uServiceInterfaces,
   FMX.Controls.Presentation, FMX.StdCtrls, FMX.Grid.Style, FMX.ScrollBox,
   FMX.Grid, FMX.DateTimeCtrls, FMX.Dialogs,
   uBaseFrame, uStockSnapshotItem;
@@ -83,32 +83,49 @@ end;
 
 procedure TfStockSnapshot.RefreshGrid;
 var
-  GroupByGoods: Boolean;
-  TargetDT: TDateTime;
-  Item: TStockSnapshotItem;
+  LGroupByGoods: Boolean;
+  LTargetDT: TDateTime;
+  LStockMovementsService: IStockMovementsService;
 begin
-  GroupByGoods := cbGroupByGoods.IsChecked;
-  colWarehouse.Visible := not GroupByGoods;
-  colPlace.Visible := not GroupByGoods;
+  LGroupByGoods := cbGroupByGoods.IsChecked;
+  colWarehouse.Visible := not LGroupByGoods;
+  colPlace.Visible := not LGroupByGoods;
 
-  TargetDT := GetSelectedDateTime;
-  FItems := FServices.StockMovements.GetStockSnapshotAt(TargetDT, GroupByGoods);
+  LTargetDT := GetSelectedDateTime;
+  LStockMovementsService := FServices.StockMovements;
 
-  gSnapshot.BeginUpdate;
-  try
-    gSnapshot.RowCount := 0;
-    gSnapshot.RowCount := Length(FItems);
-  finally
-    gSnapshot.EndUpdate;
-  end;
-  gSnapshotResize(nil);
+  RunAsync<TArray<TStockSnapshotItem>>(
+    function: TArray<TStockSnapshotItem>
+    begin
+      Result := LStockMovementsService.GetStockSnapshotAt(LTargetDT, LGroupByGoods);
+    end,
+
+    procedure(AItems: TArray<TStockSnapshotItem>)
+    begin
+      FItems := AItems;
+
+      gSnapshot.BeginUpdate;
+      try
+        gSnapshot.RowCount := 0;
+        gSnapshot.RowCount := Length(FItems);
+      finally
+        gSnapshot.EndUpdate;
+      end;
+      gSnapshotResize(nil);
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
+
 
 procedure TfStockSnapshot.OnEnter(const AParams: TValue);
 var
   InitialStr: string;
 begin
-  Name := 'StockSnapshot';
   InitialStr := '';
   if not AParams.IsEmpty then
     InitialStr := AParams.AsString;

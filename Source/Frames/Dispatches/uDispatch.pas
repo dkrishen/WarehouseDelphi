@@ -6,7 +6,7 @@ uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Forms, FMX.Controls.Presentation,
   FMX.StdCtrls, FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.ListBox,
-  FMX.Dialogs, uBaseFrame, uGoodItem, uDispatchModels, uMessages;
+  FMX.Dialogs, uBaseFrame, uGoodItem, uDispatchModels, uMessages, uServiceInterfaces;
 
 type
   TfDispatch = class(TBaseFrame)
@@ -65,7 +65,6 @@ uses
 
 procedure TfDispatch.OnEnter(const AParams: TValue);
 begin
-  Name := 'Dispatch';
   FPreselectedGoodId := 0;
   if not AParams.IsEmpty then
     FPreselectedGoodId := AParams.AsInteger;
@@ -81,27 +80,46 @@ end;
 
 procedure TfDispatch.LoadGoods;
 var
-  I, TargetIdx: Integer;
+  LGoodsService: IGoodsService;
 begin
-  FGoods := FServices.Goods.GetAllGoods;
-  cbGoods.BeginUpdate;
-  try
-    cbGoods.Clear;
-    TargetIdx := -1;
-    for I := 0 to High(FGoods) do
-    begin
-      cbGoods.Items.Add(Format('%s (In stock: %d)', [FGoods[I].Name, FGoods[I].Amount]));
-      if FGoods[I].Id = FPreselectedGoodId then
-        TargetIdx := I;
-    end;
+  LGoodsService := FServices.Goods;
 
-    if TargetIdx >= 0 then
-      cbGoods.ItemIndex := TargetIdx
-    else if cbGoods.Count > 0 then
-      cbGoods.ItemIndex := 0;
-  finally
-    cbGoods.EndUpdate;
-  end;
+  RunAsync<TArray<TGoodItem>>(
+    function: TArray<TGoodItem>
+    begin
+      Result := LGoodsService.GetAllGoods;
+    end,
+
+    procedure(AItems: TArray<TGoodItem>)
+    var
+      I, TargetIdx: Integer;
+    begin
+      FGoods := AItems;
+      cbGoods.BeginUpdate;
+      try
+        cbGoods.Clear;
+        TargetIdx := -1;
+        for I := 0 to High(FGoods) do
+        begin
+          cbGoods.Items.Add(Format(MSG_UI_DISPATCH_FIRMAT_CB_ITEM, [FGoods[I].Name, FGoods[I].Amount]));
+          if FGoods[I].Id = FPreselectedGoodId then
+            TargetIdx := I;
+        end;
+
+        if TargetIdx >= 0 then
+          cbGoods.ItemIndex := TargetIdx
+        else if cbGoods.Count > 0 then
+          cbGoods.ItemIndex := 0;
+      finally
+        cbGoods.EndUpdate;
+      end;
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
 
 function TfDispatch.GetSelectedGoodId: Integer;
@@ -114,22 +132,43 @@ end;
 
 procedure TfDispatch.LoadBatchesForSelectedGood;
 var
-  GoodId, I: Integer;
+  LGoodId: Integer;
+  LDispatchService: IDispatchService;
 begin
-  GoodId := GetSelectedGoodId;
-  FBatches := FServices.Dispatch.GetAvailableBatchesForGood(GoodId);
+  LGoodId := GetSelectedGoodId;
+  LDispatchService := FServices.Dispatch;
 
-  cbBatches.BeginUpdate;
-  try
-    cbBatches.Clear;
-    cbBatches.Items.Add('All Batches (FIFO order)');
-    for I := 0 to High(FBatches) do
-      cbBatches.Items.Add(Format('%s (%s)', [FBatches[I].BatchNumber, FBatches[I].CreatedAt]));
-    cbBatches.ItemIndex := 0;
-  finally
-    cbBatches.EndUpdate;
-  end;
+  RunAsync<TArray<TBatchFilterItem>>(
+    function: TArray<TBatchFilterItem>
+    begin
+      Result := LDispatchService.GetAvailableBatchesForGood(LGoodId);
+    end,
+
+    procedure(ABatches: TArray<TBatchFilterItem>)
+    var
+      I: Integer;
+    begin
+      FBatches := ABatches;
+
+      cbBatches.BeginUpdate;
+      try
+        cbBatches.Clear;
+        cbBatches.Items.Add(MSG_UI_DISPATCH_ALL_BUTCHES_FIFO);
+        for I := 0 to High(FBatches) do
+          cbBatches.Items.Add(Format('%s (%s)', [FBatches[I].BatchNumber, FBatches[I].CreatedAt]));
+        cbBatches.ItemIndex := 0;
+      finally
+        cbBatches.EndUpdate;
+      end;
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
+
 
 function TfDispatch.GetSelectedBatchId: Integer;
 begin
@@ -140,18 +179,41 @@ begin
 end;
 
 procedure TfDispatch.LoadAllocationsGrid;
+var
+  LGoodId: Integer;
+  LBatchId: Integer;
+  LDispatchService: IDispatchService;
 begin
-  FItems := FServices.Dispatch.GetGoodAllocations(GetSelectedGoodId, GetSelectedBatchId);
-  gAllocations.BeginUpdate;
-  try
-    gAllocations.RowCount := 0;
-    gAllocations.RowCount := Length(FItems);
-  finally
-    gAllocations.EndUpdate;
-  end;
-  gAllocationsResize(nil);
-  UpdateSummary;
+  LGoodId := GetSelectedGoodId;
+  LBatchId := GetSelectedBatchId;
+  LDispatchService := FServices.Dispatch;
+
+  RunAsync<TArray<TManualDispatchItem>>(
+    function: TArray<TManualDispatchItem>
+    begin
+      Result := LDispatchService.GetGoodAllocations(LGoodId, LBatchId);
+    end,
+    procedure(AItems: TArray<TManualDispatchItem>)
+    begin
+      FItems := AItems;
+
+      gAllocations.BeginUpdate;
+      try
+        gAllocations.RowCount := 0;
+        gAllocations.RowCount := Length(FItems);
+      finally
+        gAllocations.EndUpdate;
+      end;
+      gAllocationsResize(nil);
+      UpdateSummary;
+    end,
+    procedure(AErrorMsg: string)
+    begin
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
+
 
 procedure TfDispatch.UpdateSummary;
 var
@@ -176,7 +238,7 @@ begin
     lSummary.Text := Format('Available: %d | To dispatch: %d',
       [TotalAvailable, TargetAmount])
   else
-    lSummary.Text := Format('Selected: %d / %d (Available: %d)',
+    lSummary.Text := Format(MSG_UI_DISPATCH_SUMMARY_MANUAL,
       [ManualSum, TargetAmount, TotalAvailable]);
 end;
 
@@ -287,24 +349,45 @@ end;
 
 procedure TfDispatch.bDispatchClick(Sender: TObject);
 var
-  GoodId, BatchId: Integer;
+  LGoodId, LBatchId: Integer;
+  LUseFIFO: Boolean;
+  LAmountText: string;
+  LItems: TArray<TManualDispatchItem>;
+  LDispatchService: IDispatchService;
 begin
-  GoodId := GetSelectedGoodId;
-  BatchId := GetSelectedBatchId;
+  LGoodId := GetSelectedGoodId;
+  LBatchId := GetSelectedBatchId;
+  LUseFIFO := cbUseFIFO.IsChecked;
+  LAmountText := eAmount.Text;
+  LItems := Copy(FItems);
+  LDispatchService := FServices.Dispatch;
 
-  try
-    if cbUseFIFO.IsChecked then
-      FServices.Dispatch.DispatchFIFO(GoodId, eAmount.Text, BatchId)
-    else
-      FServices.Dispatch.DispatchManual(GoodId, eAmount.Text, FItems);
+  bDispatch.Enabled := False;
 
-    ShowMessage('Goods successfully dispatched!');
-    Nav.Pop;
-  except
-    on E: Exception do
-      ShowMessage(E.Message);
-  end;
+  RunAsync(
+    procedure
+    begin
+      if LUseFIFO then
+        LDispatchService.DispatchFIFO(LGoodId, LAmountText, LBatchId)
+      else
+        LDispatchService.DispatchManual(LGoodId, LAmountText, LItems);
+    end,
+
+    procedure
+    begin
+      bDispatch.Enabled := True;
+      ShowMessage(MSG_UI_DISPATCH_CREATED);
+      Nav.Pop;
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      bDispatch.Enabled := True;
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
+
 
 end.
 

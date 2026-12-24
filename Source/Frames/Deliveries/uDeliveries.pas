@@ -5,8 +5,8 @@ interface
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Controls.Presentation, FMX.StdCtrls,
-  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.ListBox, FMX.Dialogs,
-  uBaseFrame, uGoodItem, uWarehouseItem, uDeliveryModels, uMessages;
+  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.ListBox, FMX.Dialogs, uPlaceAvailabilityDto,
+  uBaseFrame, uGoodItem, uWarehouseItem, uDeliveryModels, uMessages, uServiceInterfaces;
 
 type
   TfDeliveries = class(TBaseFrame)
@@ -76,40 +76,65 @@ begin
 end;
 
 procedure TfDeliveries.LoadLookups;
+type
+  TLookupData = record
+    Goods: TArray<TGoodItem>;
+    Warehouses: TArray<TWarehouseItem>;
+  end;
 var
-  I, TargetIdx: Integer;
+  LGoodsService: IGoodsService;
+  LWarehousesService: IWarehousesService;
 begin
-  FGoods := FServices.Goods.GetAllGoods;
-  cbGoods.BeginUpdate;
-  try
-    cbGoods.Clear;
-    TargetIdx := -1;
-    for I := 0 to High(FGoods) do
+  LGoodsService := FServices.Goods;
+  LWarehousesService := FServices.Warehouses;
+
+  RunAsync<TLookupData>(
+    function: TLookupData
     begin
-      cbGoods.Items.Add(Format('%s (ID: %d)', [FGoods[I].Name, FGoods[I].Id]));
-      if FGoods[I].Id = FPreselectedGoodId then
-        TargetIdx := I;
-    end;
+      Result.Goods := LGoodsService.GetAllGoods;
+      Result.Warehouses := LWarehousesService.GetAllWarehouses;
+    end,
+    procedure(AData: TLookupData)
+    var
+      I, TargetIdx: Integer;
+    begin
+      FGoods := AData.Goods;
+      cbGoods.BeginUpdate;
+      try
+        cbGoods.Clear;
+        TargetIdx := -1;
+        for I := 0 to High(FGoods) do
+        begin
+          cbGoods.Items.Add(Format('%s (ID: %d)', [FGoods[I].Name, FGoods[I].Id]));
+          if FGoods[I].Id = FPreselectedGoodId then
+            TargetIdx := I;
+        end;
 
-    if TargetIdx >= 0 then
-      cbGoods.ItemIndex := TargetIdx
-    else if cbGoods.Count > 0 then
-      cbGoods.ItemIndex := 0;
-  finally
-    cbGoods.EndUpdate;
-  end;
+        if TargetIdx >= 0 then
+          cbGoods.ItemIndex := TargetIdx
+        else if cbGoods.Count > 0 then
+          cbGoods.ItemIndex := 0;
+      finally
+        cbGoods.EndUpdate;
+      end;
 
-  FWarehouses := FServices.Warehouses.GetAllWarehouses;
-  cbWarehouses.BeginUpdate;
-  try
-    cbWarehouses.Clear;
-    cbWarehouses.Items.Add('All Warehouses');
-    for I := 0 to High(FWarehouses) do
-      cbWarehouses.Items.Add(Format('%s (Cap: %d)', [FWarehouses[I].Name, FWarehouses[I].Capacity]));
-    cbWarehouses.ItemIndex := 0;
-  finally
-    cbWarehouses.EndUpdate;
-  end;
+      FWarehouses := AData.Warehouses;
+      cbWarehouses.BeginUpdate;
+      try
+        cbWarehouses.Clear;
+        cbWarehouses.Items.Add('All Warehouses');
+        for I := 0 to High(FWarehouses) do
+          cbWarehouses.Items.Add(Format('%s (Cap: %d)', [FWarehouses[I].Name, FWarehouses[I].Capacity]));
+        cbWarehouses.ItemIndex := 0;
+      finally
+        cbWarehouses.EndUpdate;
+      end;
+    end,
+    procedure(AErrorMsg: string)
+    begin
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
 
 function TfDeliveries.GetSelectedGoodId: Integer;
@@ -130,38 +155,64 @@ end;
 
 procedure TfDeliveries.LoadPlacesGrid;
 var
-  Item: TManualAllocationItem;
+  LWarehouseId: Integer;
+  LHideFull: Boolean;
+  LDeliveryService: IDeliveryService;
 begin
-  var AvailPlaces := FServices.Delivery.GetAvailablePlaces(GetSelectedWarehouseId);
-  var Allocations := TList<TManualAllocationItem>.Create;
-  try
-    for var Place in AvailPlaces do
+  LWarehouseId := GetSelectedWarehouseId;
+  LHideFull := cbHideFull.IsChecked;
+  LDeliveryService := FServices.Delivery;
+
+  RunAsync<TArray<TManualAllocationItem>>(
+    function: TArray<TManualAllocationItem>
+    var
+      AvailPlaces: TArray<TPlaceAvailabilityDto>;
+      Allocations: TList<TManualAllocationItem>;
+      Place: TPlaceAvailabilityDto;
+      Item: TManualAllocationItem;
     begin
-      if cbHideFull.IsChecked and (Place.FreeCapacity <= 0) then
-        Continue;
+      AvailPlaces := LDeliveryService.GetAvailablePlaces(LWarehouseId);
+      Allocations := TList<TManualAllocationItem>.Create;
+      try
+        for Place in AvailPlaces do
+        begin
+          if LHideFull and (Place.FreeCapacity <= 0) then
+            Continue;
 
-      Item.PlaceId := Place.PlaceId;
-      Item.WarehouseName := Place.WarehouseName;
-      Item.PlaceName := Place.PlaceName;
-      Item.FreeCapacity := Place.FreeCapacity;
-      Item.Amount := 0;
-      Allocations.Add(Item);
-    end;
+          Item.PlaceId := Place.PlaceId;
+          Item.WarehouseName := Place.WarehouseName;
+          Item.PlaceName := Place.PlaceName;
+          Item.FreeCapacity := Place.FreeCapacity;
+          Item.Amount := 0;
+          Allocations.Add(Item);
+        end;
 
-    FAllocations := Allocations.ToArray;
-  finally
-    Allocations.Free;
-  end;
+        Result := Allocations.ToArray;
+      finally
+        Allocations.Free;
+      end;
+    end,
 
-  gAllocations.BeginUpdate;
-  try
-    gAllocations.RowCount := 0;
-    gAllocations.RowCount := Length(FAllocations);
-  finally
-    gAllocations.EndUpdate;
-  end;
-  gAllocationsResize(nil);
-  UpdateSummary;
+    procedure(AItems: TArray<TManualAllocationItem>)
+    begin
+      FAllocations := AItems;
+
+      gAllocations.BeginUpdate;
+      try
+        gAllocations.RowCount := 0;
+        gAllocations.RowCount := Length(FAllocations);
+      finally
+        gAllocations.EndUpdate;
+      end;
+      gAllocationsResize(nil);
+      UpdateSummary;
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
 
 procedure TfDeliveries.UpdateSummary;
@@ -181,10 +232,10 @@ begin
     TargetAmount := 0;
 
   if cbAutoAllocate.IsChecked then
-    lSummary.Text := Format('Total free capacity: %d | Required: %d',
+    lSummary.Text := Format(MSG_UI_DELIVERY_SUMMARY_FIFO,
       [TotalFree, TargetAmount])
   else
-    lSummary.Text := Format('Allocated: %d / %d (Free capacity: %d)',
+    lSummary.Text := Format(MSG_UI_DELIVERY_SUMMARY_MANUAL,
       [ManualSum, TargetAmount, TotalFree]);
 end;
 
@@ -279,24 +330,45 @@ end;
 
 procedure TfDeliveries.bSaveDeliveryClick(Sender: TObject);
 var
-  GoodId, WarehouseId: Integer;
+  LGoodId, LWarehouseId: Integer;
+  LIsAuto: Boolean;
+  LAmountText: string;
+  LAllocations: TArray<TManualAllocationItem>;
+  LDeliveryService: IDeliveryService;
 begin
-  GoodId := GetSelectedGoodId;
-  WarehouseId := GetSelectedWarehouseId;
+  LGoodId := GetSelectedGoodId;
+  LWarehouseId := GetSelectedWarehouseId;
+  LIsAuto := cbAutoAllocate.IsChecked;
+  LAmountText := eAmount.Text;
+  LAllocations := Copy(FAllocations);
+  LDeliveryService := FServices.Delivery;
 
-  try
-    if cbAutoAllocate.IsChecked then
-      FServices.Delivery.CreateDeliveryAuto(GoodId, eAmount.Text, WarehouseId)
-    else
-      FServices.Delivery.CreateDeliveryManual(GoodId, eAmount.Text, FAllocations);
+  bSaveDelivery.Enabled := False;
 
-    ShowMessage('Delivery successfully created!');
-    Nav.Pop;
-  except
-    on E: Exception do
-      ShowMessage(E.Message);
-  end;
+  RunAsync(
+    procedure
+    begin
+      if LIsAuto then
+        LDeliveryService.CreateDeliveryAuto(LGoodId, LAmountText, LWarehouseId)
+      else
+        LDeliveryService.CreateDeliveryManual(LGoodId, LAmountText, LAllocations);
+    end,
+
+    procedure
+    begin
+      bSaveDelivery.Enabled := True;
+      ShowMessage(MSG_UI_DELIVERY_CREATED);
+      Nav.Pop;
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      bSaveDelivery.Enabled := True;
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
+
 
 end.
 

@@ -5,7 +5,7 @@ interface
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants, uDispatch,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Controls.Presentation, FMX.StdCtrls, uMovement,
-  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs, System.Generics.Defaults,
+  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs, System.Generics.Defaults, uServiceInterfaces,
   uBaseFrame, uHistory, uGoodItem, uMessages, FMX.ListBox, System.Generics.Collections, uGoodLocations;
 
 type
@@ -74,10 +74,23 @@ uses
   uNavigation, uWarehouses, uDeliveries, uGoodsService;
 
 procedure TfGoods.RefreshGrid;
+var
+  LGoodsService: IGoodsService;
 begin
-  FGoods := FServices.Goods.GetAllGoods;
-  ApplySort;
-  RedrawGrid;
+  LGoodsService := FServices.Goods;
+
+  RunAsync<TArray<TGoodItem>>(
+  function: TArray<TGoodItem>
+  begin
+    Result := LGoodsService.GetAllGoods;
+  end,
+
+  procedure(AItems: TArray<TGoodItem>)
+  begin
+    FGoods := AItems;
+    ApplySort;
+    RedrawGrid;
+  end);
 end;
 
 procedure TfGoods.ResetForm;
@@ -125,6 +138,9 @@ procedure TfGoods.bSaveClick(Sender: TObject);
 var
   GoodName: string;
   GoodCost: Currency;
+  LEditingId: Integer;
+  LCostText: string;
+  LGoodsService: IGoodsService;
 begin
   GoodName := Trim(eName.Text);
   if GoodName = '' then
@@ -141,19 +157,38 @@ begin
     Exit;
   end;
 
-  try
-    if FEditingId = 0 then
-      FServices.Goods.CreateGood(GoodName, eCost.Text)
-    else
-      FServices.Goods.UpdateGood(FEditingId, GoodName, eCost.Text);
+  LEditingId := FEditingId;
+  LCostText := eCost.Text;
+  LGoodsService := FServices.Goods;
 
-    RefreshGrid;
-    ResetForm;
-  except
-    on E: Exception do
-      ShowMessage(E.Message);
-  end;
+  bSave.Enabled := False;
+  bDelete.Enabled := False;
+
+  RunAsync(
+    procedure
+    begin
+      if LEditingId = 0 then
+        LGoodsService.CreateGood(GoodName, LCostText)
+      else
+        LGoodsService.UpdateGood(LEditingId, GoodName, LCostText);
+    end,
+
+    procedure
+    begin
+      bSave.Enabled := True;
+      RefreshGrid;
+      ResetForm;
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      bSave.Enabled := True;
+      bDelete.Enabled := (FEditingId <> 0);
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
+
 
 procedure TfGoods.bSortDirClick(Sender: TObject);
 begin
@@ -275,18 +310,37 @@ begin
 end;
 
 procedure TfGoods.bDeleteClick(Sender: TObject);
+var
+  LEditingId: Integer;
+  LGoodsService: IGoodsService;
 begin
   if FEditingId = 0 then
     Exit;
 
-  try
-    FServices.Goods.DeleteGood(FEditingId);
-    RefreshGrid;
-    ResetForm;
-  except
-    on E: Exception do
-      ShowMessage(E.Message);
-  end;
+  LEditingId := FEditingId;
+  LGoodsService := FServices.Goods;
+
+  bDelete.Enabled := False;
+  bSave.Enabled := False;
+
+  RunAsync(
+    procedure
+    begin
+      LGoodsService.DeleteGood(LEditingId);
+    end,
+    procedure
+    begin
+      bSave.Enabled := True;
+      RefreshGrid;
+      ResetForm;
+    end,
+    procedure(AErrorMsg: string)
+    begin
+      bSave.Enabled := True;
+      bDelete.Enabled := (FEditingId <> 0);
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
 
 procedure TfGoods.bDispatchClick(Sender: TObject);

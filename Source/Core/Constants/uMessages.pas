@@ -25,6 +25,7 @@ resourcestring
     'Warehouse capacity (%d) cannot be less than total capacity of its places (%d). Please reduce or delete excess places first.';
   MSG_WAREHOUSE_EXISTING_NAME     = 'A warehouse with the name "%s" already exists';
   MSG_UI_SELECT_WAREHOUSE_FIRST   = 'Please select a warehouse first.';
+  MSG_UI_WAREHOUSE_ALL            = 'All Source Warehouses';
 
   MSG_PLACE_EMPTY_NAME            = 'Place name cannot be empty.';
   MSG_PLACE_EXISTING_NAME         = 'A Place with the name "%s" already exists';
@@ -45,6 +46,10 @@ resourcestring
   MSG_DELIVERY_NOT_ENOUGH_SPACE   = 'Not enough free capacity. Required: %d, available: %d.';
   MSG_DELIVERY_PLACE_OVERFLOW     = 'Place "%s" does not have enough free capacity (requested: %d, free: %d).';
 
+  MSG_UI_DELIVERY_CREATED         = 'Delivery successfully created';
+  MSG_UI_DELIVERY_SUMMARY_FIFO    = 'Total free capacity: %d | Required: %d';
+  MSG_UI_DELIVERY_SUMMARY_MANUAL  = 'Allocated: %d / %d (Free capacity: %d)';
+
   MSG_MOVEMENT_INVALID_SOURCE     = 'Please select a valid stock item to move.';
   MSG_MOVEMENT_INVALID_DEST       = 'Please select a destination place.';
   MSG_MOVEMENT_SAME_PLACE         = 'Source and destination places must be different.';
@@ -53,6 +58,8 @@ resourcestring
   MSG_MOVEMENT_EXCEEDS_AVAILABLE  = 'Cannot move %d item(s): only %d available in the selected batch/place.';
   MSG_MOVEMENT_DEST_OVERFLOW      = 'Destination place "%s" does not have enough free capacity (requested: %d, free: %d).';
 
+  MSG_UI_MOVEMENT_CREATE          = 'Goods successfully moved';
+
   MSG_DISPATCH_INVALID_GOOD       = 'Please select a valid good to dispatch.';
   MSG_DISPATCH_INVALID_AMOUNT     = 'Dispatch amount must be greater than zero.';
   MSG_DISPATCH_AMOUNT_FORMAT      = 'Incorrect dispatch amount format. Please enter an integer.';
@@ -60,6 +67,12 @@ resourcestring
   MSG_DISPATCH_EMPTY_ALLOCATIONS  = 'Please specify amounts to dispatch or enable FIFO mode.';
   MSG_DISPATCH_ALLOC_MISMATCH     = 'Total selected amount (%d) does not match dispatch amount (%d).';
   MSG_DISPATCH_PLACE_EXCEEDED     = 'Cannot dispatch %d item(s) from "%s / %s" (Batch %s): only %d available.';
+
+  MSG_UI_DISPATCH_FIRMAT_CB_ITEM  = '%s (In stock: %d)';
+  MSG_UI_DISPATCH_ALL_BUTCHES_FIFO= 'All Batches (FIFO order)';
+  MSG_UI_DISPATCH_CREATED         = 'Goods successfully dispatched';
+  MSG_UI_DISPATCH_SUMMARY_FIFO    = 'Available: %d | To dispatch: %d';
+  MSG_UI_DISPATCH_SUMMARY_MANUAL  = 'Selected: %d / %d (Available: %d)';
   implementation
 
 end.

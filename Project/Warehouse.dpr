@@ -75,7 +75,6 @@ uses
   uSoftDeleteRepository in '..\Source\Data\Repositories\uSoftDeleteRepository.pas',
   uCompositionRoot in '..\Source\Core\uCompositionRoot.pas',
   uRepositoryInterfaces in '..\Source\Data\Repositories\uRepositoryInterfaces.pas',
-  TPlaceAvailabilityDto in '..\Source\Data\DTOs\TPlaceAvailabilityDto.pas',
   uPlaceAvailabilityDto in '..\Source\Data\DTOs\uPlaceAvailabilityDto.pas',
   uServiceInterfaces in '..\Source\Core\Services\uServiceInterfaces.pas',
   uAppServices in '..\Source\Core\Models\uAppServices.pas';

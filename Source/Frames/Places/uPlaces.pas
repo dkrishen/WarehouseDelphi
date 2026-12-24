@@ -5,7 +5,7 @@ interface
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Controls.Presentation, FMX.StdCtrls,
-  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs,
+  FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.Dialogs, uServiceInterfaces,
   uBaseFrame, uWarehouseItem, uPlaceItem, uMessages;
 
 type
@@ -56,25 +56,69 @@ uses
 
 procedure TfPlaces.UpdateHeaderInfo;
 var
-  UsedCap: Integer;
+  LWarehouseId: Integer;
+  LWarehouseName: string;
+  LWarehouseCapacity: Integer;
+  LPlacesService: IPlacesService;
 begin
-  UsedCap := FServices.Places.GetUsedCapacity(FWarehouse.Id);
-  lWarehouseInfo.Text := Format('%s (Capacity: %d / %d)',
-    [FWarehouse.Name, UsedCap, FWarehouse.Capacity]);
+  LWarehouseId := FWarehouse.Id;
+  LWarehouseName := FWarehouse.Name;
+  LWarehouseCapacity := FWarehouse.Capacity;
+  LPlacesService := FServices.Places;
+
+  RunAsync<Integer>(
+    function: Integer
+    begin
+      Result := LPlacesService.GetUsedCapacity(LWarehouseId);
+    end,
+
+    procedure(AUsedCap: Integer)
+    begin
+      lWarehouseInfo.Text := Format('%s (Capacity: %d / %d)',
+        [LWarehouseName, AUsedCap, LWarehouseCapacity]);
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
 
 procedure TfPlaces.RefreshGrid;
+var
+  LWarehouseId: Integer;
+  LPlacesService: IPlacesService;
 begin
-  FPlaces := FServices.Places.GetPlacesByWarehouse(FWarehouse.Id);
-  gPlaces.BeginUpdate;
-  try
-    gPlaces.RowCount := 0;
-    gPlaces.RowCount := Length(FPlaces);
-  finally
-    gPlaces.EndUpdate;
-  end;
-  gPlacesResize(nil);
-  UpdateHeaderInfo;
+  LWarehouseId := FWarehouse.Id;
+  LPlacesService := FServices.Places;
+
+  RunAsync<TArray<TPlaceItem>>(
+    function: TArray<TPlaceItem>
+    begin
+      Result := LPlacesService.GetPlacesByWarehouse(LWarehouseId);
+    end,
+
+    procedure(AItems: TArray<TPlaceItem>)
+    begin
+      FPlaces := AItems;
+
+      gPlaces.BeginUpdate;
+      try
+        gPlaces.RowCount := 0;
+        gPlaces.RowCount := Length(FPlaces);
+      finally
+        gPlaces.EndUpdate;
+      end;
+      gPlacesResize(nil);
+      UpdateHeaderInfo;
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
 
 procedure TfPlaces.ResetForm;
@@ -91,7 +135,6 @@ end;
 
 procedure TfPlaces.OnEnter(const AParams: TValue);
 begin
-  Name := 'Places';
   if not AParams.IsEmpty then
     FWarehouse := AParams.AsType<TWarehouseItem>;
 
@@ -118,11 +161,14 @@ begin
   pPlaces.Visible := True;
   gPlacesResize(nil);
 end;
-
 procedure TfPlaces.bSaveClick(Sender: TObject);
 var
   PlaceName: string;
   PlaceCapacity: Integer;
+  LEditingId: Integer;
+  LWarehouseId: Integer;
+  LCapacityText: string;
+  LPlacesService: IPlacesService;
 begin
   PlaceName := Trim(eName.Text);
   if PlaceName = '' then
@@ -139,19 +185,39 @@ begin
     Exit;
   end;
 
-  try
-    if FEditingId = 0 then
-      FServices.Places.CreatePlace(FWarehouse.Id, PlaceName, eCapacity.Text)
-    else
-      FServices.Places.UpdatePlace(FEditingId, FWarehouse.Id, PlaceName, eCapacity.Text);
+  LEditingId := FEditingId;
+  LWarehouseId := FWarehouse.Id;
+  LCapacityText := eCapacity.Text;
+  LPlacesService := FServices.Places;
 
-    RefreshGrid;
-    ResetForm;
-  except
-    on E: Exception do
-      ShowMessage(E.Message);
-  end;
+  bSave.Enabled := False;
+  bDelete.Enabled := False;
+
+  RunAsync(
+    procedure
+    begin
+      if LEditingId = 0 then
+        LPlacesService.CreatePlace(LWarehouseId, PlaceName, LCapacityText)
+      else
+        LPlacesService.UpdatePlace(LEditingId, LWarehouseId, PlaceName, LCapacityText);
+    end,
+
+    procedure
+    begin
+      bSave.Enabled := True;
+      RefreshGrid;
+      ResetForm;
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      bSave.Enabled := True;
+      bDelete.Enabled := (FEditingId <> 0);
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
+
 
 procedure TfPlaces.bAddClick(Sender: TObject);
 begin
@@ -172,18 +238,39 @@ begin
 end;
 
 procedure TfPlaces.bDeleteClick(Sender: TObject);
+var
+  LEditingId: Integer;
+  LPlacesService: IPlacesService;
 begin
   if FEditingId = 0 then
     Exit;
 
-  try
-    FServices.Places.DeletePlace(FEditingId);
-    RefreshGrid;
-    ResetForm;
-  except
-    on E: Exception do
-      ShowMessage(E.Message);
-  end;
+  LEditingId := FEditingId;
+  LPlacesService := FServices.Places;
+
+  bDelete.Enabled := False;
+  bSave.Enabled := False;
+
+  RunAsync(
+    procedure
+    begin
+      LPlacesService.DeletePlace(LEditingId);
+    end,
+
+    procedure
+    begin
+      bSave.Enabled := True;
+      RefreshGrid;
+      ResetForm;
+    end,
+
+    procedure(AErrorMsg: string)
+    begin
+      bSave.Enabled := True;
+      bDelete.Enabled := (FEditingId <> 0);
+      ShowMessage(AErrorMsg);
+    end
+  );
 end;
 
 procedure TfPlaces.gPlacesGetValue(Sender: TObject; const ACol, ARow: Integer;
