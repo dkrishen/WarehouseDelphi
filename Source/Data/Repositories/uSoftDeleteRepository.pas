@@ -9,14 +9,14 @@ uses
 type
   TSoftDeleteRepository<T: TSoftDeletableEntity> = class(TBaseRepository<T>)
   public
-    class procedure Delete(AId: Integer); override;
-    class function GetAll: TArray<T>; override;
-    class function ExistsByName(const AName: string; AExcludeId: Integer = 0): Boolean;
+    procedure Delete(AId: Integer); override;
+    function GetAll: TArray<T>; override;
+    function ExistsByName(const AName: string; AExcludeId: Integer = 0): Boolean;
   end;
 
 implementation
 
-class procedure TSoftDeleteRepository<T>.Delete(AId: Integer);
+procedure TSoftDeleteRepository<T>.Delete(AId: Integer);
 var
   SQL: string;
 begin
@@ -37,7 +37,7 @@ begin
   );
 end;
 
-class function TSoftDeleteRepository<T>.GetAll: TArray<T>;
+function TSoftDeleteRepository<T>.GetAll: TArray<T>;
 var
   SQL: string;
 begin
@@ -45,7 +45,7 @@ begin
   Result := ExecuteQueryList(SQL, nil);
 end;
 
-class function TSoftDeleteRepository<T>.ExistsByName(const AName: string; AExcludeId: Integer = 0): Boolean;
+function TSoftDeleteRepository<T>.ExistsByName(const AName: string; AExcludeId: Integer = 0): Boolean;
 var
   SQL: string;
 begin

@@ -77,7 +77,7 @@ end;
 
 procedure TfHistory.RefreshGrid;
 begin
-  FItems := TStockMovementsService.GetHistory(GetSelectedOperationFilter);
+  FItems := FServices.StockMovements.GetHistory(GetSelectedOperationFilter);
   gHistory.BeginUpdate;
   try
     gHistory.RowCount := 0;

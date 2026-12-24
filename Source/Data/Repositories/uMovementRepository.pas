@@ -4,26 +4,35 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, FireDAC.Comp.Client,
-  FireDAC.Stan.Param, Data.DB, uDbConnection, uMovementDto, uMessages;
+  FireDAC.Stan.Param, Data.DB, uDbConnection, uMovementDto, uMessages, uRepositoryInterfaces;
 
 type
-  TMovementRepository = class
+  TMovementRepository = class(TInterfacedObject, IMovementRepository)
+  private
+    FDbManager: IDbManager;
   public
-    class function GetAvailableAllocations(AWarehouseId: Integer = 0): TArray<TStockAllocationRow>;
-    class function GetAllocationById(AAllocationId: Integer; out ARow: TStockAllocationRow): Boolean;
-    class procedure MoveAllocation(ASourceAllocationId, ABatchId, ADestPlaceId, AMoveAmount: Integer);
+    function GetAvailableAllocations(AWarehouseId: Integer = 0): TArray<TStockAllocationRow>;
+    function GetAllocationById(AAllocationId: Integer; out ARow: TStockAllocationRow): Boolean;
+    procedure MoveAllocation(ASourceAllocationId, ABatchId, ADestPlaceId, AMoveAmount: Integer);
+    constructor Create(const ADbManager: IDbManager);
   end;
 
 implementation
 
-class function TMovementRepository.GetAvailableAllocations(
+constructor TMovementRepository.Create(const ADbManager: IDbManager);
+begin
+  inherited Create;
+  FDbManager := ADbManager;
+end;
+
+function TMovementRepository.GetAvailableAllocations(
   AWarehouseId: Integer): TArray<TStockAllocationRow>;
 var
   ShouldFree: Boolean;
   Row: TStockAllocationRow;
 begin
   var List := TList<TStockAllocationRow>.Create;
-  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Conn := FDbManager.CreateConnection(ShouldFree);
   var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
@@ -69,13 +78,13 @@ begin
   end;
 end;
 
-class function TMovementRepository.GetAllocationById(AAllocationId: Integer;
+function TMovementRepository.GetAllocationById(AAllocationId: Integer;
   out ARow: TStockAllocationRow): Boolean;
 var
   ShouldFree: Boolean;
 begin
   ARow := Default(TStockAllocationRow);
-  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Conn := FDbManager.CreateConnection(ShouldFree);
   var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
@@ -115,12 +124,12 @@ begin
   end;
 end;
 
-class procedure TMovementRepository.MoveAllocation(ASourceAllocationId, ABatchId,
+procedure TMovementRepository.MoveAllocation(ASourceAllocationId, ABatchId,
   ADestPlaceId, AMoveAmount: Integer);
 var
   ShouldFree: Boolean;
 begin
-  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Conn := FDbManager.CreateConnection(ShouldFree);
   var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;

@@ -49,7 +49,7 @@ begin
   IsGrouped := cbGroupByBatches.IsChecked;
   colBatchId.Visible := not IsGrouped;
 
-  FLocations := TGoodsService.GetGoodLocations(FGood.Id, IsGrouped);
+  FLocations := FServices.Goods.GetGoodLocations(FGood.Id, IsGrouped);
 
   TotalStored := 0;
   for Item in FLocations do

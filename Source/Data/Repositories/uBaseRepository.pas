@@ -7,32 +7,42 @@ uses
   FireDAC.Stan.Param, Data.DB, uDbConnection, uBaseEntity, uMessages, System.Rtti;
 
 type
-  TBaseRepository<T: TBaseEntity> = class
+  TBaseRepository<T: TBaseEntity> = class(TInterfacedObject)
   protected
-    class function GetTableName: string; virtual; abstract;
-    class function GetSelectColumns: string; virtual; abstract;
-    class function MapRowToEntity(AQuery: TFDQuery): T; virtual; abstract;
+    FDbManager: IDbManager;
 
-    class procedure ExecuteCommand(const ASQL: string; const ASetParams: TProc<TFDParams>);
-    class function ExecuteInsert(const ASQL: string; const ASetParams: TProc<TFDParams>): Integer;
-    class function ExecuteQueryList(const ASQL: string; const ASetParams: TProc<TFDParams>): TArray<T>;
-    class function ExecuteScalar<T>(const ASQL: string; AParamBinder: TProc<TFDParams> = nil): T;
+    function GetTableName: string; virtual; abstract;
+    function GetSelectColumns: string; virtual; abstract;
+    function MapRowToEntity(AQuery: TFDQuery): T; virtual; abstract;
+
+    procedure ExecuteCommand(const ASQL: string; const ASetParams: TProc<TFDParams>);
+    function ExecuteInsert(const ASQL: string; const ASetParams: TProc<TFDParams>): Integer;
+    function ExecuteQueryList(const ASQL: string; const ASetParams: TProc<TFDParams>): TArray<T>;
+    function ExecuteScalar<TResult>(const ASQL: string; AParamBinder: TProc<TFDParams> = nil): TResult;
   public
-    class function GetAll: TArray<T>; virtual;
-    class function GetById(AId: Integer; out AEntity: T): Boolean; virtual;
-    class procedure Delete(AId: Integer); virtual;
+    constructor Create(const ADbManager: IDbManager);
+
+    function GetAll: TArray<T>; virtual;
+    function GetById(AId: Integer; out AEntity: T): Boolean; virtual;
+    procedure Delete(AId: Integer); virtual;
   end;
 
 implementation
 
-class procedure TBaseRepository<T>.ExecuteCommand(const ASQL: string;
+constructor TBaseRepository<T>.Create(const ADbManager: IDbManager);
+begin
+  inherited Create;
+  FDbManager := ADbManager;
+end;
+
+procedure TBaseRepository<T>.ExecuteCommand(const ASQL: string;
   const ASetParams: TProc<TFDParams>);
 var
   Conn: TFDConnection;
   Query: TFDQuery;
   ShouldFree: Boolean;
 begin
-  Conn := TDbManager.CreateConnection(ShouldFree);
+  Conn := FDbManager.CreateConnection(ShouldFree);
   Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
@@ -47,14 +57,14 @@ begin
   end;
 end;
 
-class function TBaseRepository<T>.ExecuteInsert(const ASQL: string;
+function TBaseRepository<T>.ExecuteInsert(const ASQL: string;
   const ASetParams: TProc<TFDParams>): Integer;
 var
   Conn: TFDConnection;
   Query: TFDQuery;
   ShouldFree: Boolean;
 begin
-  Conn := TDbManager.CreateConnection(ShouldFree);
+  Conn := FDbManager.CreateConnection(ShouldFree);
   Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
@@ -71,16 +81,16 @@ begin
   end;
 end;
 
-class function TBaseRepository<T>.ExecuteScalar<T>(const ASQL: string; AParamBinder: TProc<TFDParams>): T;
+function TBaseRepository<T>.ExecuteScalar<TResult>(const ASQL: string; AParamBinder: TProc<TFDParams>): TResult;
 var
   Conn: TFDConnection;
   Query: TFDQuery;
   RawValue: Variant;
   ShouldFree: Boolean;
 begin
-  Result := Default(T);
+  Result := Default(TResult);
 
-  Conn := TDbManager.CreateConnection(ShouldFree);
+  Conn := FDbManager.CreateConnection(ShouldFree);
   Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
@@ -93,7 +103,7 @@ begin
     if not Query.IsEmpty and not Query.Fields[0].IsNull then
     begin
       RawValue := Query.Fields[0].Value;
-      Result := TValue.FromVariant(RawValue).AsType<T>;
+      Result := TValue.FromVariant(RawValue).AsType<TResult>;
     end;
   finally
     Query.Free;
@@ -101,7 +111,7 @@ begin
   end;
 end;
 
-class function TBaseRepository<T>.ExecuteQueryList(const ASQL: string;
+function TBaseRepository<T>.ExecuteQueryList(const ASQL: string;
   const ASetParams: TProc<TFDParams>): TArray<T>;
 var
   Conn: TFDConnection;
@@ -111,7 +121,7 @@ var
   ShouldFree: Boolean;
 begin
   List := TObjectList<T>.Create(False);
-  Conn := TDbManager.CreateConnection(ShouldFree);
+  Conn := FDbManager.CreateConnection(ShouldFree);
   Query := TFDQuery.Create(nil);
   try
     try
@@ -141,7 +151,7 @@ begin
   end;
 end;
 
-class function TBaseRepository<T>.GetAll: TArray<T>;
+function TBaseRepository<T>.GetAll: TArray<T>;
 var
   SQL: string;
 begin
@@ -149,7 +159,7 @@ begin
   Result := ExecuteQueryList(SQL, nil);
 end;
 
-class function TBaseRepository<T>.GetById(AId: Integer; out AEntity: T): Boolean;
+function TBaseRepository<T>.GetById(AId: Integer; out AEntity: T): Boolean;
 var
   SQL: string;
   Items: TArray<T>;
@@ -168,7 +178,7 @@ begin
     AEntity := Items[0];
 end;
 
-class procedure TBaseRepository<T>.Delete(AId: Integer);
+procedure TBaseRepository<T>.Delete(AId: Integer);
 var
   SQL: string;
 begin

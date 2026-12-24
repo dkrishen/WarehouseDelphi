@@ -58,14 +58,14 @@ procedure TfPlaces.UpdateHeaderInfo;
 var
   UsedCap: Integer;
 begin
-  UsedCap := TPlacesService.GetUsedCapacity(FWarehouse.Id);
+  UsedCap := FServices.Places.GetUsedCapacity(FWarehouse.Id);
   lWarehouseInfo.Text := Format('%s (Capacity: %d / %d)',
     [FWarehouse.Name, UsedCap, FWarehouse.Capacity]);
 end;
 
 procedure TfPlaces.RefreshGrid;
 begin
-  FPlaces := TPlacesService.GetPlacesByWarehouse(FWarehouse.Id);
+  FPlaces := FServices.Places.GetPlacesByWarehouse(FWarehouse.Id);
   gPlaces.BeginUpdate;
   try
     gPlaces.RowCount := 0;
@@ -141,9 +141,9 @@ begin
 
   try
     if FEditingId = 0 then
-      TPlacesService.CreatePlace(FWarehouse.Id, PlaceName, eCapacity.Text)
+      FServices.Places.CreatePlace(FWarehouse.Id, PlaceName, eCapacity.Text)
     else
-      TPlacesService.UpdatePlace(FEditingId, FWarehouse.Id, PlaceName, eCapacity.Text);
+      FServices.Places.UpdatePlace(FEditingId, FWarehouse.Id, PlaceName, eCapacity.Text);
 
     RefreshGrid;
     ResetForm;
@@ -177,7 +177,7 @@ begin
     Exit;
 
   try
-    TPlacesService.DeletePlace(FEditingId);
+    FServices.Places.DeletePlace(FEditingId);
     RefreshGrid;
     ResetForm;
   except

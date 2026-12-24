@@ -75,7 +75,7 @@ uses
 
 procedure TfGoods.RefreshGrid;
 begin
-  FGoods := TGoodsService.GetAllGoods;
+  FGoods := FServices.Goods.GetAllGoods;
   ApplySort;
   RedrawGrid;
 end;
@@ -143,9 +143,9 @@ begin
 
   try
     if FEditingId = 0 then
-      TGoodsService.CreateGood(GoodName, eCost.Text)
+      FServices.Goods.CreateGood(GoodName, eCost.Text)
     else
-      TGoodsService.UpdateGood(FEditingId, GoodName, eCost.Text);
+      FServices.Goods.UpdateGood(FEditingId, GoodName, eCost.Text);
 
     RefreshGrid;
     ResetForm;
@@ -280,7 +280,7 @@ begin
     Exit;
 
   try
-    TGoodsService.DeleteGood(FEditingId);
+    FServices.Goods.DeleteGood(FEditingId);
     RefreshGrid;
     ResetForm;
   except

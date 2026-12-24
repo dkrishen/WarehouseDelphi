@@ -242,6 +242,11 @@
         </DCCReference>
         <DCCReference Include="..\Source\Data\Entities\uSoftDeletableEntity.pas"/>
         <DCCReference Include="..\Source\Data\Repositories\uSoftDeleteRepository.pas"/>
+        <DCCReference Include="..\Source\Core\uCompositionRoot.pas"/>
+        <DCCReference Include="..\Source\Data\Repositories\uRepositoryInterfaces.pas"/>
+        <DCCReference Include="..\Source\Data\DTOs\uPlaceAvailabilityDto.pas"/>
+        <DCCReference Include="..\Source\Core\Services\uServiceInterfaces.pas"/>
+        <DCCReference Include="..\Source\Core\Models\uAppServices.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

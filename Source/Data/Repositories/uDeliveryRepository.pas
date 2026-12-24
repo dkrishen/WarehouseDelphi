@@ -3,44 +3,36 @@ unit uDeliveryRepository;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, FireDAC.Comp.Client,
-  FireDAC.Stan.Param, Data.DB, uDbConnection, uBatchEntity, uBatchAllocationEntity;
+  System.SysUtils, System.Generics.Collections, FireDAC.Comp.Client, uRepositoryInterfaces,
+  FireDAC.Stan.Param, Data.DB, uDbConnection, uBatchEntity, uBatchAllocationEntity, uPlaceAvailabilityDto;
 
 type
-  TPlaceAvailability = record
-    PlaceId: Integer;
-    WarehouseId: Integer;
-    WarehouseName: string;
-    PlaceName: string;
-    TotalCapacity: Integer;
-    UsedAmount: Integer;
-    function FreeCapacity: Integer;
-  end;
-
-  TDeliveryRepository = class
+  TDeliveryRepository = class(TInterfacedObject, IDeliveryRepository)
+  private
+    FDbManager: IDbManager;
   public
-    class function GetPlacesAvailability(AWarehouseId: Integer = 0): TArray<TPlaceAvailability>;
-    class function CreateDeliveryTransaction(const ABatch: TBatchEntity;
+    function GetPlacesAvailability(AWarehouseId: Integer = 0): TArray<TPlaceAvailabilityDto>;
+    function CreateDeliveryTransaction(const ABatch: TBatchEntity;
       const AAllocations: TArray<TBatchAllocationEntity>): Integer;
-      class function SaveBatchWithAllocations(const ABatch: TBatchEntity;
-  const AAllocations: TArray<TBatchAllocationEntity>): Integer;
+    function SaveBatchWithAllocations(const ABatch: TBatchEntity;
+      const AAllocations: TArray<TBatchAllocationEntity>): Integer;
+    constructor Create(const ADbManager: IDbManager);
   end;
 
 implementation
 
-function TPlaceAvailability.FreeCapacity: Integer;
+constructor TDeliveryRepository.Create(const ADbManager: IDbManager);
 begin
-  Result := TotalCapacity - UsedAmount;
-  if Result < 0 then
-    Result := 0;
+  inherited Create;
+  FDbManager := ADbManager;
 end;
 
-class function TDeliveryRepository.GetPlacesAvailability(AWarehouseId: Integer): TArray<TPlaceAvailability>;
+function TDeliveryRepository.GetPlacesAvailability(AWarehouseId: Integer): TArray<TPlaceAvailabilityDto>;
 var
-  Item: TPlaceAvailability;
+  Item: TPlaceAvailabilityDto;
 begin
-  var List := TList<TPlaceAvailability>.Create;
-  var Conn := TDbManager.CreateConnection;
+  var List := TList<TPlaceAvailabilityDto>.Create;
+  var Conn := FDbManager.CreateConnection;
   var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
@@ -78,12 +70,12 @@ begin
   end;
 end;
 
-class function TDeliveryRepository.CreateDeliveryTransaction(const ABatch: TBatchEntity;
-  const AAllocations: TArray<TBatchAllocationEntity>): Integer;
+function TDeliveryRepository.CreateDeliveryTransaction(const ABatch: TBatchEntity;
+      const AAllocations: TArray<TBatchAllocationEntity>): Integer;
 var
   Alloc: TBatchAllocationEntity;
 begin
-  var Conn := TDbManager.CreateConnection;
+  var Conn := FDbManager.CreateConnection;
   var Query := TFDQuery.Create(nil);
   try
     Conn.Connected := True;
@@ -130,13 +122,13 @@ begin
   end;
 end;
 
-class function TDeliveryRepository.SaveBatchWithAllocations(const ABatch: TBatchEntity;
+function TDeliveryRepository.SaveBatchWithAllocations(const ABatch: TBatchEntity;
   const AAllocations: TArray<TBatchAllocationEntity>): Integer;
 var
   ShouldFree: Boolean;
   Alloc: TBatchAllocationEntity;
 begin
-  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Conn := FDbManager.CreateConnection(ShouldFree);
   var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;

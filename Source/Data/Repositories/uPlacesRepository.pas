@@ -4,36 +4,36 @@ interface
 
 uses
   System.SysUtils, FireDAC.Comp.Client, FireDAC.Stan.Param, Data.DB,
-  uSoftDeleteRepository, uDbConnection, uPlaceEntity, uMessages;
+  uSoftDeleteRepository, uDbConnection, uPlaceEntity, uMessages, uRepositoryInterfaces;
 
 type
-  TPlacesRepository = class(TSoftDeleteRepository<TPlaceEntity>)
+  TPlacesRepository = class(TSoftDeleteRepository<TPlaceEntity>, IPlacesRepository)
   protected
-    class function GetTableName: string; override;
-    class function GetSelectColumns: string; override;
-    class function MapRowToEntity(AQuery: TFDQuery): TPlaceEntity; override;
+    function GetTableName: string; override;
+    function GetSelectColumns: string; override;
+    function MapRowToEntity(AQuery: TFDQuery): TPlaceEntity; override;
   public
-    class function GetByWarehouseId(AWarehouseId: Integer): TArray<TPlaceEntity>;
-    class function GetTotalCapacityByWarehouse(AWarehouseId: Integer; AExcludePlaceId: Integer = 0): Integer;
-    class function Add(const AEntity: TPlaceEntity): Integer;
-    class function GetStoredGoodsAmount(APlaceId: Integer): Integer;
-    class procedure Update(const AEntity: TPlaceEntity);
-    class procedure DeleteByWarehouseId(AWarehouseId: Integer);
+    function GetByWarehouseId(AWarehouseId: Integer): TArray<TPlaceEntity>;
+    function GetTotalCapacityByWarehouse(AWarehouseId: Integer; AExcludePlaceId: Integer = 0): Integer;
+    function Add(const AEntity: TPlaceEntity): Integer;
+    function GetStoredGoodsAmount(APlaceId: Integer): Integer;
+    procedure Update(const AEntity: TPlaceEntity);
+    procedure DeleteByWarehouseId(AWarehouseId: Integer);
   end;
 
 implementation
 
-class function TPlacesRepository.GetTableName: string;
+function TPlacesRepository.GetTableName: string;
 begin
   Result := 'Places';
 end;
 
-class function TPlacesRepository.GetSelectColumns: string;
+function TPlacesRepository.GetSelectColumns: string;
 begin
   Result := 'Id, WarehouseId, Name, Capacity';
 end;
 
-class function TPlacesRepository.MapRowToEntity(AQuery: TFDQuery): TPlaceEntity;
+function TPlacesRepository.MapRowToEntity(AQuery: TFDQuery): TPlaceEntity;
 begin
   Result := TPlaceEntity.Create;
   Result.Id := AQuery.FieldByName('Id').AsInteger;
@@ -42,7 +42,7 @@ begin
   Result.Capacity := AQuery.FieldByName('Capacity').AsInteger;
 end;
 
-class function TPlacesRepository.GetByWarehouseId(AWarehouseId: Integer): TArray<TPlaceEntity>;
+function TPlacesRepository.GetByWarehouseId(AWarehouseId: Integer): TArray<TPlaceEntity>;
 begin
   var SQL := Format('SELECT %s FROM %s WHERE WarehouseId = :WarehouseId AND IsDeleted = 0 ORDER BY Id',
     [GetSelectColumns, GetTableName]);
@@ -54,10 +54,10 @@ begin
   );
 end;
 
-class function TPlacesRepository.GetTotalCapacityByWarehouse(AWarehouseId: Integer;
+function TPlacesRepository.GetTotalCapacityByWarehouse(AWarehouseId: Integer;
   AExcludePlaceId: Integer): Integer;
 begin
-  var Conn := TDbManager.CreateConnection;
+  var Conn := fDbManager.CreateConnection;
   var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
@@ -77,7 +77,7 @@ begin
   end;
 end;
 
-class function TPlacesRepository.Add(const AEntity: TPlaceEntity): Integer;
+function TPlacesRepository.Add(const AEntity: TPlaceEntity): Integer;
 begin
   Result := ExecuteInsert(
     'INSERT INTO Places (WarehouseId, Name, Capacity) VALUES (:WarehouseId, :Name, :Capacity)',
@@ -90,7 +90,7 @@ begin
   );
 end;
 
-class procedure TPlacesRepository.Update(const AEntity: TPlaceEntity);
+procedure TPlacesRepository.Update(const AEntity: TPlaceEntity);
 begin
   if AEntity.Id <= 0 then
     raise Exception.Create(MSG_INVALID_ENTITY_ID);
@@ -106,9 +106,9 @@ begin
   );
 end;
 
-class function TPlacesRepository.GetStoredGoodsAmount(APlaceId: Integer): Integer;
+function TPlacesRepository.GetStoredGoodsAmount(APlaceId: Integer): Integer;
 begin
-  var Conn := TDbManager.CreateConnection;
+  var Conn := FDbManager.CreateConnection;
   var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
@@ -127,7 +127,7 @@ begin
   end;
 end;
 
-class procedure TPlacesRepository.DeleteByWarehouseId(AWarehouseId: Integer);
+procedure TPlacesRepository.DeleteByWarehouseId(AWarehouseId: Integer);
 var
   SQL: string;
 begin

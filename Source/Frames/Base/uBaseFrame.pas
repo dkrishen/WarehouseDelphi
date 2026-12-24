@@ -3,23 +3,30 @@ unit uBaseFrame;
 interface
 
 uses
-  System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants, 
-  FMX.Types, FMX.Graphics, FMX.Controls, FMX.Forms, FMX.Dialogs, FMX.StdCtrls, System.Rtti;
+  System.SysUtils, System.Classes, System.Rtti,
+  FMX.Types, FMX.Controls, FMX.Forms, uAppServices;
 
 type
   TBaseFrame = class(TFrame)
-
+  protected
+    FServices: TAppServices;
   public
+    procedure Init(const AServices: TAppServices); virtual;
     procedure OnEnter(const AParams: TValue); virtual;
     procedure OnResume; virtual;
   end;
 
-    TBaseFrameClass = class of TBaseFrame;
+  TBaseFrameClass = class of TBaseFrame;
 
 
 implementation
 
 {$R *.fmx}
+
+procedure TBaseFrame.Init(const AServices: TAppServices);
+begin
+  FServices := AServices;
+end;
 
 procedure TBaseFrame.OnEnter(const AParams: TValue);
 begin

@@ -4,20 +4,29 @@ interface
 
 uses
   System.SysUtils, uGoodItem, uGoodEntity, uGoodMapper, uGoodsRepository, uMessages,
-  uGoodValidator, uGoodStockDto, uGoodLocationDto, uGoodLocationItem;
+  uGoodValidator, uGoodStockDto, uGoodLocationDto, uGoodLocationItem, uServiceInterfaces, uRepositoryInterfaces;
 
 type
-  TGoodsService = class
+  TGoodsService = class(TInterfacedObject, IGoodsService)
+  private
+    FGoodsRepository: IGoodsRepository;
   public
-    class function GetAllGoods: TArray<TGoodItem>;
-    class function GetGoodById(AId: Integer; out AItem: TGoodItem): Boolean;
-    class function CreateGood(const AName, ACostText: string): Integer;
-    class procedure UpdateGood(AId: Integer; const AName, ACostText: string);
-    class procedure DeleteGood(AId: Integer);
-    class function GetGoodLocations(AGoodId: Integer; AGroupByBatches: Boolean): TArray<TGoodLocationItem>;
+    function GetAllGoods: TArray<TGoodItem>;
+    function GetGoodById(AId: Integer; out AItem: TGoodItem): Boolean;
+    function CreateGood(const AName, ACostText: string): Integer;
+    procedure UpdateGood(AId: Integer; const AName, ACostText: string);
+    procedure DeleteGood(AId: Integer);
+    function GetGoodLocations(AGoodId: Integer; AGroupByBatches: Boolean): TArray<TGoodLocationItem>;
+    constructor Create(const AGoodsRepository: IGoodsRepository);
   end;
 
 implementation
+
+constructor TGoodsService.Create(const AGoodsRepository: IGoodsRepository);
+begin
+  inherited Create;
+  FGoodsRepository := AGoodsRepository;
+end;
 
 function ParseCost(const ACostText: string): Currency;
 begin
@@ -27,18 +36,18 @@ begin
     raise Exception.Create(MSG_GOOD_INVALID_COST);
 end;
 
-class function TGoodsService.GetAllGoods: TArray<TGoodItem>;
+function TGoodsService.GetAllGoods: TArray<TGoodItem>;
 begin
-  var Rows := TGoodsRepository.GetAllWithStock;
+  var Rows := FGoodsRepository.GetAllWithStock;
   Result := TGoodMapper.StockRowsToItemArray(Rows);
 end;
 
-class function TGoodsService.GetGoodById(AId: Integer; out AItem: TGoodItem): Boolean;
+function TGoodsService.GetGoodById(AId: Integer; out AItem: TGoodItem): Boolean;
 var
   Entity: TGoodEntity;
 begin
   AItem := Default(TGoodItem);
-  Result := TGoodsRepository.GetById(AId, Entity);
+  Result := FGoodsRepository.GetById(AId, Entity);
   if Result then
   begin
     try
@@ -49,7 +58,7 @@ begin
   end;
 end;
 
-class function TGoodsService.CreateGood(const AName, ACostText: string): Integer;
+function TGoodsService.CreateGood(const AName, ACostText: string): Integer;
 var
   Entity: TGoodEntity;
 begin
@@ -57,41 +66,41 @@ begin
   try
     TGoodValidator.Validate(Entity);
     TGoodValidator.ValidateNameUnique(
-      TGoodsRepository.ExistsByName(Entity.Name),
+      FGoodsRepository.ExistsByName(Entity.Name),
       Entity.Name
     );
-    Result := TGoodsRepository.Add(Entity);
+    Result := FGoodsRepository.Add(Entity);
   finally
     Entity.Free;
   end;
 end;
 
-class procedure TGoodsService.UpdateGood(AId: Integer; const AName, ACostText: string);
+procedure TGoodsService.UpdateGood(AId: Integer; const AName, ACostText: string);
 begin
   var Entity := TGoodEntity.Create(AName, ParseCost(ACostText), AId);
   try
     TGoodValidator.ValidateForUpdate(Entity);
     TGoodValidator.ValidateNameUnique(
-      TGoodsRepository.ExistsByName(Entity.Name),
+      FGoodsRepository.ExistsByName(Entity.Name),
       Entity.Name
     );
-    TGoodsRepository.Update(Entity);
+    FGoodsRepository.Update(Entity);
   finally
     Entity.Free;
   end;
 end;
 
-class procedure TGoodsService.DeleteGood(AId: Integer);
+procedure TGoodsService.DeleteGood(AId: Integer);
 begin
   TGoodValidator.ValidateId(AId);
-  TGoodsRepository.Delete(AId);
+  FGoodsRepository.Delete(AId);
 end;
 
-class function TGoodsService.GetGoodLocations(AGoodId: Integer;
+function TGoodsService.GetGoodLocations(AGoodId: Integer;
   AGroupByBatches: Boolean): TArray<TGoodLocationItem>;
 begin
   TGoodValidator.ValidateId(AGoodId);
-  var Rows := TGoodsRepository.GetLocationsByGoodId(AGoodId, AGroupByBatches);
+  var Rows := FGoodsRepository.GetLocationsByGoodId(AGoodId, AGroupByBatches);
   Result := TGoodMapper.LocationRowsToItemArray(Rows);
 end;
 end.

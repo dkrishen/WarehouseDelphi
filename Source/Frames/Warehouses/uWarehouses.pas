@@ -55,7 +55,7 @@ uses
 
 procedure TfWarehouses.RefreshGrid;
 begin
-  FWarehouses := TWarehousesService.GetAllWarehouses;
+  FWarehouses := FServices.Warehouses.GetAllWarehouses;
   gWarehouses.BeginUpdate;
   try
     gWarehouses.RowCount := 0;
@@ -128,9 +128,9 @@ begin
 
   try
     if FEditingId = 0 then
-      TWarehousesService.CreateWarehouse(WarehouseName, eCapacity.Text)
+      FServices.Warehouses.CreateWarehouse(WarehouseName, eCapacity.Text)
     else
-      TWarehousesService.UpdateWarehouse(FEditingId, WarehouseName, eCapacity.Text);
+      FServices.Warehouses.UpdateWarehouse(FEditingId, WarehouseName, eCapacity.Text);
 
     RefreshGrid;
     ResetForm;
@@ -164,7 +164,7 @@ begin
     Exit;
 
   try
-    TWarehousesService.DeleteWarehouse(FEditingId);
+    FServices.Warehouses.DeleteWarehouse(FEditingId);
     RefreshGrid;
     ResetForm;
   except

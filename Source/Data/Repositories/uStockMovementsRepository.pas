@@ -3,35 +3,35 @@ unit uStockMovementsRepository;
 interface
 
 uses
-  System.SysUtils, FireDAC.Comp.Client, FireDAC.Stan.Param, Data.DB, uDbConnection,
+  System.SysUtils, FireDAC.Comp.Client, FireDAC.Stan.Param, Data.DB, uDbConnection, uRepositoryInterfaces,
   uBaseRepository, uStockMovementEntity, uStockMovementDto, System.Generics.Collections, uStockSnapshotDto;
 
 type
-  TStockMovementsRepository = class(TBaseRepository<TStockMovementEntity>)
+  TStockMovementsRepository = class(TBaseRepository<TStockMovementEntity>, IStockMovementsRepository)
   protected
-    class function GetTableName: string; override;
-    class function GetSelectColumns: string; override;
-    class function MapRowToEntity(AQuery: TFDQuery): TStockMovementEntity; override;
+    function GetTableName: string; override;
+    function GetSelectColumns: string; override;
+    function MapRowToEntity(AQuery: TFDQuery): TStockMovementEntity; override;
   public
-    class function Add(const AEntity: TStockMovementEntity): Integer;
-    class function GetHistory(const AOperationTypeFilter: string): TArray<TStockMovementRow>;
-    class function GetStockSnapshotAt(ATargetDateTime: TDateTime;
+    function Add(const AEntity: TStockMovementEntity): Integer;
+    function GetHistory(const AOperationTypeFilter: string): TArray<TStockMovementRow>;
+    function GetStockSnapshotAt(ATargetDateTime: TDateTime;
       AGroupByGoodOnly: Boolean): TArray<TStockSnapshotRow>;
   end;
 
 implementation
 
-class function TStockMovementsRepository.GetTableName: string;
+function TStockMovementsRepository.GetTableName: string;
 begin
   Result := 'StockMovements';
 end;
 
-class function TStockMovementsRepository.GetSelectColumns: string;
+function TStockMovementsRepository.GetSelectColumns: string;
 begin
   Result := 'Id, OperationType, BatchId, GoodId, PlaceId, DeltaAmount, CreatedAt, Note';
 end;
 
-class function TStockMovementsRepository.MapRowToEntity(AQuery: TFDQuery): TStockMovementEntity;
+function TStockMovementsRepository.MapRowToEntity(AQuery: TFDQuery): TStockMovementEntity;
 begin
   Result := TStockMovementEntity.Create;
   Result.Id := AQuery.FieldByName('Id').AsInteger;
@@ -44,7 +44,7 @@ begin
   Result.Note := AQuery.FieldByName('Note').AsString;
 end;
 
-class function TStockMovementsRepository.Add(const AEntity: TStockMovementEntity): Integer;
+function TStockMovementsRepository.Add(const AEntity: TStockMovementEntity): Integer;
 begin
   Result := ExecuteInsert('''
     INSERT INTO StockMovements
@@ -69,14 +69,14 @@ begin
   );
 end;
 
-class function TStockMovementsRepository.GetHistory(
+function TStockMovementsRepository.GetHistory(
   const AOperationTypeFilter: string): TArray<TStockMovementRow>;
 var
   ShouldFree: Boolean;
   Row: TStockMovementRow;
 begin
   var List := TList<TStockMovementRow>.Create;
-  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Conn := FDbManager.CreateConnection(ShouldFree);
   var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
@@ -120,14 +120,14 @@ begin
   end;
 end;
 
-class function TStockMovementsRepository.GetStockSnapshotAt(
+function TStockMovementsRepository.GetStockSnapshotAt(
   ATargetDateTime: TDateTime; AGroupByGoodOnly: Boolean): TArray<TStockSnapshotRow>;
 var
   ShouldFree: Boolean;
   Row: TStockSnapshotRow;
 begin
   var List := TList<TStockSnapshotRow>.Create;
-  var Conn := TDbManager.CreateConnection(ShouldFree);
+  var Conn := FDbManager.CreateConnection(ShouldFree);
   var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;

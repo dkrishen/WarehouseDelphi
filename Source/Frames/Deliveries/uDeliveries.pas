@@ -79,7 +79,7 @@ procedure TfDeliveries.LoadLookups;
 var
   I, TargetIdx: Integer;
 begin
-  FGoods := TGoodsService.GetAllGoods;
+  FGoods := FServices.Goods.GetAllGoods;
   cbGoods.BeginUpdate;
   try
     cbGoods.Clear;
@@ -99,7 +99,7 @@ begin
     cbGoods.EndUpdate;
   end;
 
-  FWarehouses := TWarehousesService.GetAllWarehouses;
+  FWarehouses := FServices.Warehouses.GetAllWarehouses;
   cbWarehouses.BeginUpdate;
   try
     cbWarehouses.Clear;
@@ -132,7 +132,7 @@ procedure TfDeliveries.LoadPlacesGrid;
 var
   Item: TManualAllocationItem;
 begin
-  var AvailPlaces := TDeliveryService.GetAvailablePlaces(GetSelectedWarehouseId);
+  var AvailPlaces := FServices.Delivery.GetAvailablePlaces(GetSelectedWarehouseId);
   var Allocations := TList<TManualAllocationItem>.Create;
   try
     for var Place in AvailPlaces do
@@ -286,9 +286,9 @@ begin
 
   try
     if cbAutoAllocate.IsChecked then
-      TDeliveryService.CreateDeliveryAuto(GoodId, eAmount.Text, WarehouseId)
+      FServices.Delivery.CreateDeliveryAuto(GoodId, eAmount.Text, WarehouseId)
     else
-      TDeliveryService.CreateDeliveryManual(GoodId, eAmount.Text, FAllocations);
+      FServices.Delivery.CreateDeliveryManual(GoodId, eAmount.Text, FAllocations);
 
     ShowMessage('Delivery successfully created!');
     Nav.Pop;

@@ -8,26 +8,43 @@ uses
   FireDAC.Stan.ExprFuncs, FireDAC.FMXUI.Wait;
 
 type
-  TDbManager = class
+  IDbManager = interface
+    ['{D5A77BFB-FF0D-4FA3-A1B7-C60D520064D6}']
+    procedure Configure(const ADatabasePath: string);
+    function CreateConnection(out AShouldFree: Boolean): TFDConnection; overload;
+    function CreateConnection: TFDConnection; overload;
+    procedure ExecuteInTransaction(const AAction: TProc);
+    function GetDatabasePath: string;
+    property DatabasePath: string read GetDatabasePath;
+  end;
+
+  TDbManager = class(TInterfacedObject, IDbManager)
   private
-    class var FDatabasePath: string;
+    FDatabasePath: string;
     class threadvar FActiveTransactionConn: TFDConnection;
+    function GetDatabasePath: string;
   public
-    class procedure Configure(const ADatabasePath: string);
-    class function CreateConnection(out AShouldFree: Boolean): TFDConnection; overload;
-    class function CreateConnection: TFDConnection; overload;
-    class procedure ExecuteInTransaction(const AAction: TProc);
-    class property DatabasePath: string read FDatabasePath;
+    procedure Configure(const ADatabasePath: string);
+    function CreateConnection(out AShouldFree: Boolean): TFDConnection; overload;
+    function CreateConnection: TFDConnection; overload;
+    procedure ExecuteInTransaction(const AAction: TProc);
+    property DatabasePath: string read GetDatabasePath;
   end;
 
 implementation
 
-class procedure TDbManager.Configure(const ADatabasePath: string);
+function TDbManager.GetDatabasePath: string;
+begin
+  Result := FDatabasePath;
+end;
+
+procedure TDbManager.Configure(const ADatabasePath: string);
 begin
   FDatabasePath := ADatabasePath;
 end;
 
-class function TDbManager.CreateConnection: TFDConnection;
+
+function TDbManager.CreateConnection: TFDConnection;
 begin
   Result := TFDConnection.Create(nil);
   try
@@ -42,7 +59,7 @@ begin
   end;
 end;
 
-class function TDbManager.CreateConnection(out AShouldFree: Boolean): TFDConnection;
+function TDbManager.CreateConnection(out AShouldFree: Boolean): TFDConnection;
 begin
   if Assigned(FActiveTransactionConn) then
   begin
@@ -56,7 +73,7 @@ begin
   end;
 end;
 
-class procedure TDbManager.ExecuteInTransaction(const AAction: TProc);
+procedure TDbManager.ExecuteInTransaction(const AAction: TProc);
 var
   Conn: TFDConnection;
 begin

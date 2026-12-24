@@ -4,33 +4,33 @@ interface
 
 uses
   System.SysUtils, FireDAC.Comp.Client, FireDAC.Stan.Param, Data.DB,
-  uSoftDeleteRepository, uWarehouseEntity, uMessages, uDbConnection ;
+  uSoftDeleteRepository, uWarehouseEntity, uMessages, uDbConnection, uRepositoryInterfaces;
 
 type
-  TWarehousesRepository = class(TSoftDeleteRepository<TWarehouseEntity>)
+  TWarehousesRepository = class(TSoftDeleteRepository<TWarehouseEntity>, IWarehousesRepository)
   protected
-    class function GetTableName: string; override;
-    class function GetSelectColumns: string; override;
-    class function MapRowToEntity(AQuery: TFDQuery): TWarehouseEntity; override;
+    function GetTableName: string; override;
+    function GetSelectColumns: string; override;
+    function MapRowToEntity(AQuery: TFDQuery): TWarehouseEntity; override;
   public
-    class function Add(const AEntity: TWarehouseEntity): Integer;
-    class procedure Update(const AEntity: TWarehouseEntity);
-    class function GetStoredGoodsAmount(AWarehouseId: Integer): Integer;
+    function Add(const AEntity: TWarehouseEntity): Integer;
+    procedure Update(const AEntity: TWarehouseEntity);
+    function GetStoredGoodsAmount(AWarehouseId: Integer): Integer;
   end;
 
 implementation
 
-class function TWarehousesRepository.GetTableName: string;
+function TWarehousesRepository.GetTableName: string;
 begin
   Result := 'Warehouses';
 end;
 
-class function TWarehousesRepository.GetSelectColumns: string;
+function TWarehousesRepository.GetSelectColumns: string;
 begin
   Result := 'Id, Name, Capacity';
 end;
 
-class function TWarehousesRepository.MapRowToEntity(AQuery: TFDQuery): TWarehouseEntity;
+function TWarehousesRepository.MapRowToEntity(AQuery: TFDQuery): TWarehouseEntity;
 begin
   Result := TWarehouseEntity.Create;
   Result.Id := AQuery.FieldByName('Id').AsInteger;
@@ -38,7 +38,7 @@ begin
   Result.Capacity := AQuery.FieldByName('Capacity').AsInteger;
 end;
 
-class function TWarehousesRepository.Add(const AEntity: TWarehouseEntity): Integer;
+function TWarehousesRepository.Add(const AEntity: TWarehouseEntity): Integer;
 begin
   Result := ExecuteInsert(
     'INSERT INTO Warehouses (Name, Capacity) VALUES (:Name, :Capacity)',
@@ -50,7 +50,7 @@ begin
   );
 end;
 
-class procedure TWarehousesRepository.Update(const AEntity: TWarehouseEntity);
+procedure TWarehousesRepository.Update(const AEntity: TWarehouseEntity);
 begin
   if AEntity.Id <= 0 then
     raise Exception.Create(MSG_INVALID_ENTITY_ID);
@@ -66,9 +66,9 @@ begin
   );
 end;
 
-class function TWarehousesRepository.GetStoredGoodsAmount(AWarehouseId: Integer): Integer;
+function TWarehousesRepository.GetStoredGoodsAmount(AWarehouseId: Integer): Integer;
 begin
-  var Conn := TDbManager.CreateConnection;
+  var Conn := fDbManager.CreateConnection;
   var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;

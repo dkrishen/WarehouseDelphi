@@ -4,25 +4,35 @@ interface
 
 uses
   System.SysUtils, uStockConstants, uStockMovementEntity, uStockMovementsRepository,
-  uStockMovementItem, uStockMovementMapper, uStockMovementDto, uStockSnapshotItem, uStockSnapshotDto;
+  uStockMovementItem, uStockMovementMapper, uStockMovementDto, uStockSnapshotItem, uStockSnapshotDto,
+  uServiceInterfaces, uRepositoryInterfaces;
 
 type
-  TStockMovementsService = class
+  TStockMovementsService = class(TInterfacedObject, IStockMovementsService)
+  private
+  FStockMovementsRepository: IStockMovementsRepository;
   public
-    class procedure LogDelivery(ABatchId, AGoodId, APlaceId, AAmount: Integer;
+    procedure LogDelivery(ABatchId, AGoodId, APlaceId, AAmount: Integer;
       ATimestamp: TDateTime; const ABatchNumber: string);
-    class procedure LogMovement(ABatchId, AGoodId, ASourcePlaceId, ADestPlaceId, AAmount: Integer;
+    procedure LogMovement(ABatchId, AGoodId, ASourcePlaceId, ADestPlaceId, AAmount: Integer;
       ATimestamp: TDateTime; const ASourcePlaceInfo, ADestPlaceInfo: string);
-    class procedure LogDispatch(ABatchId, AGoodId, APlaceId, AAmount: Integer;
+    procedure LogDispatch(ABatchId, AGoodId, APlaceId, AAmount: Integer;
       ATimestamp: TDateTime; const ABatchNumber: string; AIsFifo: Boolean);
-    class function GetHistory(const AOperationTypeFilter: string = ''): TArray<TStockMovementItem>;
-    class function GetStockSnapshotAt(ATargetDateTime: TDateTime;
+    function GetHistory(const AOperationTypeFilter: string = ''): TArray<TStockMovementItem>;
+    function GetStockSnapshotAt(ATargetDateTime: TDateTime;
       AGroupByGoodOnly: Boolean): TArray<TStockSnapshotItem>;
+    constructor Create(const AStockMovementsRepository: IStockMovementsRepository);
   end;
 
 implementation
 
-class procedure TStockMovementsService.LogDelivery(ABatchId, AGoodId, APlaceId, AAmount: Integer;
+constructor TStockMovementsService.Create(const AStockMovementsRepository: IStockMovementsRepository);
+begin
+  inherited Create;
+  FStockMovementsRepository := AStockMovementsRepository;
+end;
+
+procedure TStockMovementsService.LogDelivery(ABatchId, AGoodId, APlaceId, AAmount: Integer;
   ATimestamp: TDateTime; const ABatchNumber: string);
 var
   Entity: TStockMovementEntity;
@@ -40,20 +50,20 @@ begin
     'Delivery ' + ABatchNumber
   );
   try
-    TStockMovementsRepository.Add(Entity);
+    FStockMovementsRepository.Add(Entity);
   finally
     Entity.Free;
   end;
 end;
 
-class function TStockMovementsService.GetHistory(
+function TStockMovementsService.GetHistory(
   const AOperationTypeFilter: string = ''): TArray<TStockMovementItem>;
 begin
-  var Rows := TStockMovementsRepository.GetHistory(AOperationTypeFilter);
+  var Rows := FStockMovementsRepository.GetHistory(AOperationTypeFilter);
   Result := TStockMovementMapper.ToItemArray(Rows);
 end;
 
-class procedure TStockMovementsService.LogMovement(ABatchId, AGoodId,
+procedure TStockMovementsService.LogMovement(ABatchId, AGoodId,
   ASourcePlaceId, ADestPlaceId, AAmount: Integer; ATimestamp: TDateTime;
   const ASourcePlaceInfo, ADestPlaceInfo: string);
 var
@@ -72,7 +82,7 @@ begin
     'Moved to ' + ADestPlaceInfo
   );
   try
-    TStockMovementsRepository.Add(OutEntity);
+    FStockMovementsRepository.Add(OutEntity);
   finally
     OutEntity.Free;
   end;
@@ -87,13 +97,13 @@ begin
     'Moved from ' + ASourcePlaceInfo
   );
   try
-    TStockMovementsRepository.Add(InEntity);
+    FStockMovementsRepository.Add(InEntity);
   finally
     InEntity.Free;
   end;
 end;
 
-class procedure TStockMovementsService.LogDispatch(ABatchId, AGoodId, APlaceId, AAmount: Integer;
+procedure TStockMovementsService.LogDispatch(ABatchId, AGoodId, APlaceId, AAmount: Integer;
   ATimestamp: TDateTime; const ABatchNumber: string; AIsFifo: Boolean);
 var
   Entity: TStockMovementEntity;
@@ -117,16 +127,16 @@ begin
     ModeText
   );
   try
-    TStockMovementsRepository.Add(Entity);
+    FStockMovementsRepository.Add(Entity);
   finally
     Entity.Free;
   end;
 end;
 
-class function TStockMovementsService.GetStockSnapshotAt(
+function TStockMovementsService.GetStockSnapshotAt(
   ATargetDateTime: TDateTime; AGroupByGoodOnly: Boolean): TArray<TStockSnapshotItem>;
 begin
-  var Rows := TStockMovementsRepository.GetStockSnapshotAt(ATargetDateTime, AGroupByGoodOnly);
+  var Rows := FStockMovementsRepository.GetStockSnapshotAt(ATargetDateTime, AGroupByGoodOnly);
   Result := TStockMovementMapper.SnapshotRowsToItemArray(Rows);
 end;
 

@@ -6,7 +6,7 @@ uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   System.Rtti, FMX.Types, FMX.Controls, FMX.Forms, FMX.Controls.Presentation,
   FMX.StdCtrls, FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Edit, FMX.ListBox,
-  FMX.Dialogs, uBaseFrame, uWarehouseItem, uMovementModels, uDeliveryRepository, uMessages;
+  FMX.Dialogs, uBaseFrame, uWarehouseItem, uMovementModels, uDeliveryRepository, uMessages, uPlaceAvailabilityDto;
 
 type
   TfMovement = class(TBaseFrame)
@@ -42,7 +42,7 @@ type
   private
     FWarehouses: TArray<TWarehouseItem>;
     FStockItems: TArray<TStockAllocationItem>;
-    FDestPlaces: TArray<TPlaceAvailability>;
+    FDestPlaces: TArray<TPlaceAvailabilityDto>;
     FSelectedAllocIndex: Integer;
     procedure LoadWarehouses;
     procedure RefreshStockGrid;
@@ -67,7 +67,7 @@ procedure TfMovement.LoadWarehouses;
 var
   I: Integer;
 begin
-  FWarehouses := TWarehousesService.GetAllWarehouses;
+  FWarehouses := FServices.Warehouses.GetAllWarehouses;
 
 
   cbSourceWarehouse.BeginUpdate;
@@ -120,9 +120,9 @@ end;
 procedure TfMovement.LoadDestPlaces;
 var
   DestWhId, SourcePlaceId: Integer;
-  AllPlaces: TArray<TPlaceAvailability>;
-  P: TPlaceAvailability;
-  Filtered: TArray<TPlaceAvailability>;
+  AllPlaces: TArray<TPlaceAvailabilityDto>;
+  Place: TPlaceAvailabilityDto;
+  Filtered: TArray<TPlaceAvailabilityDto>;
   Count: Integer;
 begin
   DestWhId := GetSelectedDestWarehouseId;
@@ -137,14 +137,14 @@ begin
   if (FSelectedAllocIndex >= 0) and (FSelectedAllocIndex < Length(FStockItems)) then
     SourcePlaceId := FStockItems[FSelectedAllocIndex].PlaceId;
 
-  AllPlaces := TDeliveryService.GetAvailablePlaces(DestWhId);
+  AllPlaces := FServices.Delivery.GetAvailablePlaces(DestWhId);
   SetLength(Filtered, Length(AllPlaces));
   Count := 0;
-  for P in AllPlaces do
+  for Place in AllPlaces do
   begin
-    if P.PlaceId = SourcePlaceId then
+    if Place.PlaceId = SourcePlaceId then
       Continue;
-    Filtered[Count] := P;
+    Filtered[Count] := Place;
     Inc(Count);
   end;
   SetLength(Filtered, Count);
@@ -153,8 +153,8 @@ begin
   cbDestPlace.BeginUpdate;
   try
     cbDestPlace.Clear;
-    for P in FDestPlaces do
-      cbDestPlace.Items.Add(Format('%s (Free: %d)', [P.PlaceName, P.FreeCapacity]));
+    for Place in FDestPlaces do
+      cbDestPlace.Items.Add(Format('%s (Free: %d)', [Place.PlaceName, Place.FreeCapacity]));
     if cbDestPlace.Count > 0 then
       cbDestPlace.ItemIndex := 0;
   finally
@@ -164,7 +164,7 @@ end;
 
 procedure TfMovement.RefreshStockGrid;
 begin
-  FStockItems := TMovementService.GetAvailableStock(GetSelectedSourceWarehouseId);
+  FStockItems := FServices.Movement.GetAvailableStock(GetSelectedSourceWarehouseId);
   gStock.BeginUpdate;
   try
     gStock.RowCount := 0;
@@ -245,7 +245,7 @@ begin
   SourceAllocId := FStockItems[FSelectedAllocIndex].AllocationId;
 
   try
-    TMovementService.MoveGoods(SourceAllocId, GetSelectedDestPlaceId, eAmount.Text);
+    FServices.Movement.MoveGoods(SourceAllocId, GetSelectedDestPlaceId, eAmount.Text);
     ShowMessage('Goods successfully moved!');
     RefreshStockGrid;
     ResetMovePanel;

@@ -83,7 +83,7 @@ procedure TfDispatch.LoadGoods;
 var
   I, TargetIdx: Integer;
 begin
-  FGoods := TGoodsService.GetAllGoods;
+  FGoods := FServices.Goods.GetAllGoods;
   cbGoods.BeginUpdate;
   try
     cbGoods.Clear;
@@ -117,7 +117,7 @@ var
   GoodId, I: Integer;
 begin
   GoodId := GetSelectedGoodId;
-  FBatches := TDispatchService.GetAvailableBatchesForGood(GoodId);
+  FBatches := FServices.Dispatch.GetAvailableBatchesForGood(GoodId);
 
   cbBatches.BeginUpdate;
   try
@@ -141,7 +141,7 @@ end;
 
 procedure TfDispatch.LoadAllocationsGrid;
 begin
-  FItems := TDispatchService.GetGoodAllocations(GetSelectedGoodId, GetSelectedBatchId);
+  FItems := FServices.Dispatch.GetGoodAllocations(GetSelectedGoodId, GetSelectedBatchId);
   gAllocations.BeginUpdate;
   try
     gAllocations.RowCount := 0;
@@ -294,9 +294,9 @@ begin
 
   try
     if cbUseFIFO.IsChecked then
-      TDispatchService.DispatchFIFO(GoodId, eAmount.Text, BatchId)
+      FServices.Dispatch.DispatchFIFO(GoodId, eAmount.Text, BatchId)
     else
-      TDispatchService.DispatchManual(GoodId, eAmount.Text, FItems);
+      FServices.Dispatch.DispatchManual(GoodId, eAmount.Text, FItems);
 
     ShowMessage('Goods successfully dispatched!');
     Nav.Pop;

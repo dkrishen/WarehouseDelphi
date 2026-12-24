@@ -85,8 +85,6 @@ procedure TfStockSnapshot.RefreshGrid;
 var
   GroupByGoods: Boolean;
   TargetDT: TDateTime;
-  TotalUnits: Integer;
-  GrandTotalCost: Currency;
   Item: TStockSnapshotItem;
 begin
   GroupByGoods := cbGroupByGoods.IsChecked;
@@ -94,15 +92,7 @@ begin
   colPlace.Visible := not GroupByGoods;
 
   TargetDT := GetSelectedDateTime;
-  FItems := TStockMovementsService.GetStockSnapshotAt(TargetDT, GroupByGoods);
-
-  TotalUnits := 0;
-  GrandTotalCost := 0;
-  for Item in FItems do
-  begin
-    Inc(TotalUnits, Item.Amount);
-    GrandTotalCost := GrandTotalCost + Item.TotalCost;
-  end;
+  FItems := FServices.StockMovements.GetStockSnapshotAt(TargetDT, GroupByGoods);
 
   gSnapshot.BeginUpdate;
   try

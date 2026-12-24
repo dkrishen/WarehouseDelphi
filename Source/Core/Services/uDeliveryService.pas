@@ -6,57 +6,72 @@ uses
   System.SysUtils, System.Generics.Collections,
   uBatchEntity, uBatchAllocationEntity, uDeliveryRepository,
   uDeliveryValidator, uDeliveryModels, uMessages,
-  uDbConnection, uStockMovementsService;
+  uDbConnection, uStockMovementsService, uPlaceAvailabilityDto,
+  uServiceInterfaces, uRepositoryInterfaces;
 
 type
-  TDeliveryService = class
+  TDeliveryService = class(TInterfacedObject, IDeliveryService)
   private
-    class function ParseAmount(const AAmountText: string): Integer;
-    class function GenerateBatchNumber: string;
+    FDbManager: IDbManager;
+    FDeliveryRepository: IDeliveryRepository;
+    FStockMovementsService: IStockMovementsService;
+    function ParseAmount(const AAmountText: string): Integer;
+    function GenerateBatchNumber: string;
   public
-    class function GetAvailablePlaces(AWarehouseId: Integer = 0): TArray<TPlaceAvailability>;
-    class function CreateDeliveryAuto(AGoodId: Integer; const AAmountText: string;
+    function GetAvailablePlaces(AWarehouseId: Integer = 0): TArray<TPlaceAvailabilityDto>;
+    function CreateDeliveryAuto(AGoodId: Integer; const AAmountText: string;
       AWarehouseId: Integer = 0): Integer;
-    class function CreateDeliveryManual(AGoodId: Integer; const AAmountText: string;
+    function CreateDeliveryManual(AGoodId: Integer; const AAmountText: string;
       const AManualItems: TArray<TManualAllocationItem>): Integer;
-    class function PersistDelivery(const ABatch: TBatchEntity;
+    function PersistDelivery(const ABatch: TBatchEntity;
       const AAllocations: TArray<TBatchAllocationEntity>): Integer;
+    constructor Create(const ADeliveryRepository: IDeliveryRepository;
+      const ADbManager: IDbManager; const AStockMovementsService: IStockMovementsService);
   end;
 
 implementation
 
-class function TDeliveryService.ParseAmount(const AAmountText: string): Integer;
+constructor TDeliveryService.Create(const ADeliveryRepository: IDeliveryRepository;
+  const ADbManager: IDbManager; const AStockMovementsService: IStockMovementsService);
+begin
+  inherited Create;
+  FDeliveryRepository := ADeliveryRepository;
+  FDbManager := ADbManager;
+  FStockMovementsService := AStockMovementsService;
+end;
+
+function TDeliveryService.ParseAmount(const AAmountText: string): Integer;
 begin
   if not TryStrToInt(AAmountText.Trim, Result) then
     raise Exception.Create(MSG_DELIVERY_AMOUNT_FORMAT);
 end;
 
-class function TDeliveryService.GenerateBatchNumber: string;
+function TDeliveryService.GenerateBatchNumber: string;
 begin
   Result := 'BATCH-' + FormatDateTime('yyyymmdd-hhnnss-zzz', Now);
 end;
 
-class function TDeliveryService.GetAvailablePlaces(AWarehouseId: Integer): TArray<TPlaceAvailability>;
+function TDeliveryService.GetAvailablePlaces(AWarehouseId: Integer): TArray<TPlaceAvailabilityDto>;
 begin
-  Result := TDeliveryRepository.GetPlacesAvailability(AWarehouseId);
+  Result := FDeliveryRepository.GetPlacesAvailability(AWarehouseId);
 end;
 
-class function TDeliveryService.CreateDeliveryAuto(AGoodId: Integer; const AAmountText: string;
+function TDeliveryService.CreateDeliveryAuto(AGoodId: Integer; const AAmountText: string;
   AWarehouseId: Integer): Integer;
 var
   TotalAmount, Remaining, TotalFree, ToPlace: Integer;
-  P: TPlaceAvailability;
+  Place: TPlaceAvailabilityDto;
   Batch: TBatchEntity;
   AllocList: TObjectList<TBatchAllocationEntity>;
 begin
   TotalAmount := ParseAmount(AAmountText);
   TDeliveryValidator.ValidateBaseParams(AGoodId, TotalAmount);
 
-  var Places := TDeliveryRepository.GetPlacesAvailability(AWarehouseId);
+  var Places := FDeliveryRepository.GetPlacesAvailability(AWarehouseId);
 
   TotalFree := 0;
-  for P in Places do
-    Inc(TotalFree, P.FreeCapacity);
+  for Place in Places do
+    Inc(TotalFree, Place.FreeCapacity);
 
   TDeliveryValidator.ValidateTotalSpace(TotalAmount, TotalFree);
 
@@ -64,19 +79,19 @@ begin
   AllocList := TObjectList<TBatchAllocationEntity>.Create(True);
   try
     Remaining := TotalAmount;
-    for P in Places do
+    for Place in Places do
     begin
       if Remaining <= 0 then
         Break;
-      if P.FreeCapacity <= 0 then
+      if Place.FreeCapacity <= 0 then
         Continue;
 
-      if Remaining <= P.FreeCapacity then
+      if Remaining <= Place.FreeCapacity then
         ToPlace := Remaining
       else
-        ToPlace := P.FreeCapacity;
+        ToPlace := Place.FreeCapacity;
 
-      AllocList.Add(TBatchAllocationEntity.Create(0, P.PlaceId, ToPlace));
+      AllocList.Add(TBatchAllocationEntity.Create(0, Place.PlaceId, ToPlace));
       Dec(Remaining, ToPlace);
     end;
 
@@ -88,13 +103,13 @@ begin
   end;
 end;
 
-class function TDeliveryService.CreateDeliveryManual(AGoodId: Integer; const AAmountText: string;
+function TDeliveryService.CreateDeliveryManual(AGoodId: Integer; const AAmountText: string;
   const AManualItems: TArray<TManualAllocationItem>): Integer;
 var
   TotalAmount, AllocatedSum: Integer;
   Item: TManualAllocationItem;
-  PlaceMap: TDictionary<Integer, TPlaceAvailability>;
-  P: TPlaceAvailability;
+  PlaceMap: TDictionary<Integer, TPlaceAvailabilityDto>;
+  Place: TPlaceAvailabilityDto;
   Batch: TBatchEntity;
   AllocList: TObjectList<TBatchAllocationEntity>;
 begin
@@ -104,13 +119,13 @@ begin
   if Length(AManualItems) = 0 then
     raise Exception.Create(MSG_DELIVERY_EMPTY_ALLOCATIONS);
 
-  var Places := TDeliveryRepository.GetPlacesAvailability(0);
-  PlaceMap := TDictionary<Integer, TPlaceAvailability>.Create;
+  var Places := FDeliveryRepository.GetPlacesAvailability(0);
+  PlaceMap := TDictionary<Integer, TPlaceAvailabilityDto>.Create;
   Batch := TBatchEntity.Create(GenerateBatchNumber, AGoodId, TotalAmount, Now);
   AllocList := TObjectList<TBatchAllocationEntity>.Create(True);
   try
-    for P in Places do
-      PlaceMap.Add(P.PlaceId, P);
+    for Place in Places do
+      PlaceMap.Add(Place.PlaceId, Place);
 
     AllocatedSum := 0;
     for Item in AManualItems do
@@ -118,10 +133,10 @@ begin
       if Item.Amount <= 0 then
         Continue;
 
-      if not PlaceMap.TryGetValue(Item.PlaceId, P) then
+      if not PlaceMap.TryGetValue(Item.PlaceId, Place) then
         raise Exception.Create(MSG_INVALID_ENTITY_ID);
 
-      TDeliveryValidator.ValidatePlaceSpace(P.PlaceName, Item.Amount, P.FreeCapacity);
+      TDeliveryValidator.ValidatePlaceSpace(Place.PlaceName, Item.Amount, Place.FreeCapacity);
 
       Inc(AllocatedSum, Item.Amount);
       AllocList.Add(TBatchAllocationEntity.Create(0, Item.PlaceId, Item.Amount));
@@ -139,23 +154,23 @@ begin
   end;
 end;
 
-class function TDeliveryService.PersistDelivery(const ABatch: TBatchEntity;
+function TDeliveryService.PersistDelivery(const ABatch: TBatchEntity;
   const AAllocations: TArray<TBatchAllocationEntity>): Integer;
 var
   NewBatchId: Integer;
 begin
   NewBatchId := 0;
-  TDbManager.ExecuteInTransaction(
+  FDbManager.ExecuteInTransaction(
     procedure
     var
       Alloc: TBatchAllocationEntity;
     begin
-      NewBatchId := TDeliveryRepository.SaveBatchWithAllocations(ABatch, AAllocations);
+      NewBatchId := FDeliveryRepository.SaveBatchWithAllocations(ABatch, AAllocations);
 
       for Alloc in AAllocations do
       begin
         if Alloc.Amount > 0 then
-          TStockMovementsService.LogDelivery(
+          FStockMovementsService.LogDelivery(
             NewBatchId,
             ABatch.GoodId,
             Alloc.PlaceId,

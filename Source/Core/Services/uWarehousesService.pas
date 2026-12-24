@@ -4,19 +4,33 @@ interface
 
 uses
   System.SysUtils, uWarehouseItem, uWarehouseEntity, uWarehouseMapper,
-  uWarehousesRepository, uPlacesRepository, uWarehouseValidator, uMessages;
+  uWarehousesRepository, uPlacesRepository, uWarehouseValidator, uMessages,
+  uServiceInterfaces, uRepositoryInterfaces;
 
 type
-  TWarehousesService = class
+  TWarehousesService = class(TInterfacedObject, IWarehousesService)
+  private
+    FWarehousesRepository: IWarehousesRepository;
+    FPlacesRepository: IPlacesRepository;
   public
-    class function GetAllWarehouses: TArray<TWarehouseItem>;
-    class function GetWarehouseById(AId: Integer; out AItem: TWarehouseItem): Boolean;
-    class function CreateWarehouse(const AName, ACapacityText: string): Integer;
-    class procedure UpdateWarehouse(AId: Integer; const AName, ACapacityText: string);
-    class procedure DeleteWarehouse(AId: Integer);
+    function GetAllWarehouses: TArray<TWarehouseItem>;
+    function GetWarehouseById(AId: Integer; out AItem: TWarehouseItem): Boolean;
+    function CreateWarehouse(const AName, ACapacityText: string): Integer;
+    procedure UpdateWarehouse(AId: Integer; const AName, ACapacityText: string);
+    procedure DeleteWarehouse(AId: Integer);
+    constructor Create(const AWarehousesRepository: IWarehousesRepository;
+      const APlacesRepository: IPlacesRepository);
   end;
 
 implementation
+
+constructor TWarehousesService.Create(const AWarehousesRepository: IWarehousesRepository;
+  const APlacesRepository: IPlacesRepository);
+begin
+  inherited Create;
+  FWarehousesRepository := AWarehousesRepository;
+  FPlacesRepository := APlacesRepository;
+end;
 
 function ParseCapacity(const ACapacityText: string): Integer;
 begin
@@ -24,20 +38,20 @@ begin
     raise Exception.Create(MSG_WAREHOUSE_CAPACITY_FORMAT);
 end;
 
-class function TWarehousesService.GetAllWarehouses: TArray<TWarehouseItem>;
+function TWarehousesService.GetAllWarehouses: TArray<TWarehouseItem>;
 var
   Entities: TArray<TWarehouseEntity>;
 begin
-  Entities := TWarehousesRepository.GetAll;
+  Entities := FWarehousesRepository.GetAll;
   Result := TWarehouseMapper.ToItemArray(Entities, True);
 end;
 
-class function TWarehousesService.GetWarehouseById(AId: Integer; out AItem: TWarehouseItem): Boolean;
+function TWarehousesService.GetWarehouseById(AId: Integer; out AItem: TWarehouseItem): Boolean;
 var
   Entity: TWarehouseEntity;
 begin
   AItem := Default(TWarehouseItem);
-  Result := TWarehousesRepository.GetById(AId, Entity);
+  Result := FWarehousesRepository.GetById(AId, Entity);
   if Result then
   begin
     try
@@ -48,7 +62,7 @@ begin
   end;
 end;
 
-class function TWarehousesService.CreateWarehouse(const AName, ACapacityText: string): Integer;
+function TWarehousesService.CreateWarehouse(const AName, ACapacityText: string): Integer;
 var
   Item: TWarehouseItem;
   Entity: TWarehouseEntity;
@@ -58,17 +72,17 @@ begin
   try
     TWarehouseValidator.Validate(Entity);
     TWarehouseValidator.ValidateNameUnique(
-      TWarehousesRepository.ExistsByName(Entity.Name),
+      FWarehousesRepository.ExistsByName(Entity.Name),
       Entity.Name
     );
 
-    Result := TWarehousesRepository.Add(Entity);
+    Result := FWarehousesRepository.Add(Entity);
   finally
     Entity.Free;
   end;
 end;
 
-class procedure TWarehousesService.UpdateWarehouse(AId: Integer; const AName, ACapacityText: string);
+procedure TWarehousesService.UpdateWarehouse(AId: Integer; const AName, ACapacityText: string);
 var
   Item: TWarehouseItem;
   Entity: TWarehouseEntity;
@@ -79,30 +93,30 @@ begin
   try
     TWarehouseValidator.ValidateForUpdate(Entity);
     TWarehouseValidator.ValidateNameUnique(
-      TWarehousesRepository.ExistsByName(Entity.Name, AId),
+      FWarehousesRepository.ExistsByName(Entity.Name, AId),
       Entity.Name
     );
 
-    UsedPlacesCapacity := TPlacesRepository.GetTotalCapacityByWarehouse(AId);
+    UsedPlacesCapacity := FPlacesRepository.GetTotalCapacityByWarehouse(AId);
     TWarehouseValidator.ValidateCapacityNotLessThanPlaces(Entity.Capacity, UsedPlacesCapacity);
 
-    TWarehousesRepository.Update(Entity);
+    FWarehousesRepository.Update(Entity);
   finally
     Entity.Free;
   end;
 end;
 
-class procedure TWarehousesService.DeleteWarehouse(AId: Integer);
+procedure TWarehousesService.DeleteWarehouse(AId: Integer);
 var
   StoredAmount: Integer;
 begin
   TWarehouseValidator.ValidateId(AId);
 
-  StoredAmount := TWarehousesRepository.GetStoredGoodsAmount(AId);
+  StoredAmount := FWarehousesRepository.GetStoredGoodsAmount(AId);
   TWarehouseValidator.ValidateCanDelete(StoredAmount);
 
-  TPlacesRepository.DeleteByWarehouseId(AId);
-  TWarehousesRepository.Delete(AId);
+  FPlacesRepository.DeleteByWarehouseId(AId);
+  FWarehousesRepository.Delete(AId);
 end;
 
 end.

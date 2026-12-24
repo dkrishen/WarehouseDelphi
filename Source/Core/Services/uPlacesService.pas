@@ -4,21 +4,34 @@ interface
 
 uses
   System.SysUtils, uPlaceItem, uPlaceEntity, uPlaceMapper,
-  uPlacesRepository, uPlaceValidator, uWarehousesRepository, uWarehouseEntity, uMessages;
+  uPlacesRepository, uPlaceValidator, uWarehousesRepository, uWarehouseEntity, uMessages,
+  uServiceInterfaces, uRepositoryInterfaces;
 
 type
-  TPlacesService = class
+  TPlacesService = class(TInterfacedObject, IPlacesService)
   private
-    class procedure CheckWarehouseCapacityLimit(AWarehouseId, ANewPlaceCapacity, AExcludePlaceId: Integer);
+    FWarehousesRepository: IWarehousesRepository;
+    FPlacesRepository: IPlacesRepository;
+    procedure CheckWarehouseCapacityLimit(AWarehouseId, ANewPlaceCapacity, AExcludePlaceId: Integer);
   public
-    class function GetPlacesByWarehouse(AWarehouseId: Integer): TArray<TPlaceItem>;
-    class function GetUsedCapacity(AWarehouseId: Integer): Integer;
-    class function CreatePlace(AWarehouseId: Integer; const AName, ACapacityText: string): Integer;
-    class procedure UpdatePlace(AId, AWarehouseId: Integer; const AName, ACapacityText: string);
-    class procedure DeletePlace(AId: Integer);
+    function GetPlacesByWarehouse(AWarehouseId: Integer): TArray<TPlaceItem>;
+    function GetUsedCapacity(AWarehouseId: Integer): Integer;
+    function CreatePlace(AWarehouseId: Integer; const AName, ACapacityText: string): Integer;
+    procedure UpdatePlace(AId, AWarehouseId: Integer; const AName, ACapacityText: string);
+    procedure DeletePlace(AId: Integer);
+    constructor Create(const AWarehousesRepository: IWarehousesRepository;
+      const APlacesRepository: IPlacesRepository);
   end;
 
 implementation
+
+constructor TPlacesService.Create(const AWarehousesRepository: IWarehousesRepository;
+  const APlacesRepository: IPlacesRepository);
+begin
+  inherited Create;
+  FWarehousesRepository := AWarehousesRepository;
+  FPlacesRepository := APlacesRepository;
+end;
 
 function ParseCapacity(const ACapacityText: string): Integer;
 begin
@@ -26,38 +39,38 @@ begin
     raise Exception.Create(MSG_PLACE_CAPACITY_FORMAT);
 end;
 
-class procedure TPlacesService.CheckWarehouseCapacityLimit(AWarehouseId, ANewPlaceCapacity,
+procedure TPlacesService.CheckWarehouseCapacityLimit(AWarehouseId, ANewPlaceCapacity,
   AExcludePlaceId: Integer);
 var
   Warehouse: TWarehouseEntity;
   OtherPlacesSum: Integer;
 begin
-  if not TWarehousesRepository.GetById(AWarehouseId, Warehouse) then
+  if not FWarehousesRepository.GetById(AWarehouseId, Warehouse) then
     raise Exception.Create(MSG_PLACE_INVALID_WAREHOUSE_ID);
 
   try
-    OtherPlacesSum := TPlacesRepository.GetTotalCapacityByWarehouse(AWarehouseId, AExcludePlaceId);
+    OtherPlacesSum := FPlacesRepository.GetTotalCapacityByWarehouse(AWarehouseId, AExcludePlaceId);
     TPlaceValidator.ValidateCapacityLimit(OtherPlacesSum + ANewPlaceCapacity, Warehouse.Capacity);
   finally
     Warehouse.Free;
   end;
 end;
 
-class function TPlacesService.GetPlacesByWarehouse(AWarehouseId: Integer): TArray<TPlaceItem>;
+function TPlacesService.GetPlacesByWarehouse(AWarehouseId: Integer): TArray<TPlaceItem>;
 var
   Entities: TArray<TPlaceEntity>;
 begin
   TPlaceValidator.ValidateId(AWarehouseId);
-  Entities := TPlacesRepository.GetByWarehouseId(AWarehouseId);
+  Entities := FPlacesRepository.GetByWarehouseId(AWarehouseId);
   Result := TPlaceMapper.ToItemArray(Entities, True);
 end;
 
-class function TPlacesService.GetUsedCapacity(AWarehouseId: Integer): Integer;
+function TPlacesService.GetUsedCapacity(AWarehouseId: Integer): Integer;
 begin
-  Result := TPlacesRepository.GetTotalCapacityByWarehouse(AWarehouseId, 0);
+  Result := FPlacesRepository.GetTotalCapacityByWarehouse(AWarehouseId, 0);
 end;
 
-class function TPlacesService.CreatePlace(AWarehouseId: Integer; const AName, ACapacityText: string): Integer;
+function TPlacesService.CreatePlace(AWarehouseId: Integer; const AName, ACapacityText: string): Integer;
 var
   Item: TPlaceItem;
   Entity: TPlaceEntity;
@@ -68,16 +81,16 @@ begin
     TPlaceValidator.Validate(Entity);
     CheckWarehouseCapacityLimit(AWarehouseId, Entity.Capacity, 0);
     TPlaceValidator.ValidateNameUnique(
-      TPlacesRepository.ExistsByName(Entity.Name),
+      FPlacesRepository.ExistsByName(Entity.Name),
       Entity.Name
     );
-    Result := TPlacesRepository.Add(Entity);
+    Result := FPlacesRepository.Add(Entity);
   finally
     Entity.Free;
   end;
 end;
 
-class procedure TPlacesService.UpdatePlace(AId, AWarehouseId: Integer; const AName, ACapacityText: string);
+procedure TPlacesService.UpdatePlace(AId, AWarehouseId: Integer; const AName, ACapacityText: string);
 var
   Item: TPlaceItem;
   Entity: TPlaceEntity;
@@ -88,30 +101,30 @@ begin
   try
     TPlaceValidator.ValidateForUpdate(Entity);
     TPlaceValidator.ValidateNameUnique(
-      TPlacesRepository.ExistsByName(Entity.Name),
+      FPlacesRepository.ExistsByName(Entity.Name),
       Entity.Name
     );
-    StoredAmount := TPlacesRepository.GetStoredGoodsAmount(AId);
+    StoredAmount := FPlacesRepository.GetStoredGoodsAmount(AId);
     TPlaceValidator.ValidateCapacityNotLessThanStored(Entity.Capacity, StoredAmount);
 
     CheckWarehouseCapacityLimit(AWarehouseId, Entity.Capacity, AId);
 
-    TPlacesRepository.Update(Entity);
+    FPlacesRepository.Update(Entity);
   finally
     Entity.Free;
   end;
 end;
 
-class procedure TPlacesService.DeletePlace(AId: Integer);
+procedure TPlacesService.DeletePlace(AId: Integer);
 var
   StoredAmount: Integer;
 begin
   TPlaceValidator.ValidateId(AId);
 
-  StoredAmount := TPlacesRepository.GetStoredGoodsAmount(AId);
+  StoredAmount := FPlacesRepository.GetStoredGoodsAmount(AId);
   TPlaceValidator.ValidateCanDelete(StoredAmount);
 
-  TPlacesRepository.Delete(AId);
+  FPlacesRepository.Delete(AId);
 end;
 
 end.

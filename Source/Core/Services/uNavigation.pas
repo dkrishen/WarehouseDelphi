@@ -4,18 +4,19 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, System.Rtti,
-  FMX.Types, FMX.Controls, uBaseFrame;
+  FMX.Types, FMX.Controls, uAppServices, uBaseFrame;
 
 type
   TNavigationManager = class
   private
+    FServices: TAppServices;
     FContainer: TControl;
     FStack: TObjectStack<TBaseFrame>;
     FOnChange: TProc;
     function GetCurrentFrame: TBaseFrame;
     function GetCanGoBack: Boolean;
   public
-    constructor Create(AContainer: TControl);
+    constructor Create(AContainer: TControl; const AServices: TAppServices);
     destructor Destroy; override;
 
     procedure Push(AFrameClass: TBaseFrameClass; const AParams: TValue); overload;
@@ -33,9 +34,10 @@ var
 
 implementation
 
-constructor TNavigationManager.Create(AContainer: TControl);
+constructor TNavigationManager.Create(AContainer: TControl; const AServices: TAppServices);
 begin
   inherited Create;
+  FServices := AServices;
   FContainer := AContainer;
   FStack := TObjectStack<TBaseFrame>.Create(True);
 end;
@@ -81,6 +83,7 @@ begin
   NewFrame.Parent := FContainer;
   NewFrame.Align := TAlignLayout.Client;
 
+  NewFrame.Init(FServices);
   FStack.Push(NewFrame);
   NewFrame.OnEnter(AParams);
 

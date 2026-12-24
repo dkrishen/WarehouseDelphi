@@ -3,37 +3,37 @@ unit uGoodsRepository;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, FireDAC.Comp.Client, uGoodLocationDto,
+  System.SysUtils, System.Generics.Collections, FireDAC.Comp.Client, uGoodLocationDto, uRepositoryInterfaces,
   FireDAC.Stan.Param, Data.DB, uDbConnection, uSoftDeleteRepository, uGoodEntity, uMessages, uGoodStockDto;
 
 type
 
 
-  TGoodsRepository = class(TSoftDeleteRepository<TGoodEntity>)
+TGoodsRepository = class(TSoftDeleteRepository<TGoodEntity>, IGoodsRepository)
   protected
-    class function GetTableName: string; override;
-    class function GetSelectColumns: string; override;
-    class function MapRowToEntity(AQuery: TFDQuery): TGoodEntity; override;
+    function GetTableName: string; override;
+    function GetSelectColumns: string; override;
+    function MapRowToEntity(AQuery: TFDQuery): TGoodEntity; override;
   public
-    class function GetAllWithStock: TArray<TGoodStockRow>;
-    class function Add(const AEntity: TGoodEntity): Integer;
-    class procedure Update(const AEntity: TGoodEntity);
-    class function GetLocationsByGoodId(AGoodId: Integer; AGroupByBatches: Boolean): TArray<TGoodLocationRow>;
+    function GetAllWithStock: TArray<TGoodStockRow>;
+    function Add(const AEntity: TGoodEntity): Integer;
+    procedure Update(const AEntity: TGoodEntity);
+    function GetLocationsByGoodId(AGoodId: Integer; AGroupByBatches: Boolean): TArray<TGoodLocationRow>;
   end;
 
 implementation
 
-class function TGoodsRepository.GetTableName: string;
+function TGoodsRepository.GetTableName: string;
 begin
   Result := 'Goods';
 end;
 
-class function TGoodsRepository.GetSelectColumns: string;
+function TGoodsRepository.GetSelectColumns: string;
 begin
   Result := 'Id, Name, Cost';
 end;
 
-class function TGoodsRepository.MapRowToEntity(AQuery: TFDQuery): TGoodEntity;
+function TGoodsRepository.MapRowToEntity(AQuery: TFDQuery): TGoodEntity;
 begin
   Result := TGoodEntity.Create;
   Result.Id := AQuery.FieldByName('Id').AsInteger;
@@ -41,7 +41,7 @@ begin
   Result.Cost := AQuery.FieldByName('Cost').AsCurrency;
 end;
 
-class function TGoodsRepository.Add(const AEntity: TGoodEntity): Integer;
+function TGoodsRepository.Add(const AEntity: TGoodEntity): Integer;
 begin
   Result := ExecuteInsert(
     'INSERT INTO Goods (Name, Cost) VALUES (:Name, :Cost)',
@@ -53,7 +53,7 @@ begin
   );
 end;
 
-class procedure TGoodsRepository.Update(const AEntity: TGoodEntity);
+procedure TGoodsRepository.Update(const AEntity: TGoodEntity);
 begin
   if AEntity.Id <= 0 then
     raise Exception.Create(MSG_INVALID_ENTITY_ID);
@@ -69,12 +69,12 @@ begin
   );
 end;
 
-class function TGoodsRepository.GetAllWithStock: TArray<TGoodStockRow>;
+function TGoodsRepository.GetAllWithStock: TArray<TGoodStockRow>;
 var
   Row: TGoodStockRow;
 begin
   var List := TList<TGoodStockRow>.Create;
-  var Conn := TDbManager.CreateConnection;
+  var Conn := FDbManager.CreateConnection;
   var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;
@@ -108,13 +108,13 @@ begin
   end;
 end;
 
-class function TGoodsRepository.GetLocationsByGoodId(AGoodId: Integer;
+function TGoodsRepository.GetLocationsByGoodId(AGoodId: Integer;
   AGroupByBatches: Boolean): TArray<TGoodLocationRow>;
 var
   Row: TGoodLocationRow;
 begin
   var List := TList<TGoodLocationRow>.Create;
-  var Conn := TDbManager.CreateConnection;
+  var Conn := FDbManager.CreateConnection;
   var Query := TFDQuery.Create(nil);
   try
     Query.Connection := Conn;

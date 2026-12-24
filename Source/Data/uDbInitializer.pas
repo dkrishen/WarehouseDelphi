@@ -8,25 +8,33 @@ uses
 type
   TDbInitializer = class
   private
-    class procedure EnsureTablesExist;
+    FDbManager: IDbManager;
+    procedure EnsureTablesExist;
   public
-    class procedure Initialize;
+    procedure Initialize;
+    constructor Create (const ADbManager: IDbManager);
   end;
 
 implementation
 
-class procedure TDbInitializer.Initialize;
+constructor TDbInitializer.Create(const ADbManager: IDbManager);
 begin
-  var Dir := TPath.GetDirectoryName(TDbManager.DatabasePath);
+  inherited Create;
+  FDbManager := ADbManager;
+end;
+
+procedure TDbInitializer.Initialize;
+begin
+  var Dir := TPath.GetDirectoryName(FDbManager.DatabasePath);
   if (Dir <> '') and not TDirectory.Exists(Dir) then
     TDirectory.CreateDirectory(Dir);
 
   EnsureTablesExist;
 end;
 
-class procedure TDbInitializer.EnsureTablesExist;
+procedure TDbInitializer.EnsureTablesExist;
 begin
-  var Conn := TDbManager.CreateConnection;
+  var Conn := FDbManager.CreateConnection;
   try
     Conn.Connected := True;
     Conn.ExecSQL('''

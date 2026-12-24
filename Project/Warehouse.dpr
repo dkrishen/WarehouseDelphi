@@ -72,7 +72,13 @@ uses
   uStockSnapshotItem in '..\Source\Core\Models\uStockSnapshotItem.pas',
   uStockSnapshot in '..\Source\Frames\StockSnapshot\uStockSnapshot.pas' {fStockSnapshot: TFrame},
   uSoftDeletableEntity in '..\Source\Data\Entities\uSoftDeletableEntity.pas',
-  uSoftDeleteRepository in '..\Source\Data\Repositories\uSoftDeleteRepository.pas';
+  uSoftDeleteRepository in '..\Source\Data\Repositories\uSoftDeleteRepository.pas',
+  uCompositionRoot in '..\Source\Core\uCompositionRoot.pas',
+  uRepositoryInterfaces in '..\Source\Data\Repositories\uRepositoryInterfaces.pas',
+  TPlaceAvailabilityDto in '..\Source\Data\DTOs\TPlaceAvailabilityDto.pas',
+  uPlaceAvailabilityDto in '..\Source\Data\DTOs\uPlaceAvailabilityDto.pas',
+  uServiceInterfaces in '..\Source\Core\Services\uServiceInterfaces.pas',
+  uAppServices in '..\Source\Core\Models\uAppServices.pas';
 
 {$R *.res}
 
@@ -82,25 +88,30 @@ begin
   {$IFDEF DEBUG}
   ReportMemoryLeaksOnShutdown := True;
   {$ENDIF}
+
   Application.Initialize;
 
+  {$IF DEFINED(MSWINDOWS) or DEFINED(MACOS)}
+    DbPath := TPath.Combine(ExtractFilePath(ParamStr(0)), 'warehouse.db');
+  {$ELSE}
+    DbPath := TPath.Combine(TPath.GetDocumentsPath, 'warehouse.db');
+  {$ENDIF}
+
+  CompositionRoot := TCompositionRoot.Create(DbPath);
   try
-    {$IF DEFINED(MSWINDOWS) or DEFINED(MACOS)}
-      DbPath := TPath.Combine(ExtractFilePath(ParamStr(0)), 'warehouse.db');
-    {$ELSE}
-      DbPath := TPath.Combine(TPath.GetDocumentsPath, 'warehouse.db');
-    {$ENDIF}
-
-    TDbManager.Configure(DbPath);
-    TDbInitializer.Initialize;
-  except
-    on E: Exception do
-    begin
-      ShowMessage(Format(MSG_DB_INIT_ERROR, [E.Message]));
-      Halt(1);
+    try
+      CompositionRoot.InitializeDatabase;
+    except
+      on E: Exception do
+      begin
+        ShowMessage(Format(MSG_DB_INIT_ERROR, [E.Message]));
+        Exit;
+      end;
     end;
-  end;
 
-  Application.CreateForm(TfMain, fMain);
-  Application.Run;
+    Application.CreateForm(TfMain, fMain);
+    Application.Run;
+  finally
+    FreeAndNil(CompositionRoot);
+  end;
 end.

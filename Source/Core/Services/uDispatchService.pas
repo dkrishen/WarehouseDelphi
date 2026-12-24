@@ -3,34 +3,48 @@ unit uDispatchService;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections,
+  System.SysUtils, System.Generics.Collections, uServiceInterfaces,
   uDbConnection, uDispatchDto, uDispatchModels, uDispatchRepository,
-  uDispatchValidator, uStockMovementsService, uMessages;
+  uDispatchValidator, uStockMovementsService, uMessages, uRepositoryInterfaces;
 
 type
-  TDispatchService = class
+  TDispatchService = class(TInterfacedObject, IDispatchService)
   private
-    class function ParseAmount(const AAmountText: string): Integer;
+    FDispatchRepository: IDispatchRepository;
+    FDbManager: IDbManager;
+    FStockmovementsService: IStockMovementsService;
+    function ParseAmount(const AAmountText: string): Integer;
   public
-    class function GetGoodAllocations(AGoodId: Integer; ABatchId: Integer = 0): TArray<TManualDispatchItem>;
-    class function GetAvailableBatchesForGood(AGoodId: Integer): TArray<TBatchFilterItem>;
-    class procedure DispatchFIFO(AGoodId: Integer; const AAmountText: string; ABatchId: Integer = 0);
-    class procedure DispatchManual(AGoodId: Integer; const AAmountText: string;
+    function GetGoodAllocations(AGoodId: Integer; ABatchId: Integer = 0): TArray<TManualDispatchItem>;
+    function GetAvailableBatchesForGood(AGoodId: Integer): TArray<TBatchFilterItem>;
+    procedure DispatchFIFO(AGoodId: Integer; const AAmountText: string; ABatchId: Integer = 0);
+    procedure DispatchManual(AGoodId: Integer; const AAmountText: string;
       const AManualItems: TArray<TManualDispatchItem>);
+    constructor Create(const ADispatchRepository: IDispatchRepository;
+      const ADbManager: IDbManager; const AStockMovementsService: IStockMovementsService);
   end;
 
 implementation
 
-class function TDispatchService.ParseAmount(const AAmountText: string): Integer;
+constructor TDispatchService.Create(const ADispatchRepository: IDispatchRepository;
+  const ADbManager: IDbManager; const AStockMovementsService: IStockMovementsService);
+begin
+  inherited Create;
+  FDispatchRepository := ADispatchRepository;
+  FDbManager := ADbManager;
+  FStockMovementsService := AStockMovementsService;
+end;
+
+function TDispatchService.ParseAmount(const AAmountText: string): Integer;
 begin
   if not TryStrToInt(AAmountText.Trim, Result) then
     raise Exception.Create(MSG_DISPATCH_AMOUNT_FORMAT);
 end;
 
-class function TDispatchService.GetGoodAllocations(AGoodId: Integer;
+function TDispatchService.GetGoodAllocations(AGoodId: Integer;
   ABatchId: Integer): TArray<TManualDispatchItem>;
 begin
-  var Rows := TDispatchRepository.GetGoodAllocationsFIFO(AGoodId, ABatchId);
+  var Rows := FDispatchRepository.GetGoodAllocationsFIFO(AGoodId, ABatchId);
   SetLength(Result, Length(Rows));
   for var I := 0 to High(Rows) do
   begin
@@ -46,14 +60,14 @@ begin
   end;
 end;
 
-class function TDispatchService.GetAvailableBatchesForGood(AGoodId: Integer): TArray<TBatchFilterItem>;
+function TDispatchService.GetAvailableBatchesForGood(AGoodId: Integer): TArray<TBatchFilterItem>;
 var
   Row: TDispatchAllocationRow;
   Seen: TDictionary<Integer, Boolean>;
   List: TList<TBatchFilterItem>;
   Item: TBatchFilterItem;
 begin
-  var Rows := TDispatchRepository.GetGoodAllocationsFIFO(AGoodId, 0);
+  var Rows := FDispatchRepository.GetGoodAllocationsFIFO(AGoodId, 0);
   Seen := TDictionary<Integer, Boolean>.Create;
   List := TList<TBatchFilterItem>.Create;
   try
@@ -74,7 +88,7 @@ begin
   end;
 end;
 
-class procedure TDispatchService.DispatchFIFO(AGoodId: Integer; const AAmountText: string;
+procedure TDispatchService.DispatchFIFO(AGoodId: Integer; const AAmountText: string;
   ABatchId: Integer);
 var
   TargetAmount, TotalAvailable, Remaining, ToDeduct: Integer;
@@ -84,7 +98,7 @@ begin
   TargetAmount := ParseAmount(AAmountText);
   TDispatchValidator.ValidateBaseParams(AGoodId, TargetAmount);
 
-  var Rows := TDispatchRepository.GetGoodAllocationsFIFO(AGoodId, ABatchId);
+  var Rows := FDispatchRepository.GetGoodAllocationsFIFO(AGoodId, ABatchId);
 
   TotalAvailable := 0;
   for Row in Rows do
@@ -93,31 +107,31 @@ begin
   TDispatchValidator.ValidateTotalStock(TargetAmount, TotalAvailable);
 
   DispatchTime := Now;
-  TDbManager.ExecuteInTransaction(
+  FDbManager.ExecuteInTransaction(
     procedure
     var
-      R: TDispatchAllocationRow;
+      DispatchAllocationRow: TDispatchAllocationRow;
     begin
       Remaining := TargetAmount;
-      for R in Rows do
+      for DispatchAllocationRow in Rows do
       begin
         if Remaining <= 0 then
           Break;
 
-        if Remaining <= R.Amount then
+        if Remaining <= DispatchAllocationRow.Amount then
           ToDeduct := Remaining
         else
-          ToDeduct := R.Amount;
+          ToDeduct := DispatchAllocationRow.Amount;
 
-        TDispatchRepository.DeductAllocation(R.AllocationId, ToDeduct);
+        FDispatchRepository.DeductAllocation(DispatchAllocationRow.AllocationId, ToDeduct);
 
-        TStockMovementsService.LogDispatch(
-          R.BatchId,
+        FStockMovementsService.LogDispatch(
+          DispatchAllocationRow.BatchId,
           AGoodId,
-          R.PlaceId,
+          DispatchAllocationRow.PlaceId,
           ToDeduct,
           DispatchTime,
-          R.BatchNumber,
+          DispatchAllocationRow.BatchNumber,
           True
         );
 
@@ -127,7 +141,7 @@ begin
   );
 end;
 
-class procedure TDispatchService.DispatchManual(AGoodId: Integer; const AAmountText: string;
+procedure TDispatchService.DispatchManual(AGoodId: Integer; const AAmountText: string;
   const AManualItems: TArray<TManualDispatchItem>);
 var
   TargetAmount, SelectedSum: Integer;
@@ -142,7 +156,7 @@ begin
   if Length(AManualItems) = 0 then
     raise Exception.Create(MSG_DISPATCH_EMPTY_ALLOCATIONS);
 
-  var ActualRows := TDispatchRepository.GetGoodAllocationsFIFO(AGoodId, 0);
+  var ActualRows := FDispatchRepository.GetGoodAllocationsFIFO(AGoodId, 0);
   ActualMap := TDictionary<Integer, TDispatchAllocationRow>.Create;
   try
     for Row in ActualRows do
@@ -172,7 +186,7 @@ begin
       raise Exception.CreateFmt(MSG_DISPATCH_ALLOC_MISMATCH, [SelectedSum, TargetAmount]);
 
     DispatchTime := Now;
-    TDbManager.ExecuteInTransaction(
+    FDbManager.ExecuteInTransaction(
       procedure
       var
         MItem: TManualDispatchItem;
@@ -185,9 +199,9 @@ begin
 
           ActualRow := ActualMap[MItem.AllocationId];
 
-          TDispatchRepository.DeductAllocation(MItem.AllocationId, MItem.DispatchAmount);
+          FDispatchRepository.DeductAllocation(MItem.AllocationId, MItem.DispatchAmount);
 
-          TStockMovementsService.LogDispatch(
+          FStockMovementsService.LogDispatch(
             ActualRow.BatchId,
             AGoodId,
             ActualRow.PlaceId,

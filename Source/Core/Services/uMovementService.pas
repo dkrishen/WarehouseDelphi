@@ -4,54 +4,70 @@ interface
 
 uses
   System.SysUtils, uDbConnection, uMovementDto, uMovementModels, uMovementMapper,
-  uMovementRepository, uMovementValidator, uDeliveryRepository,
-  uStockMovementsService, uMessages;
+  uMovementRepository, uMovementValidator, uDeliveryRepository, uServiceInterfaces,
+  uStockMovementsService, uMessages, uPlaceAvailabilityDto, uRepositoryInterfaces;
 
 type
-  TMovementService = class
+  TMovementService = class(TInterfacedObject, IMovementService)
   private
-    class function ParseAmount(const AAmountText: string): Integer;
+    FMovementRepository: IMovementRepository;
+    FDbManager: IDbManager;
+    FStockmovementsService: IStockMovementsService;
+    FDeliveryRepository: IDeliveryRepository;
+    function ParseAmount(const AAmountText: string): Integer;
   public
-    class function GetAvailableStock(AWarehouseId: Integer = 0): TArray<TStockAllocationItem>;
-    class procedure MoveGoods(ASourceAllocationId, ADestPlaceId: Integer; const AMoveAmountText: string);
+    function GetAvailableStock(AWarehouseId: Integer = 0): TArray<TStockAllocationItem>;
+    procedure MoveGoods(ASourceAllocationId, ADestPlaceId: Integer; const AMoveAmountText: string);
+    constructor Create(const AMovementRepository: IMovementRepository; const ADeliveryRepository: IDeliveryRepository;
+      const ADbManager: IDbManager; const AStockMovementsService: IStockMovementsService);
   end;
 
 implementation
 
-class function TMovementService.ParseAmount(const AAmountText: string): Integer;
+constructor TMovementService.Create(const AMovementRepository: IMovementRepository; const ADeliveryRepository: IDeliveryRepository;
+  const ADbManager: IDbManager; const AStockMovementsService: IStockMovementsService);
+begin
+  inherited Create;
+  FMovementRepository := AMovementRepository;
+  FDeliveryRepository := ADeliveryRepository;
+  FDbManager := ADbManager;
+  FStockMovementsService := AStockMovementsService;
+end;
+
+function TMovementService.ParseAmount(const AAmountText: string): Integer;
 begin
   if not TryStrToInt(AAmountText.Trim, Result) then
     raise Exception.Create(MSG_MOVEMENT_AMOUNT_FORMAT);
 end;
 
-class function TMovementService.GetAvailableStock(AWarehouseId: Integer): TArray<TStockAllocationItem>;
+function TMovementService.GetAvailableStock(AWarehouseId: Integer): TArray<TStockAllocationItem>;
 begin
-  var Rows := TMovementRepository.GetAvailableAllocations(AWarehouseId);
+  var Rows := FMovementRepository.GetAvailableAllocations(AWarehouseId);
   Result := TMovementMapper.ToItemArray(Rows);
 end;
 
-class procedure TMovementService.MoveGoods(ASourceAllocationId, ADestPlaceId: Integer;
+procedure TMovementService.MoveGoods(ASourceAllocationId, ADestPlaceId: Integer;
   const AMoveAmountText: string);
 var
   MoveAmount: Integer;
   SourceAlloc: TStockAllocationRow;
-  AllPlaces: TArray<TPlaceAvailability>;
-  P, DestPlace: TPlaceAvailability;
+  AllPlaces: TArray<TPlaceAvailabilityDto>;
+  Place, DestPlace: TPlaceAvailabilityDto;
   DestFound: Boolean;
   MoveTime: TDateTime;
   SourceInfo, DestInfo: string;
 begin
   MoveAmount := ParseAmount(AMoveAmountText);
 
-  if not TMovementRepository.GetAllocationById(ASourceAllocationId, SourceAlloc) then
+  if not FMovementRepository.GetAllocationById(ASourceAllocationId, SourceAlloc) then
     raise Exception.Create(MSG_MOVEMENT_INVALID_SOURCE);
 
-  AllPlaces := TDeliveryRepository.GetPlacesAvailability(0);
+  AllPlaces := FDeliveryRepository.GetPlacesAvailability(0);
   DestFound := False;
-  for P in AllPlaces do
-    if P.PlaceId = ADestPlaceId then
+  for Place in AllPlaces do
+    if Place.PlaceId = ADestPlaceId then
     begin
-      DestPlace := P;
+      DestPlace := Place;
       DestFound := True;
       Break;
     end;
@@ -73,17 +89,17 @@ begin
   SourceInfo := Format('%s / %s', [SourceAlloc.WarehouseName, SourceAlloc.PlaceName]);
   DestInfo := Format('%s / %s', [DestPlace.WarehouseName, DestPlace.PlaceName]);
 
-  TDbManager.ExecuteInTransaction(
+  FDbManager.ExecuteInTransaction(
     procedure
     begin
-      TMovementRepository.MoveAllocation(
+      FMovementRepository.MoveAllocation(
         ASourceAllocationId,
         SourceAlloc.BatchId,
         ADestPlaceId,
         MoveAmount
       );
 
-      TStockMovementsService.LogMovement(
+      FStockMovementsService.LogMovement(
         SourceAlloc.BatchId,
         SourceAlloc.GoodId,
         SourceAlloc.PlaceId,
