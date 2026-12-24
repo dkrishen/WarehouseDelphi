@@ -81,7 +81,7 @@ begin
   try
     TGoodValidator.ValidateForUpdate(Entity);
     TGoodValidator.ValidateNameUnique(
-      FGoodsRepository.ExistsByName(Entity.Name),
+      FGoodsRepository.ExistsByName(Entity.Name, Entity.Id),
       Entity.Name
     );
     FGoodsRepository.Update(Entity);
