@@ -28,6 +28,14 @@ inherited fDispatch: TfDispatch
       Text = 'Dispatch Goods'
       TabOrder = 2
     end
+    object lSummary: TLabel
+      Position.X = 312.00000000000000000
+      Position.Y = 16.00000000000000000
+      Size.Width = 281.00000000000000000
+      Size.Height = 17.00000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 7
+    end
   end
   object pSettings: TPanel
     Align = Right
@@ -81,11 +89,6 @@ inherited fDispatch: TfDispatch
       TabOrder = 6
       Text = 'Auto-deduct'
       OnChange = cbUseFIFOChange
-    end
-    object lSummary: TLabel
-      Position.X = 8.00000000000000000
-      Position.Y = 272.00000000000000000
-      TabOrder = 7
     end
   end
   object gAllocations: TGrid

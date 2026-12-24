@@ -101,7 +101,7 @@ begin
   try
     TPlaceValidator.ValidateForUpdate(Entity);
     TPlaceValidator.ValidateNameUnique(
-      FPlacesRepository.ExistsByName(Entity.Name),
+      FPlacesRepository.ExistsByName(Entity.Name, Entity.Id),
       Entity.Name
     );
     StoredAmount := FPlacesRepository.GetStoredGoodsAmount(AId);
